@@ -696,13 +696,12 @@
     c.fillStyle = '#3F8F5A'; c.strokeStyle = '#F8BE6A'; c.lineWidth = 2.5;
     c.beginPath(); c.arc(saucer.x, saucer.y, saucer.r + 3, 0, Math.PI * 2); c.fill(); c.stroke();
     c.fillStyle = '#0A1428'; c.beginPath(); c.arc(saucer.x, saucer.y, saucer.r - 3, 0, Math.PI * 2); c.fill();
-    // Aprons.
+    // Aprons: plain orange corners, and the Wichita Life name in the middle, under the flippers.
     c.fillStyle = '#F8BE6A'; c.strokeStyle = '#15294A'; c.lineWidth = 2.5;
     c.beginPath(); c.moveTo(20, 702); c.lineTo(100, 790); c.lineTo(20, 790); c.closePath(); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(352, 702); c.lineTo(272, 790); c.lineTo(352, 790); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle = '#15294A'; c.font = '17px "Caveat Brush", cursive';
-    c.fillText('Wichita', 46, 744);
-    c.fillText('Life', 330, 744);
+    c.fillStyle = '#F8BE6A'; c.font = '20px "Caveat Brush", cursive'; c.textAlign = 'center';
+    c.fillText('Wichita Life', CX, 746);
     c.restore();
     // Walls.
     c.lineCap = 'round'; c.lineJoin = 'round';
