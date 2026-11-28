@@ -1508,4 +1508,111 @@ reset role;
 update public.profiles set test_account = false where id = '99999999-9999-9999-9999-999999999999';
 delete from public.golf_scores;
 
+-- Air Capital Pinball: start a game, then post one score; weekly and all-time boards; nobody can write scores directly.
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  begin
+    perform public.pinball_start();
+    raise exception 'a signed-out visitor started a pinball game';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.pinball_post_score(1000);
+    raise exception 'a signed-out visitor posted a pinball score';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+do $$ begin
+  if exists (select 1 from public.pinball_scores) then raise exception 'a visitor read pinball_scores directly'; end if;
+exception when insufficient_privilege then null;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$ begin
+  begin
+    insert into public.pinball_scores (member_id, week_start, best) values ('44444444-4444-4444-4444-444444444444', current_date, 99999999);
+    raise exception 'a member wrote their own pinball score';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.pinball_post_score(1000);
+    raise exception 'posted a score without starting a game';
+  exception when invalid_parameter_value then null;
+  end;
+  perform public.pinball_start();
+  -- Straight away: too fast to be a real game.
+  begin
+    perform public.pinball_post_score(1000);
+    raise exception 'posted a score in under 3 seconds';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+-- Make the game 10 seconds long: 1,000,000 is the most it could score.
+reset role;
+insert into private.pinball_games (member_id, started_at) values ('44444444-4444-4444-4444-444444444444', now() - interval '10 seconds')
+  on conflict (member_id) do update set started_at = excluded.started_at;
+set role authenticated;
+do $$ begin
+  begin
+    perform public.pinball_post_score(1500000);
+    raise exception 'a score too big for the game time was accepted';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+reset role;
+insert into private.pinball_games (member_id, started_at) values ('44444444-4444-4444-4444-444444444444', now() - interval '10 minutes')
+  on conflict (member_id) do update set started_at = excluded.started_at;
+set role authenticated;
+do $$ declare r record; begin
+  select * into r from public.pinball_post_score(250000);
+  if r.week_best <> 250000 or r.week_place <> 1 or r.all_place <> 1 or not r.new_week_best or not r.new_all_best then
+    raise exception 'first pinball score wrong: %', r;
+  end if;
+  -- One score per game.
+  begin
+    perform public.pinball_post_score(250000);
+    raise exception 'posted two scores for one game';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+-- Last week Ana scored 900,000: top of all time, but not on this week's board.
+reset role;
+insert into public.pinball_scores (member_id, week_start, best, best_at)
+  values ('11111111-1111-1111-1111-111111111111', private.pinball_week() - 7, 900000, now() - interval '8 days');
+insert into private.pinball_games (member_id, started_at) values ('44444444-4444-4444-4444-444444444444', now() - interval '10 minutes')
+  on conflict (member_id) do update set started_at = excluded.started_at;
+set role authenticated;
+do $$ declare r record; begin
+  -- A worse game keeps the week's best.
+  select * into r from public.pinball_post_score(100000);
+  if r.week_best <> 250000 or r.new_week_best or r.new_all_best or r.week_place <> 1 or r.all_place <> 2 then
+    raise exception 'worse pinball game handled wrong: %', r;
+  end if;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (select count(*) from public.pinball_leaderboard('week')) <> 1 then raise exception 'weekly board should only have this week''s players'; end if;
+  if (select count(*) from public.pinball_leaderboard('all')) <> 2 then raise exception 'all-time board should have both players'; end if;
+  if (select score from public.pinball_leaderboard('all') where place = 1) <> 900000 then raise exception 'all-time board order wrong'; end if;
+  if (select score from public.pinball_leaderboard('week') where place = 1) <> 250000 then raise exception 'weekly board score wrong'; end if;
+  if exists (select 1 from public.pinball_leaderboard('all') where is_me) then raise exception 'visitor marked as on the board'; end if;
+end $$;
+-- Test accounts stay off the boards for everyone else.
+reset role;
+update public.profiles set test_account = true where id = '11111111-1111-1111-1111-111111111111';
+set role anon;
+do $$ begin
+  if (select count(*) from public.pinball_leaderboard('all')) <> 1 then raise exception 'test account shown on the all-time board'; end if;
+end $$;
+reset role;
+update public.profiles set test_account = false where id = '11111111-1111-1111-1111-111111111111';
+-- The week turns over at midnight Sunday night, Wichita time.
+do $$ begin
+  if private.pinball_week('2026-11-29 23:59:00 America/Chicago') <> '2026-11-23' then raise exception 'Sunday 11:59 PM should still be last week'; end if;
+  if private.pinball_week('2026-11-30 00:00:00 America/Chicago') <> '2026-11-30' then raise exception 'Monday midnight should start a new week'; end if;
+end $$;
+delete from public.pinball_scores;
+
 select 'all security tests passed' as result;

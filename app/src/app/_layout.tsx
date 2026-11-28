@@ -114,6 +114,7 @@ export default function RootLayout() {
             <Stack.Screen name="jobs" />
             <Stack.Screen name="game/[id]" options={{ presentation: 'fullScreenModal' }} />
             <Stack.Screen name="mini-golf" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+            <Stack.Screen name="air-pinball" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
             <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
             <Stack.Screen name="account" options={{ presentation: 'modal' }} />
             <Stack.Screen name="auth-callback" />

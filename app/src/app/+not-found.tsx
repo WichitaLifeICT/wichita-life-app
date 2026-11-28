@@ -9,14 +9,15 @@ import { useTheme } from '@/hooks/use-theme';
 
 /**
  * A link opened the app at an address it doesn't have (an app.wichitalifeict.com page that only lives on
- * the website, say). Instead of a blank "Unmatched Route" screen: a way back to Today. Golf links go to the
- * game.
+ * the website, say). Instead of a blank "Unmatched Route" screen: a way back to Today. Golf and pinball links
+ * go to the game.
  */
 export default function NotFound() {
   const theme = useTheme();
   const pathname = usePathname();
   useEffect(() => {
     if (pathname.startsWith('/golf')) router.replace('/mini-golf');
+    else if (pathname.startsWith('/pinball')) router.replace('/air-pinball');
   }, [pathname]);
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
