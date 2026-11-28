@@ -113,9 +113,13 @@ export async function subscribeNewsletter(): Promise<NewsletterResult> {
   return data as NewsletterResult;
 }
 
-export type ReferralResult = 'ok' | 'already_claimed' | 'too_late' | 'not_found' | 'own_code' | 'sign_in';
+/** 'friends': the code worked and made them friends; 'ok': it worked but didn't (a staff code, or a block). */
+export type ReferralResult = 'ok' | 'friends' | 'already_claimed' | 'too_late' | 'not_found' | 'own_code' | 'sign_in';
 
-/** New members credit the friend who invited them (the friend gets +3 entries once the new member enters the giveaway too). */
+/**
+ * New members credit the friend who invited them (the friend gets +3 entries once the new member enters the
+ * giveaway too). A member's code also makes them friends; staff codes don't.
+ */
 export async function claimReferral(code: string): Promise<ReferralResult> {
   const { db } = await me();
   const { data, error } = await db.rpc('claim_referral', { code });

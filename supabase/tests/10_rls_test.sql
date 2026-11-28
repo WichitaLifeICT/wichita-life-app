@@ -155,10 +155,49 @@ end $$;
 select set_config('request.jwt.claim.sub', '66666666-6666-6666-6666-666666666666', false);
 do $$ begin
   if public.claim_referral('nope00') <> 'not_found' then raise exception 'bad code accepted'; end if;
-  if public.claim_referral(' maria2 ') <> 'ok' then raise exception 'referral not claimed'; end if;
+  if public.claim_referral(' maria2 ') <> 'friends' then raise exception 'referral not claimed'; end if;
   if public.claim_referral('MARIA2') <> 'already_claimed' then raise exception 'referral claimed twice'; end if;
 end $$;
 reset role;
+-- A member's invite code makes them friends, and Maria hears about it
+do $$ begin
+  if not private.are_friends('44444444-4444-4444-4444-444444444444', '66666666-6666-6666-6666-666666666666') then
+    raise exception 'invite code did not make them friends';
+  end if;
+  if (select count(*) from public.test_sent_pushes where body ->> 'job' = 'friend' and body ->> 'kind' = 'invited'
+      and body ->> 'to' = '44444444-4444-4444-4444-444444444444') <> 1 then
+    raise exception 'inviter not told about the new friend';
+  end if;
+end $$;
+-- A staff invite code still counts for the giveaway but never adds staff as a friend
+update public.profiles set referral_code = 'STAFF2' where id = '55555555-5555-5555-5555-555555555555';
+insert into auth.users (id, raw_user_meta_data) values
+  ('abababab-0000-0000-0000-000000000001', '{"display_name":"New One"}'),
+  ('abababab-0000-0000-0000-000000000002', '{"display_name":"New Two"}');
+-- ...and a blocked pair isn't made friends either
+insert into public.blocks (blocker_id, blocked_id) values ('abababab-0000-0000-0000-000000000002', '44444444-4444-4444-4444-444444444444');
+set role authenticated;
+select set_config('request.jwt.claim.sub', 'abababab-0000-0000-0000-000000000001', false);
+do $$ begin
+  if public.claim_referral('STAFF2') <> 'ok' then raise exception 'staff invite code not claimed'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', 'abababab-0000-0000-0000-000000000002', false);
+do $$ begin
+  if public.claim_referral('MARIA2') <> 'ok' then raise exception 'blocked invite code not claimed'; end if;
+end $$;
+reset role;
+do $$ begin
+  if private.are_friends('55555555-5555-5555-5555-555555555555', 'abababab-0000-0000-0000-000000000001') then
+    raise exception 'staff invite code added a friend';
+  end if;
+  if private.are_friends('44444444-4444-4444-4444-444444444444', 'abababab-0000-0000-0000-000000000002') then
+    raise exception 'invite code made a blocked pair friends';
+  end if;
+  if not exists (select 1 from public.referrals where referred_id = 'abababab-0000-0000-0000-000000000001' and referrer_id = '55555555-5555-5555-5555-555555555555') then
+    raise exception 'staff referral not recorded';
+  end if;
+end $$;
+delete from public.blocks where blocker_id = 'abababab-0000-0000-0000-000000000002';
 do $$ begin
   if exists (select 1 from public.giveaway_entries where user_id = '44444444-4444-4444-4444-444444444444' and kind = 'referral' and entries > 0) then
     raise exception 'referral bonus given before the friend entered';

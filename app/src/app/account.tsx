@@ -74,6 +74,7 @@ function AppearancePicker() {
 
 const INVITE_MESSAGES: Record<ReferralResult, string> = {
   ok: '',
+  friends: '',
   already_claimed: 'You already used a friend’s code.',
   too_late: 'Invite codes only work in your first week.',
   not_found: 'We couldn’t find that code. Check it and try again.',
@@ -172,7 +173,7 @@ export default function Account() {
 
             <LoadState loading={q.loading} error={q.error} />
 
-            {q.data?.isNew && !q.data.referred && inviteResult !== 'ok' ? (
+            {q.data?.isNew && !q.data.referred && inviteResult !== 'ok' && inviteResult !== 'friends' ? (
               <Card style={{ gap: Spacing.two }}>
                 <T variant="cardTitle">Did a friend invite you?</T>
                 <T variant="small">Enter their invite code and they get bonus giveaway entries.</T>
@@ -201,6 +202,9 @@ export default function Account() {
               </Card>
             ) : null}
             {inviteResult === 'ok' ? <T variant="small">Thanks! Your friend got their bonus entries.</T> : null}
+            {inviteResult === 'friends' ? (
+              <T variant="small">Thanks! You’re friends on Wichita Life now, and they got their bonus entries.</T>
+            ) : null}
 
             {q.data ? (
               <View style={{ gap: Spacing.two }}>

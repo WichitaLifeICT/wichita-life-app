@@ -556,7 +556,7 @@ async function firstName(id: string) {
   return (data?.display_name ?? 'Someone').split(' ')[0];
 }
 
-/** Friend requests, accepts, and someone adding you from your friend link. */
+/** Friend requests, accepts, and someone adding you from your friend link or invite code. */
 async function friend(kind?: string, from?: string, to?: string) {
   if (!kind || !from || !to) return { skipped: 'missing details' };
   const name = await firstName(from);
@@ -565,7 +565,9 @@ async function friend(kind?: string, from?: string, to?: string) {
       ? { title: `${name} wants to be friends`, body: 'Tap to say yes on Wichita Life.', data: { topic: 'friends', path: '/friends' } }
       : kind === 'accepted'
         ? { title: `${name} said yes!`, body: 'You’re friends on Wichita Life now.', data: { topic: 'friends', path: '/friends' } }
-        : { title: `${name} added you as a friend`, body: 'They used your friend link. See their plans on Wichita Life.', data: { topic: 'friends', path: '/friends' } };
+        : kind === 'invited'
+          ? { title: `${name} joined with your invite code`, body: 'You’re friends on Wichita Life now. See their plans and saved events.', data: { topic: 'friends', path: '/friends' } }
+          : { title: `${name} added you as a friend`, body: 'They used your friend link. See their plans on Wichita Life.', data: { topic: 'friends', path: '/friends' } };
   if (!(await whoWants('friends', [to])).length) return { skipped: 'friend notifications off' };
   return await sendToMembers(adminClient(), new Map([[to, message]]), { job: 'friend' });
 }
