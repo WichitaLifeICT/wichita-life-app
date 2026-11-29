@@ -77,7 +77,7 @@
 <div id="dmd" aria-live="polite"><span id="dmd-score">0</span><span id="dmd-msg">HOLD, THEN LET GO TO LAUNCH</span></div>
 <div id="stage">
   <canvas id="c" aria-label="Pinball table. Tap the left or right side of the screen to flip. Hold and let go to launch the ball."></canvas>
-  <div id="tip">Hold anywhere, then let go to <b>launch</b>.<br>Tap the <b>left</b> or <b>right</b> side to flip.</div>
+  <div id="tip">Hold anywhere (or pull down), then let go to <b>launch</b>.<br>Tap the <b>left</b> or <b>right</b> side to flip.</div>
   <div id="card" role="dialog" aria-modal="true" aria-labelledby="result">
     <div class="card">
       <h2 id="result">Game over</h2>
@@ -195,24 +195,26 @@
   ];
   // The plunger at the bottom of the launch lane.
   const LANE_X = 366, PLUNGER_Y = 744;
-  const plunger = { charge: 0, charging: false, auto: 0 };
+  // charge: from holding (fills in 0.9 s); drag: from pulling down. The stronger one launches.
+  const plunger = { charge: 0, drag: 0, charging: false, startY: 0 };
   seg(352, PLUNGER_Y, 380, PLUNGER_Y, { r: 1, e: 0.2 });
 
   // ---- Game state ----
   let balls = [];
   let score = 0, ballNo = 1, mult = 1, lit = [false, false, false], skill = 1, pots = 0, saveUntil = 0;
-  let started = false, over = false, multiball = false, clock = 0, launchedOnce = false, gameStarted = false;
-  const ballState = (x, y) => ({ x, y, vx: 0, vy: 0, state: 'lane', ready: false, still: 0, t: 0, inSaucer: false, onLane: -1 });
+  let started = false, over = false, clock = 0, launchedOnce = false, gameStarted = false;
+  // `auto`: the game launches this ball itself (a saved ball, multiball), after `wait` seconds.
+  const ballState = (x, y) => ({ x, y, vx: 0, vy: 0, state: 'lane', ready: false, still: 0, t: 0, inSaucer: false, onLane: -1, auto: false, wait: 0 });
+  const inPlay = () => balls.filter((b) => b.state !== 'gone').length;
 
   function newBall(auto = false) {
     const b = ballState(LANE_X, PLUNGER_Y - R - 1);
-    b.ready = true;
+    b.ready = true; b.auto = auto; b.wait = 0.45;
     balls.push(b);
-    if (auto) plunger.auto = 0.45;
     return b;
   }
   function resetGame() {
-    balls = []; score = 0; ballNo = 1; mult = 1; lit = [false, false, false]; pots = 0; multiball = false;
+    balls = []; score = 0; ballNo = 1; mult = 1; lit = [false, false, false]; pots = 0;
     for (const d of drops) { d.down = false; d.seg.off = false; }
     ramp.count = 0; over = false; launchedOnce = false; gameStarted = false; skill = Math.floor(Math.random() * 3);
     newBall();
@@ -229,16 +231,16 @@
     if (pots >= 8) {
       pots = 0; add(100000); sound('fire');
       show('RING OF FIRE! +' + fmt(100000 * mult), 2.5);
-      if (!multiball && balls.filter((b) => b.state !== 'gone').length === 1) startMultiball();
+      if (inPlay() === 1) startMultiball();
     } else {
       show(`RING OF FIRE ${pots} / 8`, 1.4);
     }
   }
   function startMultiball() {
-    multiball = true;
     show('MULTIBALL!', 2.5);
+    // Two more balls; the game launches them one after the other.
     newBall(true);
-    setTimeout(() => { if (!over) newBall(true); }, 900);
+    newBall(true);
     saveUntil = clock + 8;
   }
   function hitHut() {
@@ -387,9 +389,14 @@
       }
       // Out of the launch lane and into play.
       if (b.state === 'lane' && b.x < 352 - R && b.y < 280) { b.state = 'play'; b.skillShot = true; }
-      // Back on the plunger after a weak launch.
-      if (b.state === 'lane' && b.y > PLUNGER_Y - R - 3 && Math.abs(b.vy) < 40) {
-        b.ready = true; b.x = LANE_X; b.y = PLUNGER_Y - R - 1; b.vx = 0; b.vy = 0;
+      if (b.state === 'lane') {
+        // Back on the plunger after a weak launch, or stopped anywhere else in the launch lane (resting on
+        // the top of its wall, say): either way it goes back on the plunger, ready to launch again.
+        b.still = Math.hypot(b.vx, b.vy) < 25 ? b.still + dt : 0;
+        if ((b.y > PLUNGER_Y - R - 3 && Math.abs(b.vy) < 40) || b.still > 1) {
+          Object.assign(b, { ready: true, x: LANE_X, y: PLUNGER_Y - R - 1, vx: 0, vy: 0, still: 0 });
+        }
+        continue;
       }
       if (b.state !== 'play') continue;
       sensors(b, px, py);
@@ -405,9 +412,11 @@
     }
     balls = balls.filter((b) => b.state !== 'gone');
     if (plunger.charging) plunger.charge = Math.min(1, plunger.charge + dt / 0.9);
-    if (plunger.auto > 0) {
-      plunger.auto -= dt;
-      if (plunger.auto <= 0) launch(0.85, true);
+    // Balls the game launches itself go one at a time, each once the lane is clear.
+    const next = balls.find((b) => b.state === 'lane' && b.ready && b.auto);
+    if (next && !balls.some((b) => b.state === 'lane' && !b.ready)) {
+      next.wait -= dt;
+      if (next.wait <= 0) fire(next, 0.85);
     }
     for (const x of [...bumpers, ...slings, keeper, hut]) x.flash = Math.max(0, x.flash - dt);
     spinner.angle += spinner.speed * dt;
@@ -441,7 +450,6 @@
       if (clock < saveUntil) { newBall(true); show('BALL SAVED', 1.5); }
       return;
     }
-    multiball = false;
     if (clock < saveUntil) {
       newBall(true);
       show('BALL SAVED', 1.8);
@@ -456,28 +464,32 @@
     newBall();
     show(`BALL ${ballNo}`, 0);
   }
-  function launch(power, auto = false) {
-    const b = balls.find((x) => x.state === 'lane' && x.ready);
-    if (!b) return;
+  /** Sends a ball up the launch lane. */
+  function fire(b, power) {
     b.ready = false;
     b.vy = -(1000 + 950 * power);
     b.vx = 0;
-    plunger.charge = 0; plunger.charging = false;
-    if (!auto) {
-      saveUntil = clock + BALL_SAVE;
-      msgSticky = '';
-      sound('launch');
-      if (!gameStarted) { gameStarted = true; startGame(); }
-      launchedOnce = true;
-      show(`BALL ${ballNo} · HIT THE KEEPER TO LIGHT THE RING OF FIRE`, 3);
-    }
+    sound('launch');
+  }
+  /** The player let go of the plunger. */
+  function launch(power) {
+    plunger.charge = 0; plunger.drag = 0; plunger.charging = false;
+    const b = balls.find((x) => x.state === 'lane' && x.ready && !x.auto);
+    if (!b) return;
+    fire(b, power);
+    saveUntil = clock + BALL_SAVE;
+    msgSticky = '';
+    if (!gameStarted) { gameStarted = true; startGame(); }
+    launchedOnce = true;
+    show(`BALL ${ballNo} · HIT THE KEEPER TO LIGHT THE RING OF FIRE`, 3);
   }
 
   // ---- Controls: tap the left or right half to flip; hold and let go to launch ----
   const stage = document.getElementById('stage');
   const tip = document.getElementById('tip');
   const pointers = new Map();
-  const laneReady = () => balls.some((b) => b.state === 'lane' && b.ready) && plunger.auto <= 0;
+  // A ball is on the plunger waiting for the player (not one the game is about to launch itself).
+  const laneReady = () => balls.some((b) => b.state === 'lane' && b.ready && !b.auto);
   function flip(side, on) {
     const f = flippers[side === 'left' ? 0 : 1];
     if (on && !f.on) {
@@ -488,13 +500,13 @@
     f.on = on;
   }
   function anyOn(side) { for (const v of pointers.values()) if (v === side) return true; return false; }
-  function press(id, xFrac) {
+  function press(id, xFrac, y = null) {
     if (over || blocked()) return;
     unlockAudio();
     tip.classList.add('hide');
-    if (laneReady() && !multiball) {
+    if (laneReady()) {
       pointers.set(id, 'plunger');
-      plunger.charging = true;
+      if (!plunger.charging) { plunger.charging = true; plunger.charge = 0; plunger.drag = 0; plunger.startY = y; }
       return;
     }
     const side = xFrac < 0.5 ? 'left' : 'right';
@@ -504,14 +516,24 @@
   function release(id) {
     const what = pointers.get(id);
     pointers.delete(id);
-    if (what === 'plunger') { if (plunger.charging) launch(plunger.charge); return; }
+    if (what === 'plunger') {
+      // Another finger may still be on the plunger; launch when the last one lets go.
+      if (plunger.charging && !anyOn('plunger')) launch(Math.max(plunger.charge, plunger.drag));
+      return;
+    }
     if (what && !anyOn(what)) flip(what, false);
   }
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.card')) return;
     e.preventDefault();
     const r = stage.getBoundingClientRect();
-    press(e.pointerId, (e.clientX - r.left) / r.width);
+    press(e.pointerId, (e.clientX - r.left) / r.width, e.clientY);
+  });
+  // Pulling down launches too: about a fifth of the screen's height is full power.
+  addEventListener('pointermove', (e) => {
+    if (pointers.get(e.pointerId) !== 'plunger' || plunger.startY == null) return;
+    const pull = (e.clientY - plunger.startY) / Math.max(120, stage.clientHeight * 0.2);
+    plunger.drag = Math.max(0, Math.min(1, pull));
   });
   addEventListener('pointerup', (e) => release(e.pointerId));
   addEventListener('pointercancel', (e) => release(e.pointerId));
@@ -817,7 +839,8 @@
     c.fillStyle = '#DC5B5F'; c.beginPath(); c.arc(0, 0, 3.5, 0, Math.PI * 2); c.fill();
     c.restore();
     // Plunger.
-    const pull = plunger.charging ? plunger.charge * 26 : 0;
+    const power = Math.max(plunger.charge, plunger.drag);
+    const pull = plunger.charging ? power * 26 : 0;
     const pg = c.createLinearGradient(358, 0, 374, 0);
     pg.addColorStop(0, '#5D6A7C'); pg.addColorStop(0.5, '#FFFFFF'); pg.addColorStop(1, '#5D6A7C');
     c.fillStyle = pg;
@@ -847,7 +870,7 @@
     // A power meter while pulling back the plunger.
     if (plunger.charging) {
       c.fillStyle = 'rgba(11, 20, 38, .8)'; c.fillRect(354, 560, 24, 70);
-      c.fillStyle = '#F8BE6A'; c.fillRect(358, 626 - 62 * plunger.charge, 16, 62 * plunger.charge);
+      c.fillStyle = '#F8BE6A'; c.fillRect(358, 626 - 62 * power, 16, 62 * power);
     }
   }
   function drawKeeper(c) {
@@ -953,7 +976,7 @@
   const challengeScore = Number(cp.get('s'));
   const challenge = challengeScore > 0 && challengeScore <= 99999999 ? { score: challengeScore, name: linkName(cp.get('n')) || 'Your friend' } : null;
   if (challenge) {
-    tip.innerHTML = `🕹️ <b>${esc(challenge.name)}</b> scored ${fmt(challenge.score)}. Can you beat it?<br>Hold anywhere, then let go to <b>launch</b>.<br>Tap the <b>left</b> or <b>right</b> side to flip.`;
+    tip.innerHTML = `🕹️ <b>${esc(challenge.name)}</b> scored ${fmt(challenge.score)}. Can you beat it?<br>Hold anywhere (or pull down), then let go to <b>launch</b>.<br>Tap the <b>left</b> or <b>right</b> side to flip.`;
   }
 
   let myName = null;
@@ -1117,6 +1140,8 @@
     window.__pin = {
       get state() { return { score, ballNo, mult, lit: [...lit], pots, over, balls: balls.map((b) => ({ x: Math.round(b.x), y: Math.round(b.y), vx: Math.round(b.vx), vy: Math.round(b.vy), state: b.state })) }; },
       launch: (p = 0.8) => { plunger.charging = true; plunger.charge = p; launch(p); },
+      multiball: () => startMultiball(),
+      laneReady: () => laneReady(),
       flip: (side, on) => flip(side, on),
       sim: (secs) => { const n = Math.round(secs / STEP); for (let i = 0; i < n; i++) step(STEP); },
       place: (x, y, vx = 0, vy = 0) => { const b = balls[0]; Object.assign(b, { x, y, vx, vy, state: 'play', ready: false }); },
