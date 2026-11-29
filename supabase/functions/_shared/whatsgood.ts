@@ -83,7 +83,16 @@ export function plainDescription(html: string | null) {
     .trim();
   // Descriptions ending in "Promoted" are the calendar's ad for a different event, not this one.
   if (!text || text === 'null' || /Promoted\s*$/i.test(text)) return null;
-  return tidyScraped(text)?.slice(0, 1000) ?? null;
+  const tidy = tidyScraped(text);
+  return tidy ? wellFormed(tidy.slice(0, 1000)) : null;
+}
+
+/**
+ * Text without half an emoji. Cutting text to length can split an emoji's two halves, and the database
+ * refuses a whole batch of events over one broken character.
+ */
+export function wellFormed(text: string) {
+  return text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
 }
 
 const WEEKDAY = '(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?';

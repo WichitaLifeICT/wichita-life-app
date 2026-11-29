@@ -7,7 +7,7 @@
 
 import { adminClient, isCronRequest, json } from '../_shared/admin.ts';
 import type { EventRow } from '../_shared/listings.ts';
-import { fetchTagNames, fetchUpcomingEvents, toEventRow } from '../_shared/whatsgood.ts';
+import { fetchTagNames, fetchUpcomingEvents, toEventRow, wellFormed } from '../_shared/whatsgood.ts';
 
 Deno.serve(async (req) => {
   if (!(await isCronRequest(req))) return json({ error: 'Forbidden' }, 403);
@@ -58,7 +58,11 @@ Deno.serve(async (req) => {
   }
 
   const synced = new Date(now).toISOString();
-  const row = ({ free: _free, ...e }: EventRow) => ({ ...e, synced_at: synced });
+  // Every bit of text made well formed: one broken emoji would make the database refuse the whole batch.
+  const row = ({ free: _free, ...e }: EventRow) => ({
+    ...(Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === 'string' ? wellFormed(v) : v])) as Omit<EventRow, 'free'>),
+    synced_at: synced,
+  });
   const fresh = upcoming.filter((e) => !known.has(e.source_id)).map((e) => ({ ...row(e), tags: e.free ? ['free'] : [] }));
   const updates = upcoming.filter((e) => known.has(e.source_id)).map(row);
 
