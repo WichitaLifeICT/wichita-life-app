@@ -122,6 +122,31 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 /** Day of the week of a local "YYYY-MM-DDTHH:MM" time, as a name. */
 const localWeekday = (local: string) => DAYS[new Date(`${local.slice(0, 10)}T12:00:00Z`).getUTCDay()];
 
+const wichitaClock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
+
+/** Whether a start lands between 12:30 and 6 AM in Wichita, when nothing on the calendar really starts. */
+export function oddHour(at: Date) {
+  const parts = wichitaClock.formatToParts(at);
+  const minutes = Number(parts.find((p) => p.type === 'hour')!.value) * 60 + Number(parts.find((p) => p.type === 'minute')!.value);
+  return minutes >= 30 && minutes < 360;
+}
+
+/**
+ * Reads a calendar time in its usual zone, unless that puts it between 12:30 and 6 AM in Wichita
+ * (owner, Nov 30: "any event that starts 12:30am - 6am isn't realistic"). Those are filed in the wrong
+ * zone: a show copied from a UTC listing and filed as Wichita time (a 7:05 PM Thunder game at 1:05 AM),
+ * or a venue's usual UTC listing that was typed in Wichita time (Mort's 11 AM opening at 5 AM). The
+ * other reading is then always an evening or daytime start, so it wins.
+ */
+function readTime(o: WgOccurrence, tz: string) {
+  let zone = tz;
+  if (!o.no_time && oddHour(localToUtc(o.start, zone))) {
+    const other = zone === 'UTC' ? 'America/Chicago' : 'UTC';
+    if (!oddHour(localToUtc(o.start, other))) zone = other;
+  }
+  return { o, zone, start: localToUtc(o.start, zone), end: o.end ? localToUtc(o.end, zone) : null };
+}
+
 /** A price like "$25.00", "12.00", "$0-$5" or "$$" means paid, unless it says free. */
 export function looksPaid(price: string | null) {
   return !!price && !/free/i.test(price) && (/[1-9]/.test(price) || /\$\$/.test(price));
@@ -185,13 +210,13 @@ export function toEventRow(ev: WgEvent, tags: Map<number, string>, now = Date.no
     if (onDay.length) occurrences = onDay;
   }
   const next = occurrences
-    .map((o) => ({ o, start: localToUtc(o.start, tz), end: o.end ? localToUtc(o.end, tz) : null }))
+    .map((o) => readTime(o, tz))
     .sort((a, b) => a.start.getTime() - b.start.getTime())
     .find((x) => (x.end ?? x.start).getTime() >= now - 6 * 3_600_000);
   if (!next) return null;
 
   // Midnight UTC is 6 PM here, a real start time, so only Wichita-time listings count it as no time.
-  const midnight = !utcListing && /T00:00(:00)?$/.test(next.o.start.slice(0, 19));
+  const midnight = next.zone !== 'UTC' && /T00:00(:00)?$/.test(next.o.start.slice(0, 19));
   const listedVenue = ev.venue?.name ? decodeEntities(ev.venue.name) : null;
   const fix = VENUE_FIXES.find(([title]) => title.test(ev.name));
   const price = ev.price?.trim() || null;
