@@ -133,42 +133,43 @@ export default function PlayScreen() {
                 You&apos;re in! {total} {total === 1 ? 'entry' : 'entries'}
               </T>
             ) : null}
+            {/* Right after entering, one tap to hear about the next giveaway (Giveaways & deals is opt-in). */}
+            {entered && dealsOn ? (
+              <T variant="small" color="#DFE6F2">
+                🔔 Done. You&apos;ll hear when the next giveaway starts.
+              </T>
+            ) : entered && q.data?.deals === false ? (
+              <View style={styles.dealsAsk}>
+                <T color={Brand.white} style={{ fontFamily: Fonts.bodyBold }}>
+                  🔔 Want a heads-up when a new giveaway starts?
+                </T>
+                <Button
+                  tone="orange"
+                  small
+                  label="Yes, tell me"
+                  onPress={async () => {
+                    try {
+                      await setNotificationPref('giveaways', true);
+                      setDealsOn(true);
+                      track('deals_opted_in', { source: 'giveaway' });
+                      await enablePush('giveaway');
+                    } catch (e) {
+                      setError(errorMessage(e));
+                    }
+                  }}
+                />
+                <T variant="small" color="#DFE6F2">
+                  Turns on Giveaways &amp; deals notifications: new giveaways, reminders to enter and offers from local
+                  partners, a few a week at most. Turn them off anytime in Account.
+                </T>
+              </View>
+            ) : null}
             {entered && !detailsOpen ? (
               <T variant="small" color="#DFE6F2" style={{ fontFamily: Fonts.bodyBold }} onPress={() => setDetailsOpen(true)}>
                 Rules &amp; details ▸
               </T>
             ) : null}
-            {entered && detailsOpen ? (
-              <>
-                {dealsOn ? (
-                  <T variant="small" color="#DFE6F2">
-                    Done. You&apos;ll hear about the next giveaway.
-                  </T>
-                ) : q.data?.deals === false ? (
-                  <View style={{ gap: Spacing.one }}>
-                    <Button
-                      tone="ghost"
-                      small
-                      label="Tell me about the next giveaway"
-                      onPress={async () => {
-                        try {
-                          await setNotificationPref('giveaways', true);
-                          setDealsOn(true);
-                          track('deals_opted_in', { source: 'giveaway' });
-                          await enablePush('giveaway');
-                        } catch (e) {
-                          setError(errorMessage(e));
-                        }
-                      }}
-                    />
-                    <T variant="small" color="#DFE6F2">
-                      Turns on Giveaways &amp; deals notifications: new giveaways, reminders to enter and offers from
-                      local partners, a few a week at most. Turn them off anytime in Account.
-                    </T>
-                  </View>
-                ) : null}
-              </>
-            ) : entered ? null : (
+            {entered ? null : (
               <Button
                 tone="orange"
                 label={busy ? 'Entering…' : 'Enter giveaway'}
@@ -386,6 +387,14 @@ const styles = StyleSheet.create({
   bonus: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   done: { fontFamily: Fonts.display, color: Brand.green },
   countRow: { flexDirection: 'row', gap: Spacing.two + 2 },
+  dealsAsk: {
+    gap: Spacing.two,
+    padding: Spacing.three,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: Brand.orange,
+    backgroundColor: 'rgba(248, 190, 106, 0.12)',
+  },
   countBox: {
     flex: 1,
     alignItems: 'center',
