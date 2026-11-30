@@ -52,8 +52,10 @@ export type AnalyticsEvents = {
   giveaway_viewed: { giveaway_id: string; from: 'play' | 'today' };
   /** Opened app.wichitalifeict.com/get (the store link to share), before being sent to the right store. */
   app_link_opened: { from: string; device: 'ios' | 'android' | 'desktop' };
-  /** Tapped a store button on the /get page (computers). */
+  /** Tapped a store button on the /get page or the website's "Get the free app" bar (from: web_bar), on a computer. */
   app_store_tapped: { from: string; store: 'app_store' | 'google_play' };
+  /** Closed the website's "Get the free app" bar (computers); it stays hidden for 30 days. */
+  app_bar_closed: Record<string, never>;
   guide_opened: { slug: string };
   game_opened: { game: string; from: 'today' | 'play' | 'link' };
   /** Shared a "Try to beat my score!" mini golf challenge from the result card (in the app). */

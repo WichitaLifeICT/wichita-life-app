@@ -8,42 +8,19 @@ import { Button, Card, Screen, Sticker, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { posthog, track } from '@/lib/analytics';
+import { appStoreUrl, getAppLink, ON_GOOGLE_PLAY, playUrl, webDevice, type Device } from '@/lib/app-stores';
 
 /**
  * The one link to share for the app: app.wichitalifeict.com/get?from=newsletter (or instagram, flyer…).
  * Counts the tap by source, then sends iPhones to the App Store and Android phones to Google Play, each
  * tagged with the source so App Store Connect and the Play Console can count installs by it. Computers
  * get both store buttons and a QR code. On a phone that already has the app, the link opens the app.
+ * The store links and IDs live in lib/app-stores.ts.
  */
-const APP_STORE_ID = '6829788602';
-// App Store Connect → Analytics → Campaigns shows this "provider token" (pt=…) in any campaign link it makes.
-// Without it, App Store Connect can't credit installs to a campaign; the link still works.
-const APPLE_PROVIDER_TOKEN = '129726418';
-// On since Google Play approved the app (Nov 19, 2026). Set to false to offer Android visitors the web app instead.
-const ON_GOOGLE_PLAY = true;
-const ANDROID_PACKAGE = 'com.wichitalifeict.app';
-
-type Device = 'ios' | 'android' | 'desktop';
-
-const appStoreUrl = (from: string) =>
-  `https://apps.apple.com/app/apple-store/id${APP_STORE_ID}?${APPLE_PROVIDER_TOKEN ? `pt=${APPLE_PROVIDER_TOKEN}&` : ''}ct=${from}&mt=8`;
-const playUrl = (from: string) =>
-  `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}&referrer=${encodeURIComponent(
-    `utm_source=${from}&utm_medium=link&utm_campaign=${from}`,
-  )}`;
 
 /** Letters, numbers, - and _ only, so the source can't break a store link. */
 const cleanSource = (raw?: string | string[]) =>
   (Array.isArray(raw) ? raw[0] : raw ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40) || 'direct';
-
-function webDevice(): Device {
-  if (typeof navigator === 'undefined') return 'desktop';
-  const ua = navigator.userAgent;
-  // iPads say "Macintosh" now; a Mac with a touch screen is an iPad.
-  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
-  if (/Android/.test(ua)) return 'android';
-  return 'desktop';
-}
 
 /** Gives PostHog a moment to send the tap before the page leaves for the store. */
 const sendNow = () => Promise.race([posthog?.flush(), new Promise((r) => setTimeout(r, 800))]);
@@ -122,7 +99,7 @@ export default function GetTheApp() {
             <Card style={{ alignItems: 'center', gap: Spacing.two }}>
               <T variant="cardTitle">On your phone? Scan this</T>
               <QRCode
-                value={`https://app.wichitalifeict.com/get?from=${from}`}
+                value={getAppLink(from)}
                 size={180}
                 color={Brand.navy}
                 backgroundColor={Brand.white}

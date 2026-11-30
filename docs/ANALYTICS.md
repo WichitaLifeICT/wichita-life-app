@@ -45,7 +45,8 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `sign_in_completed` | A session starts on this phone or browser (any method) | `method` (apple, google, email), `new_account` |
 | `giveaway_viewed` | Sees the giveaway (Play tab, or its card on Today); once per giveaway per visit | `giveaway_id`, `from` |
 | `app_link_opened` | Opens app.wichitalifeict.com/get | `from`, `device` |
-| `app_store_tapped` | Taps a store button on /get (computers) | `from`, `store` |
+| `app_store_tapped` | Taps a store button on /get or the website's "Get the free app" bar (`from` = `web_bar`), on a computer | `from`, `store` |
+| `app_bar_closed` | Closes the website's "Get the free app" bar (computers; hidden for 30 days) | — |
 | `story_opened` | Opens a Wichita Life post | `post_id`, `kind`, `from` |
 | `news_opened` | Opens a local news headline | `source`, `url` |
 | `guide_opened` | Opens a local guide | `slug` |

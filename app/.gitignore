@@ -44,3 +44,6 @@ example
 
 # secrets
 .env
+
+# Firebase config for Android push; stored with Expo instead (see app.config.js)
+google-services.json

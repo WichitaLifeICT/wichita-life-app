@@ -7,8 +7,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { PostHogProvider, PostHogSurveyProvider } from 'posthog-react-native';
 import { useEffect, type ReactNode } from 'react';
+import { View } from 'react-native';
 
 import { CrashScreen } from '@/components/crash-screen';
+import { GetAppBar } from '@/components/get-app-bar';
 import '@/lib/stale-bundle';
 import { Brand, Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -108,40 +110,44 @@ export default function RootLayout() {
         <ScreenTracker />
         <ThemeProvider value={navTheme}>
           <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="event/[id]" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="jobs" />
-            <Stack.Screen name="game/[id]" options={{ presentation: 'fullScreenModal' }} />
-            <Stack.Screen name="mini-golf" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
-            <Stack.Screen name="air-pinball" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
-            <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="account" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="auth-callback" />
-            <Stack.Screen name="new-post" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="thread/[id]" />
-            <Stack.Screen name="group/[slug]" />
-            <Stack.Screen name="special/[id]" />
-            <Stack.Screen name="story/[id]" />
-            <Stack.Screen name="plans/index" />
-            <Stack.Screen name="plans/[id]" />
-            <Stack.Screen name="p/[code]" />
-            <Stack.Screen name="friends" />
-            <Stack.Screen name="f/[code]" />
-            <Stack.Screen name="add-to-plan" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="nominate" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="search" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="suggest-special" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="suggest-club" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
-            <Stack.Screen name="admin" />
-            <Stack.Screen name="privacy" />
-            <Stack.Screen name="terms" />
-            <Stack.Screen name="giveaway-rules" />
-            <Stack.Screen name="support" />
-            <Stack.Screen name="get" />
-          </Stack>
+          <View style={{ flex: 1 }}>
+            {/* Website on a computer only: a slim "Get the free app" bar above every page. */}
+            <GetAppBar />
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="event/[id]" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="jobs" />
+              <Stack.Screen name="game/[id]" options={{ presentation: 'fullScreenModal' }} />
+              <Stack.Screen name="mini-golf" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+              <Stack.Screen name="air-pinball" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+              <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="account" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="auth-callback" />
+              <Stack.Screen name="new-post" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="thread/[id]" />
+              <Stack.Screen name="group/[slug]" />
+              <Stack.Screen name="special/[id]" />
+              <Stack.Screen name="story/[id]" />
+              <Stack.Screen name="plans/index" />
+              <Stack.Screen name="plans/[id]" />
+              <Stack.Screen name="p/[code]" />
+              <Stack.Screen name="friends" />
+              <Stack.Screen name="f/[code]" />
+              <Stack.Screen name="add-to-plan" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="feedback" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="nominate" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="search" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="suggest-special" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="suggest-club" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+              <Stack.Screen name="admin" />
+              <Stack.Screen name="privacy" />
+              <Stack.Screen name="terms" />
+              <Stack.Screen name="giveaway-rules" />
+              <Stack.Screen name="support" />
+              <Stack.Screen name="get" />
+            </Stack>
+          </View>
         </ThemeProvider>
       </AuthProvider>
     </Analytics>
