@@ -18,6 +18,7 @@ import { useFolds } from '@/lib/folds';
 import { GAMES } from '@/lib/games';
 import { FriendsInbox } from '@/components/friends-inbox';
 import { useOpenGolf } from '@/components/golf-card';
+import { useOpenPinball } from '@/components/pinball-card';
 import { isMusicShow } from '@/lib/arts';
 import { genresOf, interestsOf, isSponsored, isTonight, pickedFor } from '@/lib/events';
 import { INTERESTS } from '@/lib/interests';
@@ -72,6 +73,7 @@ export default function TodayScreen() {
   const theme = useTheme();
   const track = useTrack();
   const openGolf = useOpenGolf('today');
+  const openPinball = useOpenPinball('today');
   // Today is loaded (and saved on the device) per account, so after signing out or switching
   // accounts the question of the day and picks never show the last person's answers.
   const { session: viewerSession } = useAuth();
@@ -262,7 +264,7 @@ export default function TodayScreen() {
         ) : null}
 
         {/* Today at a glance: the vote, today's deals, the question of the day and the games, as small tiles,
-            with mini golf across the bottom. */}
+            with mini golf and pinball side by side along the bottom. */}
         {q.data ? (
           <View style={styles.glance}>
             {q.data.daily ? (
@@ -318,14 +320,10 @@ export default function TodayScreen() {
                 router.push({ pathname: '/game/[id]', params: { id } });
               }}
             />
-            <GlanceTile
-              wide
-              icon="⛳"
-              label="Wichita Mini Golf"
-              title="Putt past 9 Wichita landmarks"
-              cta="Play & challenge your friends ›"
-              onPress={openGolf}
-            />
+            <View style={styles.gamesRow}>
+              <GlanceTile icon="⛳" label="Mini Golf" title="Putt past 9 landmarks" cta="Play ›" onPress={openGolf} />
+              <GlanceTile icon="🕹️" label="Pinball" title="Top this week’s high score" cta="Play ›" onPress={openPinball} />
+            </View>
           </View>
         ) : null}
 
@@ -599,6 +597,7 @@ function EventCard({
 const styles = StyleSheet.create({
   hrow: { gap: Spacing.three - 4, paddingRight: Spacing.three, paddingBottom: Spacing.one },
   glance: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  gamesRow: { flexBasis: '100%', flexDirection: 'row', gap: Spacing.two },
   tile: { flexGrow: 1, flexBasis: '45%', gap: 2, paddingVertical: Spacing.two + 2 },
   tileTitle: { fontFamily: Fonts.display, fontSize: 15, lineHeight: 19 },
   dateRow: {

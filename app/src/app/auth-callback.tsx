@@ -6,7 +6,7 @@ import { ActivityIndicator, Platform, View } from 'react-native';
 import { Button, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { finishSignIn, linkSignInError, trackSignIn, useAuth } from '@/lib/auth';
+import { finishSignIn, linkSignInError, trackSignIn, useAuth, verifyEmailLink } from '@/lib/auth';
 import { goToNextPage } from '@/lib/next-page';
 
 // On web, a failed link comes back with the reason in the URL.
@@ -27,6 +27,23 @@ function friendly(message: string) {
 
 const STUCK_AFTER_MS = 12000;
 
+/**
+ * The sign-in email's link: app.wichitalifeict.com/auth-callback?token_hash=…&to=<where sign-in started>.
+ * `forApp` when they asked from the app: a phone that opens the link in its browser instead of the app
+ * (some mail apps do) hands it over to the app.
+ */
+function webEmailLink() {
+  if (Platform.OS !== 'web') return null;
+  const q = new URLSearchParams(window.location.search);
+  const hash = q.get('token_hash');
+  if (!hash) return null;
+  return {
+    hash,
+    forApp: /^wichitalife:/i.test(q.get('to') ?? ''),
+    appUrl: `wichitalife://auth-callback?token_hash=${encodeURIComponent(hash)}&type=email`,
+  };
+}
+
 /** Sign-in links and Google land here. Web finishes on its own; phones exchange the code. */
 export default function AuthCallback() {
   const theme = useTheme();
@@ -36,6 +53,21 @@ export default function AuthCallback() {
     const e = webError();
     return e ? friendly(e) : undefined;
   });
+  const [emailLink] = useState(webEmailLink);
+  // Sign-ins started in the app go back to the app; the website signs in itself.
+  const [handingToApp, setHandingToApp] = useState(Boolean(emailLink?.forApp));
+  const signInHere = () => {
+    if (!emailLink) return;
+    setHandingToApp(false);
+    verifyEmailLink(emailLink.hash).catch((e: Error) => setError(friendly(e.message)));
+  };
+  useEffect(() => {
+    if (!emailLink) return;
+    if (emailLink.forApp) window.location.href = emailLink.appUrl;
+    else verifyEmailLink(emailLink.hash).catch((e: Error) => setError(friendly(e.message)));
+    // Once, as the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === 'web' || !url) return;
@@ -51,14 +83,15 @@ export default function AuthCallback() {
       .catch(() => {});
   }, [linkHadCode]);
 
-  // Never spin forever.
+  // Never spin forever (unless it's waiting on them to open the app).
   useEffect(() => {
+    if (handingToApp) return;
     const t = setTimeout(
       () => setError((prev) => prev ?? 'Signing in is taking longer than it should.'),
       STUCK_AFTER_MS,
     );
     return () => clearTimeout(t);
-  }, []);
+  }, [handingToApp]);
 
   // On the website the session can arrive before the app is listening for sign-ins (Google and email
   // links finish as the page loads), so count it here too; trackSignIn counts each person once.
@@ -82,7 +115,15 @@ export default function AuthCallback() {
         backgroundColor: theme.background,
         padding: Spacing.four,
       }}>
-      {error ? (
+      {handingToApp && !session && !error ? (
+        <>
+          <T variant="title" style={{ textAlign: 'center' }}>
+            Open the Wichita Life app to finish signing in
+          </T>
+          <Button tone="red" label="Open the app" onPress={() => (window.location.href = emailLink!.appUrl)} />
+          <Button tone="ghost" label="Sign in on this website instead" onPress={signInHere} />
+        </>
+      ) : error ? (
         <>
           <T variant="title">That sign-in link didn&apos;t work</T>
           <T variant="small" style={{ textAlign: 'center' }}>

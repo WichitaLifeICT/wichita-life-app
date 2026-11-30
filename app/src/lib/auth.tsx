@@ -355,13 +355,18 @@ async function openSignInWindow(url: string, redirectTo: string) {
 // the /auth-callback screen; the second caller waits for the first instead of racing it and failing.
 const exchanges = new Map<string, Promise<void>>();
 
-/** Exchanges the one-time code in a sign-in return URL for a session (phones only; web does this itself). */
+/**
+ * Finishes a sign-in from a return URL: the sign-in email's link (…/auth-callback?token_hash=…), or the one-time
+ * code Google's return URL carries (phones only; the website does that one itself).
+ */
 export async function finishSignIn(url: string) {
   const { queryParams } = Linking.parse(url);
   const code = typeof queryParams?.code === 'string' ? queryParams.code : undefined;
+  const tokenHash = typeof queryParams?.token_hash === 'string' ? queryParams.token_hash : undefined;
   const errorDescription =
     typeof queryParams?.error_description === 'string' ? queryParams.error_description : undefined;
   if (errorDescription) throw new Error(errorDescription);
+  if (tokenHash) return verifyEmailLink(tokenHash);
   if (!code) return;
   let exchange = exchanges.get(code);
   if (!exchange) {
@@ -374,6 +379,24 @@ export async function finishSignIn(url: string) {
     exchanges.set(code, exchange);
   }
   await exchange;
+}
+
+/**
+ * The link in the sign-in email (app.wichitalifeict.com/auth-callback?token_hash=…). Unlike Google's return code
+ * it works in any app or browser, once, for an hour.
+ */
+export async function verifyEmailLink(tokenHash: string) {
+  let check = exchanges.get(tokenHash);
+  if (!check) {
+    check = (async () => {
+      const { data: current } = await client().auth.getSession();
+      if (current.session) return; // already signed in (the link was opened twice)
+      const { error } = await client().auth.verifyOtp({ token_hash: tokenHash, type: 'email' });
+      if (error) throw error;
+    })();
+    exchanges.set(tokenHash, check);
+  }
+  await check;
 }
 
 /** Signs out this device only; your other phones and browsers stay signed in. */

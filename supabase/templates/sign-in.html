@@ -29,7 +29,7 @@
                 </p>
                 <p style="margin:0 0 20px;font-size:16px;line-height:24px;color:#3A4558;">Or, on the phone or computer where you’re signing in, tap:</p>
                 <p style="margin:0 0 24px;text-align:center;">
-                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#DC5B5F;border:2px solid #15294A;border-radius:10px;padding:13px 26px;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Sign in to Wichita Life</a>
+                  <a href="https://app.wichitalifeict.com/auth-callback?token_hash={{ .TokenHash }}&type=email&to={{ .RedirectTo }}" style="display:inline-block;background:#DC5B5F;border:2px solid #15294A;border-radius:10px;padding:13px 26px;font-size:16px;font-weight:bold;color:#FFFFFF;text-decoration:none;">Sign in to Wichita Life</a>
                 </p>
                 <p style="margin:0;font-size:13px;line-height:20px;color:#6B7486;">The code and link work once and expire in an hour. If you didn’t ask to sign in, you can ignore this email; nobody can get in without the code.</p>
               </td>
