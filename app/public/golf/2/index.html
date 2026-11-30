@@ -156,7 +156,7 @@
   <div id="board" role="dialog" aria-modal="true" aria-labelledby="board-title">
     <div class="card">
       <h2 id="board-title">🏆 Leaderboard</h2>
-      <div class="tabs" role="tablist"><button class="tab on" id="tab-hole" role="tab" aria-selected="true">This hole</button><button class="tab" id="tab-course" role="tab" aria-selected="false">All 9 holes</button></div>
+      <div class="tabs" role="tablist"><button class="tab on" id="tab-hole" role="tab" aria-selected="true">This hole</button><button class="tab" id="tab-course" role="tab" aria-selected="false">All 9 holes</button></div><div class="tabs" role="tablist"><button class="tab on" id="tab-week" role="tab" aria-selected="true">This week</button><button class="tab" id="tab-all" role="tab" aria-selected="false">All time</button></div>
       <p class="sub" id="board-sub">Hole 2 · Old Cowtown · fewest strokes</p>
       <ol class="rows" id="rows"><li class="empty">Loading…</li></ol>
       <p class="note" id="board-note"></p>
@@ -603,7 +603,8 @@
   const strokeWord = (n) => `${n} stroke${n === 1 ? '' : 's'}`;
   const esc = (t) => String(t).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
   function placeLine(r) {
-    return r.place === 1 ? '🏆 You’re #1 on the leaderboard!' : `🏆 You’re #${r.place} on the leaderboard`;
+    if (r.week_place == null) return r.place === 1 ? '🏆 You’re #1 on the leaderboard!' : `🏆 You’re #${r.place} on the leaderboard`;
+    return r.week_place === 1 && r.place === 1 ? '🏆 #1 this week and all time!' : `🏆 #${r.week_place} this week · #${r.place} all time`;
   }
   async function postScore(n, personalBest = false) {
     postEl.textContent = 'Posting your score…';
@@ -618,6 +619,8 @@
       if (error) throw error;
       const r = data?.[0];
       if (!r) throw new Error('no result');
+      // This week's best and place, for "#2 this week · #5 all time".
+      try { Object.assign(r, (await c.rpc('golf_week_best', { p_hole: HOLE_NO })).data?.[0] ?? {}); } catch { /* all-time place only */ }
       postEl.innerHTML = `${personalBest ? 'New personal best! ' : ''}${esc(placeLine(r))}<br><button class="linkish" id="see-board">See the leaderboard ›</button>`;
       document.getElementById('see-board').addEventListener('click', () => openBoard('hole'));
       loadMyRound().then(showRound);
@@ -627,28 +630,34 @@
     }
   }
   // The board has two tabs: this hole, and all 9 holes (each golfer's best on every hole, added up).
+  // Each one this week (it starts over Sunday at 11:59 PM, Wichita time) or all time.
   let boardKind = 'hole';
+  let boardPeriod = 'week';
   const boardSub = document.getElementById('board-sub');
   const HOLE_SUB = boardSub.textContent;
   for (const [id, kind] of [['tab-hole', 'hole'], ['tab-course', 'course']]) {
     document.getElementById(id).addEventListener('click', () => openBoard(kind));
   }
+  for (const [id, period] of [['tab-week', 'week'], ['tab-all', 'all']]) {
+    document.getElementById(id).addEventListener('click', () => { boardPeriod = period; openBoard(); });
+  }
   async function openBoard(kind) {
     if (kind === 'hole' || kind === 'course') boardKind = kind;
     const course = boardKind === 'course';
+    const week = boardPeriod === 'week';
     boardEl.classList.add('show');
-    for (const [id, on] of [['tab-hole', !course], ['tab-course', course]]) {
+    for (const [id, on] of [['tab-hole', !course], ['tab-course', course], ['tab-week', week], ['tab-all', !week]]) {
       const tab = document.getElementById(id);
       tab.classList.toggle('on', on);
       tab.setAttribute('aria-selected', String(on));
     }
-    boardSub.textContent = course ? 'Your best on every hole, added up · par 30' : HOLE_SUB;
+    boardSub.textContent = (course ? 'Your best on every hole, added up · par 30' : HOLE_SUB) + (week ? ' · starts over Sunday 11:59 PM' : '');
     rowsEl.innerHTML = '<li class="empty">Loading…</li>';
     boardNote.textContent = '';
     try {
       const c = await client();
       const [{ data, error }, me] = await Promise.all([
-        course ? c.rpc('golf_course_leaderboard', { p_limit: 10 }) : c.rpc('golf_leaderboard', { p_hole: HOLE_NO, p_limit: 10 }),
+        course ? c.rpc('golf_course_leaderboard', { p_limit: 10, p_board: boardPeriod }) : c.rpc('golf_leaderboard', { p_hole: HOLE_NO, p_limit: 10, p_board: boardPeriod }),
         signedIn(),
       ]);
       if (error) throw error;
@@ -657,8 +666,8 @@
       const mine = all.find((r) => r.is_me);
       if (!rows.length) {
         rowsEl.innerHTML = course
-          ? '<li class="empty">Nobody has finished all 9 holes yet. Be the first!</li>'
-          : '<li class="empty">No scores yet. Sink one and you’re #1.</li>';
+          ? `<li class="empty">Nobody has finished all 9 holes${week ? ' this week' : ''} yet. Be the first!</li>`
+          : `<li class="empty">No scores${week ? ' this week' : ''} yet. Sink one and you’re #1.</li>`;
       } else {
         let html = '';
         rows.forEach((r, i) => {
@@ -673,12 +682,12 @@
         ? `<a class="linkish" href="${SIGN_IN}">Sign in</a> to get on the board.`
         : course
           ? mine && mine.place == null
-            ? `You’ve sunk ${mine.holes} of 9 holes. Finish them all to get on this board.`
+            ? `You’ve sunk ${mine.holes} of 9 holes${week ? ' this week' : ''}. Finish them all to get on this board.`
             : mine
-              ? `${who} ${players === 1 ? 'has' : 'have'} finished all 9. Ties go to whoever finished first.<br><button class="linkish" id="board-challenge">📤 Challenge a friend to beat your ${mine.total} ›</button>`
+              ? `${who} ${players === 1 ? 'has' : 'have'} finished all 9${week ? ' this week' : ''}. Ties go to whoever finished first.<br><button class="linkish" id="board-challenge">📤 Challenge a friend to beat your ${mine.total} ›</button>`
               : 'Sink all 9 holes to get on this board.'
           : mine
-            ? `${who} so far. Ties go to whoever got there first.`
+            ? `${who} ${week ? 'this week' : 'so far'}. Ties go to whoever got there first.`
             : 'Sink the hole to get on the board.';
       const bc = document.getElementById('board-challenge');
       if (bc && mine) {

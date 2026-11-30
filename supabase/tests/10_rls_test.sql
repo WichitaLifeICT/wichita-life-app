@@ -1615,4 +1615,52 @@ do $$ begin
 end $$;
 delete from public.pinball_scores;
 
+-- Mini golf weekly boards: a finished hole counts this week and all time; last week's scores aren't on this week's board.
+delete from public.golf_scores;
+delete from public.golf_week_scores;
+-- Last week Ana got a hole in one on hole 1: still her all-time best, but not this week's.
+insert into public.golf_scores (member_id, hole, best, best_at, last_at)
+  values ('11111111-1111-1111-1111-111111111111', 1, 1, now() - interval '9 days', now() - interval '9 days');
+insert into public.golf_week_scores (member_id, week_start, hole, best, best_at)
+  values ('11111111-1111-1111-1111-111111111111', private.wichita_week() - 7, 1, 1, now() - interval '9 days');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$ declare r record; w record; begin
+  select * into r from public.golf_post_score(1, 3);
+  select * into w from public.golf_week_best(1);
+  if r.best <> 3 or r.place <> 2 or w.week_best <> 3 or w.week_place <> 1 then raise exception 'golf week/all-time places wrong: % %', r, w; end if;
+end $$;
+reset role;
+update public.golf_scores set last_at = now() - interval '1 minute' where member_id = '44444444-4444-4444-4444-444444444444';
+set role authenticated;
+do $$ declare r record; w record; begin
+  -- A worse round keeps the week's best.
+  select * into r from public.golf_post_score(1, 5);
+  select * into w from public.golf_week_best(1);
+  if w.week_best <> 3 or r.improved then raise exception 'worse round changed the week best: % %', r, w; end if;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (select count(*) from public.golf_leaderboard(1, 10, 'week')) <> 1 then raise exception 'golf weekly board should only have this week''s golfers'; end if;
+  if (select count(*) from public.golf_leaderboard(1)) <> 2 then raise exception 'golf all-time board should have both golfers'; end if;
+  if (select best from public.golf_leaderboard(1) where place = 1) <> 1 then raise exception 'golf all-time board order wrong'; end if;
+  if (select best from public.golf_leaderboard(1, 10, 'week') where place = 1) <> 3 then raise exception 'golf weekly board score wrong'; end if;
+end $$;
+-- All 9 holes this week: only holes sunk this week count.
+reset role;
+insert into public.golf_week_scores (member_id, week_start, hole, best, best_at)
+select '44444444-4444-4444-4444-444444444444', private.wichita_week(), h, 2, now() from generate_series(2, 9) h;
+set role anon;
+do $$ begin
+  if (select total from public.golf_course_leaderboard(10, 'week') where place = 1) <> 19 then raise exception 'golf weekly round total wrong'; end if;
+  if exists (select 1 from public.golf_course_leaderboard()) then raise exception 'all-time round board should be empty (nobody sank all 9)'; end if;
+end $$;
+reset role;
+do $$ begin
+  if private.wichita_week('2026-11-29 23:59:00 America/Chicago') <> '2026-11-23' then raise exception 'golf week should run to Sunday 11:59 PM'; end if;
+end $$;
+delete from public.golf_scores;
+delete from public.golf_week_scores;
+
 select 'all security tests passed' as result;
