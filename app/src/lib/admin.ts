@@ -382,16 +382,29 @@ export type AdminPoll = {
 
 export type PollInput = Omit<AdminPoll, 'id' | 'vote_count' | 'options'>;
 
+/**
+ * Votes with suggestions waiting first, then the weekly votes (newest first), then questions of the day
+ * from the last few days through the next two weeks. Two lists, so the daily questions scheduled weeks
+ * ahead can't crowd the weekly votes (and their suggestions) off the page.
+ */
 export async function getAdminPolls(): Promise<AdminPoll[]> {
-  return check(
-    await db()
+  const fields =
+    'id, question, description, starts_at, ends_at, published, allow_suggestions, daily, vote_count, options:poll_options(id, label, status)';
+  const day = 86_400_000;
+  const [votes, daily] = await Promise.all([
+    db().from('polls').select(fields).eq('daily', false).order('ends_at', { ascending: false }).limit(20),
+    db()
       .from('polls')
-      .select(
-        'id, question, description, starts_at, ends_at, published, allow_suggestions, daily, vote_count, options:poll_options(id, label, status)',
-      )
-      .order('ends_at', { ascending: false })
+      .select(fields)
+      .eq('daily', true)
+      .gte('ends_at', new Date(Date.now() - 3 * day).toISOString())
+      .lte('starts_at', new Date(Date.now() + 14 * day).toISOString())
+      .order('starts_at')
       .limit(20),
-  );
+  ]);
+  const all = [...check<AdminPoll[]>(votes), ...check<AdminPoll[]>(daily)];
+  const waiting = (p: AdminPoll) => (p.options.some((o) => o.status === 'pending') ? 0 : 1);
+  return all.sort((a, b) => waiting(a) - waiting(b));
 }
 
 /** Saves the poll and adds any new options (one per line in the form). */
