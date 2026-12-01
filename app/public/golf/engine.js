@@ -29,7 +29,8 @@
     <h1>${HOLE.name}</h1>
   </div>
   <div class="stats">
-    <span class="pill" id="strokes">0 strokes</span>
+    <span class="pill" id="strokes">0<span class="w"> strokes</span></span>
+    <button class="icon-btn" id="share-btn" aria-label="Share this game">📤</button>
     <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
     <button class="icon-btn" id="mute" aria-label="Sound off">🔊</button>
   </div>
@@ -232,7 +233,7 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1300);
   }
   const strokesEl = document.getElementById('strokes');
-  const setStrokes = (n) => { strokes = n; strokesEl.textContent = `${n} stroke${n === 1 ? '' : 's'}`; };
+  const setStrokes = (n) => { strokes = n; strokesEl.innerHTML = `${n}<span class="w"> stroke${n === 1 ? '' : 's'}</span>`; };
 
   // ---- Geometry ----
   function inPoly(x, y, poly) {
@@ -722,6 +723,11 @@
     const url = `https://app.wichitalifeict.com/golf/${HOLE_NO === 1 ? '' : `${HOLE_NO}/`}?c=${n}${byLine()}`;
     const name = document.querySelector('h1').textContent;
     shareOut(`⛳ I got ${n === 1 ? 'a hole in one' : strokeWord(n)} on Hole ${HOLE_NO} (${name}) in Wichita Mini Golf. Try to beat my score!`, url, HOLE_NO, n);
+  });
+
+  // Share the game anytime from the top bar, not just after a hole (0 strokes = an invite, not a challenge).
+  document.getElementById('share-btn').addEventListener('click', () => {
+    shareOut('⛳ Come play Wichita Mini Golf with me on Wichita Life: nine holes around town, from the Keeper of the Plains to the first Pizza Hut.', 'https://app.wichitalifeict.com/golf/', HOLE_NO, 0);
   });
 
   // All 9 holes: their best on every hole, added up (the "All 9 holes" leaderboard's number). A round

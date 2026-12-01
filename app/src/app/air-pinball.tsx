@@ -50,7 +50,11 @@ export default function PinballScreen() {
           path={`/pinball/${qs ? `?${qs}` : ''}`}
           name="Air Capital Pinball"
           background={FIELD}
-          onShare={(msg) => track('pinball_challenge_shared', { score: Number(msg.score) || 0 })}
+          onShare={(msg) =>
+            Number(msg.score) > 0
+              ? track('pinball_challenge_shared', { score: Number(msg.score) })
+              : track('game_shared', { game: 'pinball' })
+          }
         />
       </View>
     </View>

@@ -62,6 +62,8 @@ export type AnalyticsEvents = {
   golf_challenge_shared: { hole: number; strokes: number };
   /** Shared a "Try to beat my score!" pinball challenge from the game-over card (in the app). */
   pinball_challenge_shared: { score: number };
+  /** Shared a game from its top bar (an invite to play, not a score challenge). */
+  game_shared: { game: string };
   story_opened: { post_id: string; kind: string; from: 'today' | 'explore' | 'push' };
   news_opened: { source: string; url: string };
   /** An event card was at least half on screen (once per event and place per app visit). */

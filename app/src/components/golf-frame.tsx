@@ -15,7 +15,11 @@ export function GolfFrame({ path = '/golf/' }: { path?: string }) {
       path={path}
       name="Wichita Mini Golf"
       background="#2D7045"
-      onShare={(msg) => track('golf_challenge_shared', { hole: Number(msg.hole) || 0, strokes: Number(msg.strokes) || 0 })}
+      onShare={(msg) =>
+        Number(msg.strokes) > 0
+          ? track('golf_challenge_shared', { hole: Number(msg.hole) || 0, strokes: Number(msg.strokes) })
+          : track('game_shared', { game: 'golf' })
+      }
     />
   );
 }

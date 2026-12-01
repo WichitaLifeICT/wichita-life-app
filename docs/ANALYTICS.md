@@ -53,6 +53,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `game_opened` | Opens a game (`from: link` is a shared mini golf or pinball link that opened the app) | `game`, `from` |
 | `golf_challenge_shared` | Shares a "Try to beat my score!" mini golf challenge in the app | `hole`, `strokes` |
 | `pinball_challenge_shared` | Shares a "Try to beat my score!" Air Capital Pinball challenge in the app | `score` |
+| `game_shared` | Shares a game from its top bar (Wheatle, Crossroads, Troll Patrol, or 📤 in pinball/mini golf before playing): an invite, not a score | `game` |
 | `event_impression` | An event card is at least half on screen (once per event and place per app visit) | `event_id`, `title`, `from` |
 | `event_clicked` | Taps an event to open it (was `event_viewed` before Nov 13, 2026) | `event_id`, `title`, `from` |
 | `event_saved` | Taps Interested (saves the event) or undoes it | `event_id`, `saved` |

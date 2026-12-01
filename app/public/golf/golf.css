@@ -28,6 +28,8 @@
     width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--navy); background: var(--white);
     font-size: 16px; line-height: 1; cursor: pointer; padding: 0;
   }
+  /* Phones: the stroke count shrinks to "⛳ 3" so the hole's name still fits beside the buttons. */
+  @media (max-width: 430px) { #strokes .w { display: none; } #strokes::before { content: '⛳ '; } }
   /* The picture sits at the top; any extra height below it is more grass. */
   #stage { flex: 1; position: relative; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; touch-action: none; background: #2D7045; }
   canvas { display: block; touch-action: none; cursor: crosshair; }

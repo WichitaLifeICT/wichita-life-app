@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,7 +7,10 @@ import { GameFrame } from '@/components/game-frame';
 import { ClosePill, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { GAMES, gameUrl, isGameId } from '@/lib/games';
+import { track } from '@/lib/analytics';
+import { useAuth } from '@/lib/auth';
+import { GAMES, gameShareLink, gameUrl, isGameId } from '@/lib/games';
+import { shareLink } from '@/lib/share';
 
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -15,6 +19,12 @@ export default function GameScreen() {
   // top inset, which put the title and Close under the clock.
   const insets = useSafeAreaInsets();
   const game = isGameId(id) ? GAMES.find((g) => g.id === id)! : GAMES[0];
+  const { profile } = useAuth();
+  const [shareStatus, setShareStatus] = useState<string>();
+  const share = async () => {
+    track('game_shared', { game: game.id });
+    setShareStatus(await shareLink(gameShareLink(game.id, profile?.referral_code), game.share));
+  };
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: theme.background }}>
@@ -26,10 +36,13 @@ export default function GameScreen() {
           paddingHorizontal: Spacing.three,
           paddingVertical: Spacing.three,
         }}>
-        <T variant="title">
+        <T variant="title" style={{ flexShrink: 1 }}>
           {game.emoji} {game.title}
         </T>
-        <ClosePill onPress={() => (router.canGoBack() ? router.back() : router.replace('/play'))} />
+        <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+          <ClosePill label={shareStatus === 'Link copied!' ? 'Copied!' : '📤 Share'} onPress={share} />
+          <ClosePill onPress={() => (router.canGoBack() ? router.back() : router.replace('/play'))} />
+        </View>
       </View>
       <View style={{ flex: 1 }}>
         <GameFrame url={gameUrl(game.id)} />

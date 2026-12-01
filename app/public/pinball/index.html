@@ -70,6 +70,7 @@
     <h1>Air Capital Pinball</h1>
   </div>
   <div class="stats">
+    <button class="icon-btn" id="share-btn" aria-label="Share this game">📤</button>
     <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
     <button class="icon-btn" id="mute" aria-label="Sound off">🔊</button>
   </div>
@@ -1011,6 +1012,11 @@
     const n = lastScore;
     const url = `https://app.wichitalifeict.com/pinball/?s=${n}${myName ? `&n=${encodeURIComponent(myName)}` : ''}`;
     shareOut(`🕹️ I scored ${fmt(n)} in Air Capital Pinball on Wichita Life. Try to beat my score!`, url, n);
+  });
+  // Share anytime from the top bar: a challenge once you've finished a game, otherwise an invite to play.
+  document.getElementById('share-btn').addEventListener('click', () => {
+    if (lastScore > 0) return document.getElementById('challenge').click();
+    shareOut('🕹️ Come play Air Capital Pinball with me on Wichita Life: the Keeper of the Plains, Century II and the river ramp, all on one table.', 'https://app.wichitalifeict.com/pinball/', 0);
   });
 
   function gameOver() {
