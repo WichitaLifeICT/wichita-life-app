@@ -1663,4 +1663,42 @@ end $$;
 delete from public.golf_scores;
 delete from public.golf_week_scores;
 
+-- Announcements: everyone sees only a live one; only staff add them; links are https:// or an app page.
+reset role;
+insert into public.announcements (headline, starts_at, ends_at) values
+  ('Live now', now() - interval '1 hour', now() + interval '1 day'),
+  ('Later', now() + interval '1 day', now() + interval '2 days'),
+  ('Over', now() - interval '2 days', now() - interval '1 day');
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (select count(*) from public.announcements) <> 1 then raise exception 'anon should see only the live announcement'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$ begin
+  if (select count(*) from public.announcements) <> 1 then raise exception 'members should see only the live announcement'; end if;
+  begin
+    insert into public.announcements (headline, ends_at) values ('Not staff', now() + interval '1 day');
+    raise exception 'a member could add an announcement';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+update public.profiles set role = 'admin' where id = '33333333-3333-3333-3333-333333333333';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ begin
+  if (select count(*) from public.announcements) <> 3 then raise exception 'staff should see every announcement'; end if;
+  insert into public.announcements (headline, cta_label, cta_url, ends_at) values ('Staff', 'Play', '/play', now() + interval '1 day');
+  begin
+    insert into public.announcements (headline, cta_url, ends_at) values ('Bad link', 'javascript:alert(1)', now() + interval '1 day');
+    raise exception 'a javascript: link was allowed';
+  exception when check_violation then null;
+  end;
+end $$;
+reset role;
+update public.profiles set role = 'member' where id = '33333333-3333-3333-3333-333333333333';
+delete from public.announcements;
+
 select 'all security tests passed' as result;

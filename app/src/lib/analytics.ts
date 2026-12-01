@@ -116,6 +116,10 @@ export type AnalyticsEvents = {
   event_submit_opened: { from: 'events' };
   job_opened: { url: string };
   sponsor_clicked: { sponsor: string; placement: 'feed' };
+  /** Tapped the button on a staff announcement at the top of Today. */
+  announcement_clicked: { announcement_id: string; headline: string };
+  /** Closed a staff announcement (it stays hidden on that phone or browser). */
+  announcement_dismissed: { announcement_id: string };
   /** Opened the Wichita Life Shopify store. */
   shop_opened: { from: 'explore' | 'account'; product?: string };
   giveaway_entered: { giveaway_id: string };

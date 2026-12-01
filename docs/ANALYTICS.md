@@ -82,6 +82,8 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `event_submit_opened` | Taps Submit an event | `from` |
 | `job_opened` | Opens a job post | `url` |
 | `sponsor_clicked` | Taps a sponsored placement | `sponsor`, `placement` |
+| `announcement_clicked` | Taps the button on a staff announcement at the top of Today | `announcement_id`, `headline` |
+| `announcement_dismissed` | Closes a staff announcement with ✕ | `announcement_id` |
 | `giveaway_entered` | Enters a giveaway | `giveaway_id` |
 | `giveaway_bonus_started` | Starts a bonus-entry action | `giveaway_id`, `kind` |
 | `meetup_rsvp` | RSVPs or cancels | `meetup_id`, `status` |

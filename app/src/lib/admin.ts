@@ -458,6 +458,39 @@ export async function deleteGroup(id: string) {
 
 // Sponsors -------------------------------------------------------------------------
 
+// Announcements (the box at the top of Today) -----------------------------------------
+
+export type AdminAnnouncement = {
+  id: string;
+  headline: string;
+  body: string | null;
+  cta_label: string | null;
+  cta_url: string | null;
+  starts_at: string;
+  ends_at: string;
+};
+
+export type AnnouncementInput = Omit<AdminAnnouncement, 'id'>;
+
+export async function getAdminAnnouncements(): Promise<AdminAnnouncement[]> {
+  return check(
+    await db()
+      .from('announcements')
+      .select('id, headline, body, cta_label, cta_url, starts_at, ends_at')
+      .order('ends_at', { ascending: false })
+      .limit(30),
+  );
+}
+
+export async function saveAnnouncement(input: AnnouncementInput, id?: string) {
+  if (id) check(await db().from('announcements').update(input).eq('id', id));
+  else check(await db().from('announcements').insert(input));
+}
+
+export async function deleteAnnouncement(id: string) {
+  check(await db().from('announcements').delete().eq('id', id));
+}
+
 export type AdminSponsor = {
   id: string;
   name: string;

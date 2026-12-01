@@ -67,6 +67,16 @@ export type Sponsor = {
   cta_url: string | null;
 };
 
+/** A staff message at the top of Today (Staff tools → Announcements), while it's live. */
+export type Announcement = {
+  id: string;
+  headline: string;
+  body: string | null;
+  cta_label: string | null;
+  /** https://… or an app page like /play. */
+  cta_url: string | null;
+};
+
 export type Meetup = {
   id: string;
   title: string;

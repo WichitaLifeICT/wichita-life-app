@@ -1,7 +1,7 @@
 import { dedupeEvents } from '@/lib/events';
 import { dayKey, startOfWichitaDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
-import type { EventItem, Giveaway, GiveawayRules, Group, Guide, Job, Meetup, NewsItem, Post, Reply, ShopProduct, Sponsor, Thread, Weather } from '@/lib/types';
+import type { Announcement, EventItem, Giveaway, GiveawayRules, Group, Guide, Job, Meetup, NewsItem, Post, Reply, ShopProduct, Sponsor, Thread, Weather } from '@/lib/types';
 
 /** Thrown when the app runs without Supabase settings, so screens can explain what's missing. */
 export class NotConfiguredError extends Error {
@@ -194,6 +194,22 @@ export async function getActiveSponsor(): Promise<Sponsor | null> {
     .from('live_sponsors')
     .select('id, name, headline, body, cta_label, cta_url')
     // If two overlap, the one that started most recently wins.
+    .order('starts_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+/** The staff announcement for the top of Today, if one is live (the newest one if two overlap). */
+export async function getActiveAnnouncement(): Promise<Announcement | null> {
+  const now = new Date().toISOString();
+  const { data, error } = await db()
+    .from('announcements')
+    .select('id, headline, body, cta_label, cta_url')
+    // Staff can read scheduled and ended ones too, so ask for the live ones by date.
+    .lte('starts_at', now)
+    .gt('ends_at', now)
     .order('starts_at', { ascending: false })
     .limit(1)
     .maybeSingle();

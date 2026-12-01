@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { AnnouncementCard } from '@/components/announcement-card';
 import { InterestsPrompt } from '@/components/interests-prompt';
 import { Seen, scrollTick } from '@/components/seen';
 import { PastPoll, PollCard } from '@/components/poll-card';
@@ -12,7 +13,7 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { appleWebAvailable } from '@/lib/apple-web';
-import { getActiveGiveaway, getActiveSponsor, getNews, getPosts, getUpcomingEvents, getWeather } from '@/lib/api';
+import { getActiveAnnouncement, getActiveGiveaway, getActiveSponsor, getNews, getPosts, getUpcomingEvents, getWeather } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFolds } from '@/lib/folds';
 import { GAMES } from '@/lib/games';
@@ -79,7 +80,7 @@ export default function TodayScreen() {
   const { session: viewerSession } = useAuth();
   const viewer = viewerSession?.user.id ?? 'guest';
   const q = useQuery(async () => {
-    const [posts, events, news, weather, sponsor, giveaway, poll, weekly, daily, yesterday] = await Promise.all([
+    const [posts, events, news, weather, sponsor, giveaway, poll, weekly, daily, yesterday, announcement] = await Promise.all([
       getPosts(12),
       getUpcomingEvents(300),
       getNews(12),
@@ -90,6 +91,7 @@ export default function TodayScreen() {
       getWeeklySpecials().catch(() => []),
       getDailyQuestion().catch(() => null),
       getYesterdaysQuestion().catch(() => null),
+      getActiveAnnouncement().catch(() => null),
     ]);
     const now = new Date();
     const musicTonight = events.filter((e) => isMusicShow(e) && isTonight(e, now)).slice(0, 10);
@@ -107,6 +109,7 @@ export default function TodayScreen() {
       news,
       weather,
       sponsor,
+      announcement,
       giveaway,
       poll,
       daily,
@@ -212,6 +215,9 @@ export default function TodayScreen() {
         </View>
 
         <LoadState loading={q.loading} error={q.error} staleSince={q.staleSince} />
+
+        {/* A message from staff (Staff tools → Announcements), only while one is live. */}
+        {q.data?.announcement ? <AnnouncementCard key={q.data.announcement.id} announcement={q.data.announcement} /> : null}
 
         {/* Events friends sent them, until they open each one. */}
         <FriendsInbox key={viewer} />
