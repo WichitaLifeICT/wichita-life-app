@@ -24,14 +24,19 @@ import {
   planDays,
   removeFromPlan,
   setItemDay,
+  setItemTime,
   setFriendsCanSee,
   setPlanPublic,
   setPlanSharing,
   sharePlan,
   shortDayName,
   updatePlan,
-  type PlanItem,
 } from '@/lib/plans';
+
+const HOURS = Array.from({ length: 17 }, (_, i) => i + 7); // 7 AM to 11 PM
+const pad = (n: number) => String(n).padStart(2, '0');
+const ampm = (h: number) => (h < 12 ? 'AM' : 'PM');
+const hour12 = (h: number) => h % 12 || 12;
 
 /** One of my plans: the itinerary, notes, sharing, and editing the name and dates. */
 export default function PlanScreen() {
@@ -44,7 +49,8 @@ export default function PlanScreen() {
   const [notice, setNotice] = useState<string>();
   const [note, setNote] = useState('');
   const [noteDay, setNoteDay] = useState<string | null>(null);
-  const [moving, setMoving] = useState<PlanItem>();
+  // The item whose day and time are being picked; read from the plan so the chips update after each tap.
+  const [movingId, setMovingId] = useState<string>();
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -52,6 +58,8 @@ export default function PlanScreen() {
   const [picked, setPicked] = useState<string[]>([]);
   const presets = useMemo(() => datePresets(), []);
   const days = plan ? planDays(plan) : [];
+  const moving = plan?.items.find((i) => i.id === movingId);
+  const [hour, minute] = moving?.at_time ? moving.at_time.split(':').map(Number) : [null, null];
 
   // One change at a time: a double tap on "Add note" (or any button here) shouldn't do it twice.
   const acting = useRef(false);
@@ -279,12 +287,12 @@ export default function PlanScreen() {
                     {['place', 'activity', 'spot', 'note', 'special'].includes(item.kind) ? (
                       <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel="Pick a day"
+                        accessibilityLabel="Pick a day and time"
                         hitSlop={6}
-                        onPress={() => setMoving(moving?.id === item.id ? undefined : item)}
+                        onPress={() => setMovingId(movingId === item.id ? undefined : item.id)}
                         style={{ minHeight: 40, paddingHorizontal: Spacing.two, justifyContent: 'center' }}>
                         <T variant="small" color={Brand.blue} style={{ fontFamily: Fonts.display }}>
-                          Day
+                          When
                         </T>
                       </Pressable>
                     ) : null}
@@ -335,22 +343,54 @@ export default function PlanScreen() {
 
             {moving ? (
               <Card style={{ gap: Spacing.two }}>
-                <T variant="cardTitle">Which day?</T>
+                <T variant="cardTitle">When?</T>
+                <T variant="label">Day</T>
                 <ChipRow>
                   <Chip
                     label={moving.kind === 'special' ? 'Next time it’s on' : 'Anytime'}
                     active={!moving.on_date}
-                    onPress={() => act(async () => (await setItemDay(moving.id, null), setMoving(undefined)))}
+                    onPress={() => act(() => setItemDay(moving.id, null))}
                   />
                   {days.map((d) => (
                     <Chip
                       key={d}
                       label={`${shortDayName(d)} ${Number(d.slice(8))}`}
                       active={moving.on_date === d}
-                      onPress={() => act(async () => (await setItemDay(moving.id, d), setMoving(undefined)))}
+                      onPress={() => act(() => setItemDay(moving.id, d))}
                     />
                   ))}
                 </ChipRow>
+                <T variant="label">Time</T>
+                <ChipRow>
+                  <Chip
+                    label={moving.kind === 'special' ? 'Its usual time' : 'No set time'}
+                    active={!moving.at_time}
+                    onPress={() => act(() => setItemTime(moving.id, null))}
+                  />
+                  {HOURS.map((h) => (
+                    <Chip
+                      key={h}
+                      label={`${hour12(h)} ${ampm(h)}`}
+                      active={hour === h}
+                      onPress={() => act(() => setItemTime(moving.id, `${pad(h)}:${pad(minute ?? 0)}`))}
+                    />
+                  ))}
+                </ChipRow>
+                {hour !== null ? (
+                  <ChipRow>
+                    {[0, 15, 30, 45].map((m) => (
+                      <Chip
+                        key={m}
+                        label={`${hour12(hour)}:${pad(m)} ${ampm(hour)}`}
+                        active={minute === m}
+                        onPress={() => act(() => setItemTime(moving.id, `${pad(hour)}:${pad(m)}`))}
+                      />
+                    ))}
+                  </ChipRow>
+                ) : null}
+                <View style={{ flexDirection: 'row' }}>
+                  <Button small tone="navy" label="Done" onPress={() => setMovingId(undefined)} />
+                </View>
               </Card>
             ) : null}
 

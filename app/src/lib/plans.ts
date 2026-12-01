@@ -152,7 +152,7 @@ export function scheduleOf(item: PlanItem, plan: Pick<PlanDetail, 'starts_on' | 
     for (let i = 0; i < 7; i++) {
       const key = addDays(from, i);
       if (plan.ends_on && key > plan.ends_on) break;
-      if (r.days.includes(weekday(key))) return { day: key, minutes: minutesOf(r.starts) };
+      if (r.days.includes(weekday(key))) return { day: key, minutes: minutesOf(item.at_time) ?? minutesOf(r.starts) };
     }
   }
   return { day: null, minutes: minutesOf(item.at_time) };
@@ -250,6 +250,12 @@ export async function addToPlan(planId: string, item: NewItem) {
           ? { plan_id: planId, kind: 'activity', activity_id: item.activity_id }
           : { plan_id: planId, kind: item.kind, ref_id: item.ref_id };
   const { error } = await db().from('plan_items').insert(row);
+  if (error) throw error;
+}
+
+/** Your own time for a place, happy hour, note or activity ("19:30"), or null for no set time. */
+export async function setItemTime(itemId: string, at_time: string | null) {
+  const { error } = await db().from('plan_items').update({ at_time }).eq('id', itemId);
   if (error) throw error;
 }
 
