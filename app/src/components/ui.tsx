@@ -367,12 +367,15 @@ export function Button({
   tone = 'navy',
   disabled,
   small,
+  full,
 }: {
   label: string;
   onPress?: () => void;
   tone?: 'navy' | 'red' | 'orange' | 'ghost' | 'done';
   disabled?: boolean;
   small?: boolean;
+  /** Stretch across the screen instead of fitting the label. */
+  full?: boolean;
 }) {
   const theme = useTheme();
   const bg = { navy: Brand.navy, red: Brand.red, orange: Brand.orange, ghost: theme.card, done: Brand.green }[tone];
@@ -385,6 +388,7 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
+        full && { alignSelf: 'stretch', alignItems: 'center' },
         {
           backgroundColor: bg,
           borderColor: tone === 'ghost' ? theme.outline : theme.ink,

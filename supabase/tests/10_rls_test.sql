@@ -1701,4 +1701,31 @@ reset role;
 update public.profiles set role = 'member' where id = '33333333-3333-3333-3333-333333333333';
 delete from public.announcements;
 
+-- Giveaway entries are reported to PostHog as they're earned; daily-question bumps send only the increase;
+-- staff and test accounts aren't sent.
+reset role;
+insert into public.giveaways (id, title, prize, rules_url, starts_at, ends_at)
+values ('aaaaaaaa-0000-0000-0000-0000000000f1', 'PostHog test', 'A prize', 'https://app.wichitalifeict.com/giveaway-rules', now() - interval '1 hour', now() + interval '1 day');
+delete from net.requests;
+insert into public.giveaway_entries (giveaway_id, user_id, kind, entries)
+values ('aaaaaaaa-0000-0000-0000-0000000000f1', '44444444-4444-4444-4444-444444444444', 'daily_question', 1);
+update public.giveaway_entries set entries = 3
+where giveaway_id = 'aaaaaaaa-0000-0000-0000-0000000000f1' and user_id = '44444444-4444-4444-4444-444444444444' and kind = 'daily_question';
+update public.giveaway_entries set entries = 3
+where giveaway_id = 'aaaaaaaa-0000-0000-0000-0000000000f1' and user_id = '44444444-4444-4444-4444-444444444444' and kind = 'daily_question';
+update public.profiles set test_account = true where id = '22222222-2222-2222-2222-222222222222';
+insert into public.giveaway_entries (giveaway_id, user_id, kind, entries)
+values ('aaaaaaaa-0000-0000-0000-0000000000f1', '22222222-2222-2222-2222-222222222222', 'daily_question', 2);
+update public.profiles set test_account = false where id = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  if (select count(*) from net.requests where body->>'event' = 'giveaway_entries_earned'
+      and body->'properties'->>'kind' = 'daily_question') <> 2 then raise exception 'expected 2 PostHog entry events (insert + one increase)'; end if;
+  if (select sum((body->'properties'->>'entries')::int) from net.requests where body->>'event' = 'giveaway_entries_earned'
+      and body->'properties'->>'kind' = 'daily_question') <> 3 then raise exception 'PostHog entry events should add up to 3'; end if;
+  if exists (select 1 from net.requests where body->>'distinct_id' = '22222222-2222-2222-2222-222222222222') then
+    raise exception 'test account entries were sent to PostHog'; end if;
+end $$;
+delete from public.giveaways where id = 'aaaaaaaa-0000-0000-0000-0000000000f1';
+delete from net.requests;
+
 select 'all security tests passed' as result;

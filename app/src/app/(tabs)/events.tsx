@@ -221,7 +221,7 @@ export default function EventsScreen() {
           </View>
         </PressableCard>
 
-        <Button tone="red" label="+ Submit an event" onPress={submitEvent} />
+        <Button full tone="red" label="+ Submit an event" onPress={submitEvent} />
 
         {view === 'arts' ? (
           <ArtsView shows={arts.data} loading={arts.loading} error={arts.error} now={now} />
