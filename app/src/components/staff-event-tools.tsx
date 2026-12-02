@@ -8,7 +8,7 @@ import { fixEvent, saveVenue, setEventHidden } from '@/lib/admin';
 import { errorMessage, fromWichitaInput, toWichitaInput } from '@/lib/format';
 import type { EventItem } from '@/lib/types';
 
-type Form = { title: string; venue: string; address: string; starts: string };
+type Form = { title: string; venue: string; address: string; starts: string; url: string };
 
 // The calendar's stand-ins for "no place": not a venue to fix everywhere.
 const NO_PLACE = /^(wichita|west wichita|east wichita|kansas)?$/i;
@@ -18,10 +18,11 @@ const formOf = (e: EventItem): Form => ({
   venue: e.venue ?? '',
   address: e.address ?? '',
   starts: toWichitaInput(e.starts_at),
+  url: e.url ?? '',
 });
 
 /**
- * Staff only, at the bottom of an event: hide it from the app, or fix its name, place or time.
+ * Staff only, at the bottom of an event: hide it from the app, or fix its name, place, time or link.
  * Fixes stay put when the calendar syncs again (they're locked until you clear them on the
  * calendar itself). Nothing here changes the What's Good calendar website.
  */
@@ -54,11 +55,14 @@ export function StaffEventTools({ event, onChanged }: { event: EventItem & { hid
     const starts_at = fromWichitaInput(form.starts);
     if (!starts_at) return setNote('Time looks like 2026-11-14 20:00 (24-hour, Central)');
     if (form.title.trim().length < 2) return setNote('Give it a name');
-    const changes: Partial<Pick<EventItem, 'title' | 'venue' | 'address' | 'starts_at'>> = {};
+    const url = form.url.trim();
+    if (url && !/^https?:\/\/\S+\.\S+$/i.test(url)) return setNote('The link should start with https://');
+    const changes: Partial<Pick<EventItem, 'title' | 'venue' | 'address' | 'starts_at' | 'url'>> = {};
     if (form.title.trim() !== event.title) changes.title = form.title.trim();
     if ((form.venue.trim() || null) !== (event.venue ?? null)) changes.venue = form.venue.trim() || null;
     if ((form.address.trim() || null) !== (event.address ?? null)) changes.address = form.address.trim() || null;
     if (starts_at !== new Date(event.starts_at).toISOString()) changes.starts_at = starts_at;
+    if ((url || null) !== (event.url ?? null)) changes.url = url || null;
     if (everywhere && canFixVenue) {
       const name = form.venue.trim();
       const address = form.address.trim();
@@ -92,6 +96,14 @@ export function StaffEventTools({ event, onChanged }: { event: EventItem & { hid
             placeholder="2026-11-14 20:00"
             autoCapitalize="none"
           />
+          <Field
+            label="Link (the Tickets & details button)"
+            value={form.url}
+            onChangeText={(url) => setForm({ ...form, url })}
+            placeholder="https://… (empty removes the button)"
+            autoCapitalize="none"
+            keyboardType="url"
+          />
           {canFixVenue ? (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two }}>
               <Chip label={`Fix place for every event at ${calendarVenue}`} active={everywhere} onPress={() => setEverywhere(!everywhere)} />
@@ -114,7 +126,7 @@ export function StaffEventTools({ event, onChanged }: { event: EventItem & { hid
         </View>
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-          <Button small tone="ghost" label="Fix name, place or time" onPress={() => setEditing(true)} />
+          <Button small tone="ghost" label="Fix name, place, time or link" onPress={() => setEditing(true)} />
           <Button
             small
             tone={event.hidden ? 'navy' : 'red'}

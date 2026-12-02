@@ -744,7 +744,7 @@ export async function saveVenue(v: { name: string; address: string; calendarName
 
 export async function fixEvent(
   event: { id: string; locked_fields?: string[] },
-  changes: { title?: string; venue?: string | null; address?: string | null; starts_at?: string },
+  changes: { title?: string; venue?: string | null; address?: string | null; starts_at?: string; url?: string | null },
 ) {
   const locked = [...new Set([...(event.locked_fields ?? []), ...Object.keys(changes)])];
   const { error } = await db().from('events').update({ ...changes, locked_fields: locked }).eq('id', event.id);
