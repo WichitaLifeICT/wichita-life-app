@@ -6,7 +6,8 @@ import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTrack } from '@/lib/analytics';
 import { getActivities, type Activity } from '@/lib/activities';
 import { searchEvents } from '@/lib/api';
-import { errorMessage, shortDay, timeLabel } from '@/lib/format';
+import { dayKey, errorMessage, shortDay, timeLabel } from '@/lib/format';
+import { getSavedEvents } from '@/lib/member';
 import { addToPlan, addDays, type NewItem } from '@/lib/plans';
 import { cuisineLabel, searchPlaces, type Place } from '@/lib/places';
 import type { EventItem } from '@/lib/types';
@@ -26,7 +27,7 @@ const weekday = (key: string) => new Date(`${key}T12:00:00Z`).getUTCDay();
 
 /**
  * On a plan: search and add events (during the plan's dates), places to eat, happy hours and
- * trivia, things to do, or your own spot.
+ * trivia, things to do, or your own spot. Events you've saved (☆ Interested) during the plan come first.
  */
 export function PlanAddThings({
   planId,
@@ -44,6 +45,7 @@ export function PlanAddThings({
   const [query, setQuery] = useState('');
   const [places, setPlaces] = useState<Place[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [saved, setSaved] = useState<EventItem[]>();
   const [specials, setSpecials] = useState<WeeklySpecial[]>();
   const [activities, setActivities] = useState<Activity[]>();
   const [name, setName] = useState('');
@@ -66,6 +68,10 @@ export function PlanAddThings({
   }, [query, tab, startsOn, endsOn]);
 
   useEffect(() => {
+    getSavedEvents().then(setSaved, () => setSaved([]));
+  }, []);
+
+  useEffect(() => {
     if (tab === 'do' && !activities) getActivities().then(setActivities, (e) => setError(errorMessage(e)));
     if (tab === 'weekly' && !specials) getWeeklySpecials().then(setSpecials, (e) => setError(errorMessage(e)));
   }, [tab, activities, specials]);
@@ -75,6 +81,22 @@ export function PlanAddThings({
     () => (activities ?? []).filter((a) => !q || a.name.toLowerCase().includes(q) || a.blurb.toLowerCase().includes(q)).slice(0, 8),
     [activities, q],
   );
+  // Saved events during the plan (any upcoming ones when it has no dates) that match the search, listed
+  // first; the search results below leave them out so nothing shows twice.
+  const savedShown = useMemo(
+    () =>
+      (saved ?? []).filter((e) => {
+        const day = dayKey(e.starts_at);
+        if (startsOn && (day < startsOn || day > (endsOn ?? startsOn))) return false;
+        return !q || `${e.title} ${e.venue ?? ''}`.toLowerCase().includes(q);
+      }),
+    [saved, startsOn, endsOn, q],
+  );
+  const otherEvents = useMemo(() => {
+    const ids = new Set(savedShown.map((e) => e.id));
+    return events.filter((e) => !ids.has(e.id));
+  }, [events, savedShown]);
+
   // Specials on the plan's days (when it has dates), matching the search.
   const shownSpecials = useMemo(() => {
     const days = new Set<number>();
@@ -119,6 +141,12 @@ export function PlanAddThings({
     </View>
   );
 
+  const eventRow = (e: EventItem) =>
+    row(`event:${e.id}`, e.title, [`${shortDay(e.starts_at)} ${timeLabel(e.starts_at, e.all_day, e.time_tbd)}`, e.venue].filter(Boolean).join(' · '), {
+      kind: 'event',
+      ref_id: e.id,
+    });
+
   return (
     <Card style={{ gap: Spacing.two }}>
       <SectionHeader title="Add to this plan" />
@@ -153,14 +181,14 @@ export function PlanAddThings({
             placeholder={TABS.find((t) => t.id === tab)!.hint}
             autoCorrect={false}
           />
-          {tab === 'events'
-            ? events.map((e) =>
-                row(`event:${e.id}`, e.title, [`${shortDay(e.starts_at)} ${timeLabel(e.starts_at, e.all_day, e.time_tbd)}`, e.venue].filter(Boolean).join(' · '), {
-                  kind: 'event',
-                  ref_id: e.id,
-                }),
-              )
-            : tab === 'eat'
+          {tab === 'events' ? (
+            <>
+              {savedShown.length ? <T variant="label">⭐ Your saved events</T> : null}
+              {savedShown.map(eventRow)}
+              {savedShown.length && otherEvents.length ? <T variant="label">More events</T> : null}
+              {otherEvents.map(eventRow)}
+            </>
+          ) : tab === 'eat'
               ? places.map((p) => row(`place:${p.id}`, p.name, [cuisineLabel(p), p.address].filter(Boolean).join(' · '), { kind: 'place', ref_id: p.id }))
               : tab === 'weekly'
                 ? shownSpecials.map((s) =>
@@ -170,7 +198,7 @@ export function PlanAddThings({
                     }),
                   )
                 : shownActivities.map((a) => row(`activity:${a.id}`, a.name, a.blurb || a.address || null, { kind: 'activity', activity_id: a.id }))}
-          {tab === 'events' && !events.length ? (
+          {tab === 'events' && !events.length && !savedShown.length ? (
             <T variant="small">
               {q.length >= 2
                 ? 'No upcoming events match that.'
