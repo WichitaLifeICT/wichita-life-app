@@ -22,10 +22,13 @@ export function PollCard({
   state,
   onChanged,
   giveawayOpen = false,
+  showLabel = true,
 }: {
   state: PollState;
   onChanged: () => void;
   giveawayOpen?: boolean;
+  /** Off where a section header already says "Wichita votes". */
+  showLabel?: boolean;
 }) {
   const { poll, myVote, results, mySuggestions } = state;
   const track = useTrack();
@@ -75,9 +78,11 @@ export function PollCard({
 
   return (
     <Sticker color={poll.daily ? SKY_BLUE : Brand.orange} shadow={Brand.navy}>
-      <T variant="label" color={Brand.navy}>
-        {poll.daily ? 'Question of the day' : 'Wichita votes'}
-      </T>
+      {showLabel ? (
+        <T variant="label" color={Brand.navy}>
+          {poll.daily ? 'Question of the day' : 'Wichita votes'}
+        </T>
+      ) : null}
       <T variant="title" color={Brand.navy}>
         {poll.question}
       </T>

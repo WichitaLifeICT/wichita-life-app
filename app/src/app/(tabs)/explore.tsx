@@ -7,6 +7,7 @@ import { ActivityPicker } from '@/components/activity-picker';
 import { EatPicker } from '@/components/eat-picker';
 import { JobCard } from '@/components/job-card';
 import { PastPoll, PollCard } from '@/components/poll-card';
+import { useFolds } from '@/lib/folds';
 import {
   AppHeader,
   Button,
@@ -85,6 +86,9 @@ export default function ExploreScreen() {
   };
   // Votes reload on their own when you sign in or vote, without refetching stories.
   const polls = useQuery(() => getPolls().catch(() => ({ current: null, past: [] })), [userId]);
+  // Sections someone folded away stay folded on this device.
+  const folds = useFolds('explore');
+  const votesOpen = folds.isOpen('votes');
   const posts = capPerKind(q.data?.posts ?? []).filter((p) => filter === 'all' || p.kind === filter);
   const [subscribed, setSubscribed] = useState<'busy' | 'yes' | 'confirm'>();
   // Signed-in members subscribe in one tap with their account email; guests use the beehiiv page.
@@ -114,18 +118,31 @@ export default function ExploreScreen() {
           q.refresh();
           polls.refresh();
         }}>
-        {polls.data?.current ? <PollCard state={polls.data.current} onChanged={polls.refresh} /> : null}
-
-        <EatPicker />
-
-        {polls.data?.past.length ? (
+        {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
+        {polls.data?.current || polls.data?.past.length ? (
           <View style={{ gap: Spacing.two }}>
-            <SectionHeader title="Wichita picked" />
-            {polls.data.past.map((p) => (
-              <PastPoll key={p.poll.id} state={p} />
-            ))}
+            <SectionHeader title="🗳️ Wichita votes" open={votesOpen} onToggle={() => folds.toggle('votes')} />
+            {votesOpen ? (
+              <>
+                {polls.data.current ? <PollCard state={polls.data.current} onChanged={polls.refresh} showLabel={false} /> : null}
+                {polls.data.past.length ? (
+                  <View style={{ gap: Spacing.two }}>
+                    <T variant="label">Wichita picked</T>
+                    {polls.data.past.map((p) => (
+                      <PastPoll key={p.poll.id} state={p} />
+                    ))}
+                  </View>
+                ) : null}
+              </>
+            ) : polls.data.current ? (
+              <T variant="small" onPress={() => folds.toggle('votes')}>
+                {polls.data.current.poll.question} · {polls.data.current.myVote ? 'You voted ✓' : 'Tap to vote ›'}
+              </T>
+            ) : null}
           </View>
         ) : null}
+
+        <EatPicker />
 
         <ActivityPicker />
 
