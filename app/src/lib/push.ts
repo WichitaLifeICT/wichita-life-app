@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
@@ -24,10 +25,12 @@ if (Platform.OS !== 'web') {
 
 export type PushPermission = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
+// Android reports "denied" before it has ever asked (with canAskAgain still true), so only a "denied"
+// the phone won't ask about again counts as a real no. Otherwise Android members were never asked.
 export async function getPushPermission(): Promise<PushPermission> {
   if (Platform.OS === 'web' || !Device.isDevice) return 'unsupported';
-  const { status } = await Notifications.getPermissionsAsync();
-  return status;
+  const { status, canAskAgain } = await Notifications.getPermissionsAsync();
+  return status === 'denied' && canAskAgain ? 'undetermined' : status;
 }
 
 /** Saves this phone's push token to the signed-in account. Quietly does nothing if it can't. */
@@ -47,16 +50,20 @@ async function saveToken() {
 }
 
 /** Asks for permission (once) and registers this phone. Returns whether notifications are on. */
-export async function enablePush(source: 'onboarding' | 'giveaway' | 'settings' | 'save_event' | 'friends'): Promise<boolean> {
+export async function enablePush(
+  source: 'onboarding' | 'giveaway' | 'settings' | 'save_event' | 'friends' | 'android_catch_up',
+): Promise<boolean> {
   if (Platform.OS === 'web' || !Device.isDevice) return false;
+  markPushAsked();
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'Wichita Life',
       importance: AndroidImportance.HIGH,
     });
   }
-  let { status } = await Notifications.getPermissionsAsync();
-  if (status === 'undetermined') status = (await Notifications.requestPermissionsAsync()).status;
+  const current = await Notifications.getPermissionsAsync();
+  let status = current.status;
+  if (status !== 'granted' && current.canAskAgain) status = (await Notifications.requestPermissionsAsync()).status;
   const granted = status === 'granted';
   track('notification_permission_result', { granted, source });
   if (granted) await saveToken();
@@ -74,6 +81,25 @@ export function askAfterFriending() {
     },
     () => {},
   );
+}
+
+// Until Dec 2, 2026, Android phones were never asked about notifications (see getPushPermission), and
+// a new install still runs that older code until its first update arrives. Phones that went through
+// the welcome screens before the fix get asked once, the next time the app opens signed in. The welcome
+// screens and every ask set this flag, so nobody is asked twice by this.
+const PUSH_ASKED_KEY = 'wl:push-asked';
+
+/** Notes that this phone has been offered notifications (asked, or chose "Not now" on welcome). */
+export function markPushAsked() {
+  AsyncStorage.setItem(PUSH_ASKED_KEY, '1').catch(() => {});
+}
+
+async function catchUpAndroid() {
+  if (Platform.OS !== 'android') return;
+  try {
+    if (await AsyncStorage.getItem(PUSH_ASKED_KEY)) return;
+    await enablePush('android_catch_up');
+  } catch {}
 }
 
 /** Removes this phone's token when signing out, so the next person doesn't get your pushes. */
@@ -98,6 +124,7 @@ export function usePushNotifications() {
     if (!userId) return;
     getPushPermission().then((p) => {
       if (p === 'granted') saveToken();
+      else if (p === 'undetermined') catchUpAndroid();
     });
   }, [userId]);
 

@@ -34,7 +34,10 @@ export type AnalyticsEvents = {
     /** Left the "Also send me the newsletter" box ticked. */
     newsletter: boolean;
   };
-  notification_permission_result: { granted: boolean; source: 'onboarding' | 'giveaway' | 'settings' | 'save_event' | 'friends' };
+  notification_permission_result: {
+    granted: boolean;
+    source: 'onboarding' | 'giveaway' | 'settings' | 'save_event' | 'friends' | 'android_catch_up';
+  };
   /** Turned on Giveaways & deals (opt-in promotional pushes). Onboarding opt-ins show as onboarding_completed deals = true. */
   deals_opted_in: { source: 'giveaway' };
   /** `job` and `campaign` come from the server (see push_sent, which it records for every member it reaches). */

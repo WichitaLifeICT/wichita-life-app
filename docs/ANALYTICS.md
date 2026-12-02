@@ -35,7 +35,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | --- | --- | --- |
 | `onboarding_step_viewed` | Each welcome screen | `step` |
 | `onboarding_completed` | Finishes or skips the welcome | `interests`, `notifications`, `skipped`, `deals` (opted in to Giveaways & deals), `newsletter` (left the newsletter box ticked) |
-| `notification_permission_result` | Answers the phone's notification prompt | `granted`, `source` (`onboarding`, `giveaway`, `settings`, `save_event`, `friends`) |
+| `notification_permission_result` | Answers the phone's notification prompt | `granted`, `source` (`onboarding`, `giveaway`, `settings`, `save_event`, `friends`, `android_catch_up` = the one-time ask for Android phones that were never asked before the Dec 2 fix) |
 | `deals_opted_in` | Taps "Tell me about the next giveaway" after entering | `source` |
 | `push_opened` | Opens the app from a push | `kind`, `job`, `campaign`, `target` |
 | `notification_pref_changed` | Flips a switch on Account → Notifications | `pref`, `on` |

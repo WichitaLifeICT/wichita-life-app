@@ -10,7 +10,7 @@ import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { INTERESTS } from '@/lib/interests';
 import { setNotificationPref, subscribeNewsletter, updateProfile } from '@/lib/member';
-import { enablePush, getPushPermission } from '@/lib/push';
+import { enablePush, getPushPermission, markPushAsked } from '@/lib/push';
 
 type Step = 'welcome' | 'interests' | 'notifications';
 
@@ -49,6 +49,8 @@ export default function Welcome() {
 
   const finish = async (notifications: boolean, skipped = false) => {
     setBusy(true);
+    // "Not now" counts as asked, so the Android catch-up ask (lib/push.ts) leaves them be.
+    if (step === 'notifications') markPushAsked();
     const subscribe = step !== 'welcome' && newsletter;
     track('onboarding_completed', {
       interests: picked,
