@@ -197,7 +197,7 @@ function MemberCounts({ p }: { p: MemberPlatforms }) {
       ))}
       {p.not_seen ? (
         <T variant="small">
-          {count(p.not_seen, 'member hasn’t', 'members haven’t')} opened Wichita Life since Nov 13, when this started counting.
+          {count(p.not_seen, 'member', 'members')} can’t be placed yet: signed out, or never finished signing in.
         </T>
       ) : null}
     </Card>

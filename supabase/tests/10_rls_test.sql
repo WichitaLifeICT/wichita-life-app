@@ -1310,6 +1310,17 @@ do $$ begin
   if (select web_only from public.member_platforms()) <> 0 then raise exception 'member on web and iphone counted as web only'; end if;
 end $$;
 reset role;
+-- A member whose app never noted its platform still counts by where their sessions come from.
+do $$ declare before_android bigint; target uuid; begin
+  select p.id into target from public.profiles p
+  where not private.uncounted(p.id) and not ('android' = any(p.platforms))
+    and not exists (select 1 from public.push_tokens t where t.user_id = p.id and t.platform = 'android') limit 1;
+  if target is null then raise exception 'platform test needs a counted member'; end if;
+  before_android := (select android from public.member_platforms());
+  insert into auth.sessions (user_id, user_agent) values (target, 'okhttp/4.12.0');
+  if (select android from public.member_platforms()) <> before_android + 1 then raise exception 'Android app session not counted'; end if;
+  delete from auth.sessions where user_id = target;
+end $$;
 update public.profiles set role = 'member' where id = '33333333-3333-3333-3333-333333333333';
 
 -- Plans you're in show up for you, and only for you
