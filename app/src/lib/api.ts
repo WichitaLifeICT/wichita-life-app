@@ -1,7 +1,7 @@
 import { dedupeEvents } from '@/lib/events';
 import { dayKey, startOfWichitaDay } from '@/lib/format';
 import { supabase } from '@/lib/supabase';
-import type { Announcement, EventItem, Giveaway, GiveawayRules, Group, Guide, Job, Meetup, NewsItem, Post, Reply, ShopProduct, Sponsor, Thread, Weather } from '@/lib/types';
+import type { Announcement, EventItem, Giveaway, GiveawayRules, Group, Guide, GuideWithSections, Job, Meetup, NewsItem, Post, Reply, ShopProduct, Sponsor, Thread, Weather } from '@/lib/types';
 
 /** Thrown when the app runs without Supabase settings, so screens can explain what's missing. */
 export class NotConfiguredError extends Error {
@@ -30,12 +30,25 @@ export async function getPosts(limit = 30): Promise<Post[]> {
 export async function getGuides(): Promise<Guide[]> {
   const { data, error } = await db()
     .from('guides')
-    .select('id, slug, title, summary, image_url, url, position, updated_at')
+    .select('id, slug, title, summary, image_url, url, position, updated_at, source')
     .eq('active', true)
     .eq('archived', false)
     .order('position');
   if (error) throw error;
-  return data;
+  return data as Guide[];
+}
+
+/** An app guide with its sections, or null if there's no such guide (or it isn't an app guide). */
+export async function getGuide(slug: string): Promise<GuideWithSections | null> {
+  const { data, error } = await db()
+    .from('guides')
+    .select('id, slug, title, summary, image_url, url, position, updated_at, source, sections')
+    .eq('slug', slug)
+    .eq('source', 'app')
+    .eq('active', true)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? ({ ...data, sections: data.sections ?? [] } as GuideWithSections) : null;
 }
 
 /** In-stock products from the Wichita Life shop, in the store's order (sold-out ones never come back). */

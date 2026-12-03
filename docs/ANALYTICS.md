@@ -50,6 +50,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `story_opened` | Opens a Wichita Life post | `post_id`, `kind`, `from` |
 | `news_opened` | Opens a local news headline | `source`, `url` |
 | `guide_opened` | Opens a local guide | `slug` |
+| `guide_link_opened` | Taps a place's link inside a guide written for the app (e.g. the experience gift guide) | `slug`, `name` (the place) |
 | `game_opened` | Opens a game (`from: link` is a shared mini golf or pinball link that opened the app) | `game`, `from` |
 | `golf_challenge_shared` | Shares a "Try to beat my score!" mini golf challenge in the app | `hole`, `strokes` |
 | `pinball_challenge_shared` | Shares a "Try to beat my score!" Air Capital Pinball challenge in the app | `score` |

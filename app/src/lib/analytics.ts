@@ -60,6 +60,8 @@ export type AnalyticsEvents = {
   /** Closed the website's "Get the free app" bar (computers); it stays hidden for 30 days. */
   app_bar_closed: Record<string, never>;
   guide_opened: { slug: string };
+  /** Tapped a place's link inside an app guide (for telling businesses how many people we sent). */
+  guide_link_opened: { slug: string; name: string };
   game_opened: { game: string; from: 'today' | 'play' | 'link' };
   /** Shared a "Try to beat my score!" mini golf challenge from the result card (in the app). */
   golf_challenge_shared: { hole: number; strokes: number };

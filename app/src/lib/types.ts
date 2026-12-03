@@ -156,7 +156,15 @@ export type Guide = {
   url: string;
   position: number;
   updated_at: string | null;
+  /** 'site' guides open on wichitalifeict.com; 'app' guides are read in the app (/guide/[slug]). */
+  source: 'site' | 'app';
 };
+
+/** One place in an app guide. */
+export type GuideItem = { name: string; note?: string; address?: string; url?: string; link_label?: string };
+export type GuideSection = { title: string; intro?: string; items: GuideItem[] };
+/** An app guide with its content. */
+export type GuideWithSections = Guide & { sections: GuideSection[] };
 
 /** An in-stock product from the Wichita Life Shopify store (synced every 6 hours). */
 /** Wichita right now, from the National Weather Service (sync-weather). */

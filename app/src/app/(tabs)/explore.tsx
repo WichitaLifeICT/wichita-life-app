@@ -106,7 +106,8 @@ export default function ExploreScreen() {
   };
   const openGuide = (g: Guide) => {
     track('guide_opened', { slug: g.slug });
-    openLink(g.url);
+    if (g.source === 'app') router.push(`/guide/${g.slug}`);
+    else openLink(g.url);
   };
 
   return (

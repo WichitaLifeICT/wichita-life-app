@@ -1,0 +1,98 @@
+import { Image } from 'expo-image';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Button, Card, ClosePill, LoadState, Screen, T } from '@/components/ui';
+import { Fonts, Spacing } from '@/constants/theme';
+import { useQuery } from '@/hooks/use-query';
+import { useTheme } from '@/hooks/use-theme';
+import { useTrack } from '@/lib/analytics';
+import { getGuide } from '@/lib/api';
+import { openDirections } from '@/lib/event-actions';
+import { openLink } from '@/lib/links';
+import { shareLink } from '@/lib/share';
+import type { GuideItem } from '@/lib/types';
+
+/**
+ * A local guide written for the app (guides with source 'app'): sections of places, each with a note,
+ * an address that opens directions and a link. Guides from wichitalifeict.com open on the web instead.
+ */
+export default function GuideScreen() {
+  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const theme = useTheme();
+  const track = useTrack();
+  const q = useQuery(() => getGuide(slug), [slug]);
+  const guide = q.data;
+  const [note, setNote] = useState<string>();
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
+
+  const openItem = (item: GuideItem) => {
+    if (!item.url) return;
+    track('guide_link_opened', { slug, name: item.name });
+    openLink(item.url);
+  };
+
+  return (
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+      <View style={styles.bar}>
+        <ClosePill label="‹ Back" onPress={close} />
+        {guide ? (
+          <Button small tone="ghost" label={note ?? 'Share'} onPress={async () => setNote(await shareLink(guide.url, guide.title))} />
+        ) : null}
+      </View>
+      <Screen>
+        <LoadState loading={q.loading} error={q.error} empty={q.data === null ? 'This guide isn’t available anymore.' : undefined} />
+        {guide ? (
+          <View style={{ gap: Spacing.three }}>
+            {guide.image_url ? <Image source={guide.image_url} style={styles.hero} contentFit="cover" /> : null}
+            <T variant="title">{guide.title}</T>
+            {guide.summary ? <T>{guide.summary}</T> : null}
+            {guide.sections.map((s) => (
+              <View key={s.title} style={{ gap: Spacing.two }}>
+                <T variant="label">{s.title}</T>
+                {s.intro ? <T variant="small">{s.intro}</T> : null}
+                {s.items.map((item) => (
+                  <Card key={`${s.title}:${item.name}`} style={{ gap: Spacing.one }}>
+                    <T variant="cardTitle">{item.name}</T>
+                    {item.note ? <T variant="small">{item.note}</T> : null}
+                    {item.address ? (
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={`Directions to ${item.name}`}
+                        onPress={() => openDirections({ title: item.name, venue: item.name, address: item.address! })}>
+                        <T variant="small" color={theme.link}>
+                          📍 {item.address}
+                        </T>
+                      </Pressable>
+                    ) : null}
+                    {item.url ? (
+                      <Pressable accessibilityRole="link" onPress={() => openItem(item)} hitSlop={6}>
+                        <T variant="small" color={theme.link} style={{ fontFamily: Fonts.display }}>
+                          {item.link_label ?? 'Website'} ↗
+                        </T>
+                      </Pressable>
+                    ) : null}
+                  </Card>
+                ))}
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </Screen>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.two,
+  },
+  hero: { width: '100%', aspectRatio: 1.9, borderRadius: 14 },
+});
