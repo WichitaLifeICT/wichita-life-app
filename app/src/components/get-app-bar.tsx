@@ -1,6 +1,6 @@
 import { usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { Brand, Fonts, Radius, Spacing } from '@/constants/theme';
@@ -16,7 +16,7 @@ const FROM = 'web_bar';
 const CLOSED_KEY = 'wl_app_bar_closed';
 const HIDE_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const HIDDEN_ON = ['/get', '/mini-golf', '/air-pinball', '/auth-callback', '/sign-in', '/welcome'];
-const HIDDEN_UNDER = ['/admin', '/game/', '/golf', '/pinball'];
+const HIDDEN_UNDER = ['/admin', '/game/', '/golf', '/pinball', '/troll-patrol'];
 
 function closedRecently() {
   try {
@@ -30,8 +30,10 @@ function closedRecently() {
 export function GetAppBar() {
   const pathname = usePathname();
   // The website is drawn in the browser, so the device and the saved choice are known from the first draw.
+  const { width } = useWindowDimensions();
   const [show, setShow] = useState(() => Platform.OS === 'web' && webDevice() === 'desktop' && !closedRecently());
-  if (!show || HIDDEN_ON.includes(pathname) || HIDDEN_UNDER.some((p) => pathname.startsWith(p))) return null;
+  // A narrow window (a computer's browser squeezed small) has no room for the bar.
+  if (!show || width < 760 || HIDDEN_ON.includes(pathname) || HIDDEN_UNDER.some((p) => pathname.startsWith(p))) return null;
 
   const open = (store: 'app_store' | 'google_play') => {
     track('app_store_tapped', { from: FROM, store });
