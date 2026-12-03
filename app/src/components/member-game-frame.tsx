@@ -14,7 +14,8 @@ import { supabase } from '@/lib/supabase';
 export type GameShare = { text: string; url: string; [key: string]: unknown };
 
 /**
- * One of the members-only games on the website (Wichita Mini Golf at /golf, Air Capital Pinball at /pinball)
+ * One of the members-only games on the website (Wichita Mini Golf at /golf, Air Capital Pinball at /pinball,
+ * Troll Patrol at /troll-patrol)
  * inside the app. They need a sign-in, so the app hands over the member's current access token in the
  * address's #fragment (never sent to a server). The game uses it for the leaderboard and never refreshes it,
  * so the app's own sign-in is left alone. Links that leave the game open in the browser, and "Challenge a
@@ -29,7 +30,7 @@ export function MemberGameFrame({
   background,
   onShare,
 }: {
-  base: '/golf' | '/pinball';
+  base: '/golf' | '/pinball' | '/troll-patrol';
   path?: string;
   /** "Wichita Mini Golf", for the signed-out message. */
   name: string;
