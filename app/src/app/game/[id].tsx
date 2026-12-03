@@ -9,7 +9,7 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { GAMES, gameShareLink, gameUrl, isGameId } from '@/lib/games';
+import { boardName, GAMES, gameShareLink, gameUrl, isGameId } from '@/lib/games';
 import { shareLink } from '@/lib/share';
 
 export default function GameScreen() {
@@ -45,7 +45,7 @@ export default function GameScreen() {
         </View>
       </View>
       <View style={{ flex: 1 }}>
-        <GameFrame url={gameUrl(game.id)} />
+        <GameFrame url={gameUrl(game.id, game.id === 'troll' ? boardName(profile?.display_name) : null)} />
       </View>
     </View>
   );

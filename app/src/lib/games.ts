@@ -30,8 +30,19 @@ export const GAMES: { id: GameId; title: string; emoji: string; blurb: string; c
   },
 ];
 
-/** `app=1` lets the games site trim its own header and footer when shown inside the app. */
-export const gameUrl = (id: GameId) => `${GAMES_URL}/?app=1#${id}`;
+/**
+ * `app=1` lets the games site trim its own header and footer when shown inside the app. `name` (first
+ * name and last initial) is what Troll Patrol puts on its high-score board instead of asking for initials.
+ */
+export const gameUrl = (id: GameId, name?: string | null) =>
+  `${GAMES_URL}/?app=1${name ? `&name=${encodeURIComponent(name)}` : ''}#${id}`;
+
+/** "Landon Huslig" → "Landon H.", for public high-score boards. */
+export function boardName(displayName?: string | null) {
+  const parts = (displayName ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return null;
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : parts[0];
+}
 
 /** The link to share a game: opens it in the app, or on the website. Carries your invite code. */
 export const gameShareLink = (id: GameId, ref?: string | null) =>
