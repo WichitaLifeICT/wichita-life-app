@@ -20,10 +20,14 @@ import { AuthProvider } from '@/lib/auth';
 import { useOnboardingPrompt } from '@/lib/onboarding';
 import { usePushNotifications } from '@/lib/push';
 import { useReferralCapture } from '@/lib/referral';
+import { addInstallTags } from '@/lib/web-install';
 
 SplashScreen.preventAutoHideAsync();
 
 /** App-wide listeners: invite links, push notifications and the one-time welcome. */
+// The website can be added to a home screen like an app.
+addInstallTags();
+
 function AppEffects() {
   useReferralCapture();
   useTeamDeviceFlag();
