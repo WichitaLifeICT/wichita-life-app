@@ -33,6 +33,8 @@ Deno.serve(async (req) => {
     .from('guides')
     .update({ active: false })
     .eq('active', true)
+    // Guides written in the app (source 'app') aren't on the site's page; leave them be.
+    .eq('source', 'site')
     .not('slug', 'in', `(${guides.map((g) => `"${g.slug}"`).join(',')})`)
     .select('slug');
   if (rmErr) return json({ error: rmErr.message }, 500);
