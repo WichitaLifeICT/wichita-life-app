@@ -101,6 +101,41 @@
 <script>
 const SUPABASE_URL = 'https://rbxmzybuduluzpvtgfil.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
+
+// --- PostHog (see docs/ANALYTICS.md, "Map") ---------------------------------------------------
+// The app opens the map with ?ph=<its PostHog id>, so map use lands on the same person. Opened
+// straight from a link, the map keeps its own anonymous id on this browser and doesn't create a
+// person profile for it.
+const PH_KEY = 'phc_w3N7n3ku3tnsBfgyZKqfpUs9iSH7D7Stk6ZX5mTbWB6E';
+const PH_HOST = 'https://us.i.posthog.com';
+const QUERY = new URLSearchParams(location.search);
+const KNOWN_ID = QUERY.get('ph');
+const OPENED_FROM = QUERY.get('from') || (KNOWN_ID ? 'app' : 'link');
+const PH_ID = KNOWN_ID || (() => {
+  try {
+    let id = localStorage.getItem('wl-map-id');
+    if (!id) { id = `map-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`; localStorage.setItem('wl-map-id', id); }
+    return id;
+  } catch { return `map-${Math.random().toString(36).slice(2)}`; }
+})();
+function track(event, properties = {}) {
+  const body = JSON.stringify({
+    api_key: PH_KEY, event, distinct_id: PH_ID, timestamp: new Date().toISOString(),
+    properties: { ...properties, map_from: OPENED_FROM, $current_url: location.href, $pathname: location.pathname,
+      $lib: 'wichita-life-map', $process_person_profile: !!KNOWN_ID },
+  });
+  // text/plain keeps it a simple request (no preflight); keepalive lets it finish as a link opens.
+  try { fetch(`${PH_HOST}/capture/`, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch {}
+}
+/** A tap on Directions or Details/Website, sent as the same event the app uses for that listing. */
+function trackOpen(it, action) {
+  if (it.kind === 'event') {
+    if (action === 'directions') track('event_directions', { event_id: it.id, from: 'map' });
+    else track('event_clicked', { event_id: it.id, title: it.title, from: 'map' });
+  } else if (it.kind === 'special') track('weekly_opened', { special_id: it.id, kind: it.special_kind, action: action === 'directions' ? 'directions' : 'link', from: 'map' });
+  else if (it.kind === 'place') track('eat_opened', { place_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
+  else track('activity_opened', { activity_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
+}
 const APP = 'https://app.wichitalifeict.com';
 const TZ = 'America/Chicago';
 const DOWNTOWN = [37.6872, -97.3301];
@@ -280,15 +315,24 @@ function details(it) {
   if (it.kind === 'special') return `${APP}/special/${it.id}`;
   return it.website || null;
 }
+const byKey = new Map(); // "kind:id" → listing, for the links in pins
 function popupHtml(group) {
   return group.map(({ it, d }) => {
     const link = details(it);
+    const key = `${it.kind}:${it.id}`;
+    byKey.set(key, it);
     return `<div class="pop"><div class="t">${esc(d.title || it.title)}</div><div class="s">${d.on ? '<span class="now">● </span>' : ''}${esc(d.sub)}</div>
-      <div class="acts"><a class="go" href="${directions(it)}" target="_blank" rel="noopener">Directions</a>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${it.kind === 'event' || it.kind === 'special' ? 'Details' : 'Website'} ↗</a>` : ''}</div></div>`;
+      <div class="acts"><a class="go" data-key="${esc(key)}" data-action="directions" href="${directions(it)}" target="_blank" rel="noopener">Directions</a>${link ? `<a data-key="${esc(key)}" data-action="details" href="${esc(link)}" target="_blank" rel="noopener">${it.kind === 'event' || it.kind === 'special' ? 'Details' : 'Website'} ↗</a>` : ''}</div></div>`;
   }).join('');
 }
+document.getElementById('map').addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-key]');
+  const it = a && byKey.get(a.dataset.key);
+  if (it) trackOpen(it, a.dataset.action);
+});
 
-function render(fit) {
+/** Draws the pins and the list; listOnly just re-sorts the list (after the map moves), keeping an open pin open. */
+function render(fit, listOnly = false) {
   const now = wichita();
   const m = MODES[mode];
   const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d, now) && narrow(it, d));
@@ -299,15 +343,16 @@ function render(fit) {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
-  layer.clearLayers();
-  markers.clear();
-  for (const [key, group] of groups) {
+  if (!listOnly) layer.clearLayers();
+  if (!listOnly) markers.clear();
+  for (const [key, group] of listOnly ? [] : groups) {
     const first = group[0];
     const color = (LOOK[first.it.kind] || LOOK.event).color;
     const icon = L.divIcon({ className: '', iconSize: [32, 32], iconAnchor: [16, 16],
       html: `<div class="pin" style="background:${group.some((g) => g.d.on) ? '#CFEBD8' : color}">${first.d.icon}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
     const marker = L.marker([first.it.lat, first.it.lng], { icon, title: first.d.title || first.it.title })
       .bindPopup(popupHtml(group), { maxWidth: 280 }).addTo(layer);
+    marker.on('popupopen', () => track('map_pin_opened', { tab: mode, kind: first.it.kind, id: first.it.id, title: first.d.title || first.it.title, listings: group.length }));
     markers.set(key, marker);
   }
   // The list: nearest first (to you, or to the middle of the map).
@@ -374,6 +419,7 @@ function renderSub() {
     else if (id === '*') set.clear();
     else if (set.has(id)) set.delete(id);
     else set.add(id);
+    track('map_filter_changed', { tab: mode, pick: id, on: id === 'local' ? localOnly : id === 'today' ? onToday : id === '*' ? true : set.has(id) });
     renderSub();
     render(true);
   }));
@@ -386,8 +432,11 @@ function setMode(next, fit = true) {
   renderSub();
   render(fit);
 }
-document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setMode(c.dataset.mode)));
-map.on('moveend', () => { if (!me) render(false); });
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+  setMode(c.dataset.mode);
+  track('map_tab_changed', { tab: mode });
+}));
+map.on('moveend', () => { if (!me) render(false, true); });
 
 document.getElementById('near').addEventListener('click', () => {
   const btn = document.getElementById('near');
@@ -399,8 +448,9 @@ document.getElementById('near').addEventListener('click', () => {
     meMarker = L.marker(me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(map);
     map.setView(me, 14);
     btn.textContent = '📍 Near me ✓';
+    track('map_near_me', { found: true, tab: mode });
     render(false);
-  }, () => { btn.textContent = 'Location is off'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }, () => { btn.textContent = 'Location is off'; track('map_near_me', { found: false, tab: mode }); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 });
 
 async function load() {
@@ -420,6 +470,7 @@ async function load() {
   setMode(MODES[saved] ? saved : 'tonight');
   // Nothing on tonight (late night, say)? Show the week instead.
   if (mode === 'tonight' && !items.some((it) => MODES.tonight.keep(it, describe(it, wichita())))) setMode('week');
+  track('map_opened', { tab: mode, listings: items.length });
 }
 load();
 </script>

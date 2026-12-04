@@ -104,6 +104,25 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 
 Screen views (`$screen`, with the path) and crashes (`$exception`) are captured automatically.
 
+### Map (beta, app.wichitalifeict.com/map/)
+
+The map is a plain web page (app/public/map/index.html) that sends straight to PostHog. Opened from the
+app it gets `?ph=<the app's PostHog id>` (and `from=`), so it counts on the same person; opened from a
+link it keeps an anonymous id in that browser and creates no person profile (`$process_person_profile`
+false). Every map event has `map_from` (app, link or what the app passed).
+
+| Event | When | Properties |
+|---|---|---|
+| `map_opened` | The map loads | `tab` (the tab it opened on), `listings` |
+| `map_tab_changed` | Taps a tab (tonight = Today, tomorrow, weekend, week, now, drinks, eat, do) | `tab` |
+| `map_filter_changed` | Taps a chip in the second row | `tab`, `pick` (sports, mexican, local, today, * for Anything…), `on` |
+| `map_pin_opened` | Opens a pin (on the map or from the list) | `tab`, `kind`, `id`, `title`, `listings` (how many share the pin) |
+| `map_near_me` | Taps Near me | `found` (location allowed), `tab` |
+
+Directions and Details/Website taps on the map send the same events as in the app, with `from: map`:
+`event_directions` and `event_clicked` (events), `weekly_opened` (specials), `eat_opened` (restaurants),
+`activity_opened` (things to do). So they count in the business reports too.
+
 ## Crashes and errors
 
 The app sends crashes, unhandled errors and screens that fail to draw to PostHog **Error tracking** (left menu). A screen that crashes shows a friendly "Try again" page instead of going blank, and the crash is reported with what the person was doing.
