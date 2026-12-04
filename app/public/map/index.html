@@ -80,6 +80,8 @@
     <div class="chips" role="toolbar" aria-label="Show">
       <button class="chip" data-mode="now">Right now</button>
       <button class="chip" data-mode="tonight">Tonight</button>
+      <button class="chip" data-mode="tomorrow">Tomorrow</button>
+      <button class="chip" data-mode="weekend">This weekend</button>
       <button class="chip" data-mode="week">Events this week</button>
       <button class="chip" data-mode="drinks">Happy hours & trivia</button>
       <button class="chip" data-mode="eat">Places to eat</button>
@@ -174,6 +176,21 @@ const clock = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `$
 const timeOf = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso)).replace(':00', '').replace(' ', '').toLowerCase();
 const dayOf = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
 
+/** "2026-12-05" plus n days. */
+const addDays = (day, n) => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
+/** This weekend in Wichita: Friday to Sunday, or what's left of it from Friday on. */
+function weekend(now) {
+  const from = now.dow === 5 || now.dow === 6 || now.dow === 0 ? now.day : addDays(now.day, 5 - now.dow);
+  const sunday = addDays(now.day, now.dow === 0 ? 0 : 7 - now.dow);
+  return { from, to: sunday };
+}
+/** "Tomorrow 3pm–6pm" for a weekly special on that weekday. */
+function specialOn(s, dow, word) {
+  if (!s.days || !s.days.includes(dow)) return null;
+  const a = mins(s.starts), b = mins(s.ends);
+  return a === null ? `${word} all day` : b === null ? `${word} from ${clock(a)}` : `${word} ${clock(a)}–${clock(b)}`;
+}
+
 /** A weekly special today: is it on now, and when. */
 function specialToday(s, now) {
   if (!s.days || !s.days.includes(now.dow)) return null;
@@ -188,9 +205,11 @@ function eventWhen(e, now) {
   const start = new Date(e.starts_at), end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3 * 3600e3);
   const t = Date.now();
   const on = start.getTime() <= t && end.getTime() > t;
-  const today = wichita(start).day === now.day;
-  const when = e.all_day || e.time_tbd ? (today ? 'Today' : dayOf(e.starts_at)) : `${today ? 'Today' : dayOf(e.starts_at)} · ${timeOf(e.starts_at)}`;
-  return { on, today, soon: !on && start.getTime() - t <= 3 * 3600e3 && start.getTime() > t, multiDay: end - start > 36 * 3600e3, when };
+  const day = wichita(start).day;
+  const today = day === now.day;
+  const dayWord = today ? 'Today' : day === addDays(now.day, 1) ? 'Tomorrow' : dayOf(e.starts_at);
+  const when = e.all_day || e.time_tbd ? dayWord : `${dayWord} · ${timeOf(e.starts_at)}`;
+  return { on, today, day, soon: !on && start.getTime() - t <= 3 * 3600e3 && start.getTime() > t, multiDay: end - start > 36 * 3600e3, when };
 }
 
 // --- What each filter shows -----------------------------------------------------------------
@@ -201,7 +220,10 @@ function describe(it, now) {
   }
   if (it.kind === 'special') {
     const d = specialToday(it, now);
-    return { on: d?.on, soon: d?.soon, today: !!d && !d.ended, sub: [d ? (d.on ? `On now · ${d.label}` : `Today ${d.label}`) : 'Not today', it.title].join(' · '),
+    const tomorrow = specialOn(it, (now.dow + 1) % 7, 'Tomorrow');
+    // On the Tomorrow tab, say when it is tomorrow.
+    const when = mode === 'tomorrow' ? tomorrow : d ? (d.on ? `On now · ${d.label}` : `Today ${d.label}`) : 'Not today';
+    return { on: mode !== 'tomorrow' && d?.on, soon: d?.soon, today: !!d && !d.ended, tomorrow: !!tomorrow, sub: [when, it.title].join(' · '),
       icon: SPECIAL_ICON[it.special_kind] || LOOK.special.icon, title: it.venue || it.title };
   }
   if (it.kind === 'place') {
@@ -214,6 +236,8 @@ function describe(it, now) {
 const MODES = {
   now: { label: 'happening now or soon', keep: (it, d) => (it.kind === 'event' && !d.multiDay && (d.on || d.soon)) || (it.kind === 'special' && (d.on || d.soon)) },
   tonight: { label: 'today', keep: (it, d) => (it.kind === 'event' && !d.multiDay && (d.today || d.on)) || (it.kind === 'special' && d.today) },
+  tomorrow: { label: 'tomorrow', keep: (it, d, now) => (it.kind === 'event' && !d.multiDay && d.day === addDays(now.day, 1)) || (it.kind === 'special' && d.tomorrow) },
+  weekend: { label: 'events this weekend', keep: (it, d, now) => { const w = weekend(now); return it.kind === 'event' && !d.multiDay && d.day >= w.from && d.day <= w.to; } },
   week: { label: 'events this week', keep: (it, d) => it.kind === 'event' },
   drinks: { label: 'happy hours & trivia', keep: (it, d) => it.kind === 'special' },
   eat: { label: 'places to eat', keep: (it) => it.kind === 'place' },
@@ -263,7 +287,7 @@ function popupHtml(group) {
 function render(fit) {
   const now = wichita();
   const m = MODES[mode];
-  const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d) && narrow(it, d));
+  const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d, now) && narrow(it, d));
   // Things at the same spot share one pin.
   const groups = new Map();
   for (const row of shown) {
@@ -311,7 +335,7 @@ function narrow(it, d) {
     return !picked.eat.size || (it.categories || []).some((c) => picked.eat.has(c));
   }
   if (mode === 'do') return !picked.do.size || (it.kinds || []).some((k) => picked.do.has(k));
-  if (mode === 'week') return !picked.week.size || picked.week.has(it.group);
+  if (mode === 'week' || mode === 'weekend') return !picked.week.size || picked.week.has(it.group);
   if (mode === 'drinks') {
     if (onToday && !d.today) return false;
     return !picked.drinks.size || picked.drinks.has(it.special_kind);
@@ -321,19 +345,21 @@ function narrow(it, d) {
 
 function renderSub() {
   const row = document.getElementById('sub');
-  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'], week: [EVENT_GROUPS, 'group'] };
+  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'], week: [EVENT_GROUPS, 'group'], weekend: [EVENT_GROUPS, 'group'] };
   if (!lists[mode]) { row.hidden = true; row.innerHTML = ''; return; }
   const [all, field] = lists[mode];
-  const kind = { eat: 'place', do: 'activity', drinks: 'special', week: 'event' }[mode];
+  const kind = { eat: 'place', do: 'activity', drinks: 'special', week: 'event', weekend: 'event' }[mode];
   // Only groups with something on the map.
   const have = new Set(items.filter((it) => it.kind === kind).flatMap((it) => [].concat(it[field] || [])));
-  const set = picked[mode];
+  const set = picked[mode === 'weekend' ? 'week' : mode];
+  const now = wichita();
+  const inTab = items.filter((it) => MODES[mode].keep(it, describe(it, now), now));
   const toggle = mode === 'eat' ? ['local', 'Local spots only', localOnly] : mode === 'drinks' ? ['today', 'On today', onToday] : null;
   row.innerHTML = (toggle ? `<button class="chip" data-sub="${toggle[0]}" aria-pressed="${toggle[2]}">${toggle[2] ? '✓ ' : ''}${toggle[1]}</button><span class="sep"></span>` : '')
     + `<button class="chip" data-sub="*" aria-pressed="${!set.size}">Anything</button>`
-    // Event types always show, with how many there are this week; other groups only when there's something.
-    + (mode === 'week'
-      ? all.map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label} · ${items.filter((it) => it.group === id).length}</button>`).join('')
+    // Event types always show, with how many there are in this tab; other groups only when there's something.
+    + (mode === 'week' || mode === 'weekend'
+      ? all.map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label} · ${inTab.filter((it) => it.group === id).length}</button>`).join('')
       : all.filter(([id]) => have.has(id)).map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label}</button>`).join(''));
   row.hidden = false;
   row.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
