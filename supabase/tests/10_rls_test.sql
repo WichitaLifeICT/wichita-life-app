@@ -1791,4 +1791,68 @@ do $$ declare n int; begin
   if n <> 2 then raise exception 'someone else deleted saved spots'; end if;
 end $$;
 
+-- Business reports: app numbers and database numbers land on the right business; staff only, plus
+-- a private link per report; a rebuild without the app numbers keeps them
+reset role;
+insert into public.places (id, name, kind, status) values ('eeeeeeee-0000-0000-0000-0000000000b5', 'Report Diner', 'restaurant', 'active');
+insert into public.events (id, source, source_id, title, venue, starts_at) values
+  ('cccccccc-0000-0000-0000-0000000000b5', 'manual', 'report-test', 'Report Night', 'The Report Hall', now());
+insert into public.weekly_specials (id, kind, title, venue, days, starts) values
+  ('dddddddd-0000-0000-0000-0000000000b5', 'trivia', 'Report Trivia', 'Report Hall', '{2}', '19:00');
+insert into public.giveaways (id, title, prize, rules_url, starts_at, ends_at) values
+  ('aaaaaaaa-0000-0000-0000-0000000000b5', 'Win at Report Diner', '$20 Report Diner gift card', 'https://example.com/rules', now() - interval '1 hour', now() + interval '1 day');
+insert into public.giveaway_entries (giveaway_id, user_id, kind, entries) values
+  ('aaaaaaaa-0000-0000-0000-0000000000b5', '11111111-1111-1111-1111-111111111111', 'referral', 3);
+insert into public.saved_spots (user_id, place_id) values ('22222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-0000000000b5');
+insert into public.plan_items (plan_id, kind, ref_id) values ('bbbbbbbb-0000-0000-0000-0000000000c1', 'place', 'eeeeeeee-0000-0000-0000-0000000000b5');
+update public.profiles set role = 'admin' where id = '33333333-3333-3333-3333-333333333333';
+do $$ declare n int; m jsonb; mo date := date_trunc('month', now() at time zone 'America/Chicago')::date; begin
+  if private.giveaway_business(null, null, '$25 Doc Green''s gift card') <> 'Doc Green''s' then raise exception 'prize name not read'; end if;
+  if private.biz_key('The Report Hall') <> private.biz_key('Report Hall') then raise exception 'biz_key mismatch'; end if;
+  n := public.build_business_reports(mo, '[
+    {"ev": "event_impression", "ref": "cccccccc-0000-0000-0000-0000000000b5", "n": 100, "people": 40},
+    {"ev": "event_clicked", "ref": "cccccccc-0000-0000-0000-0000000000b5", "n": 10, "people": 8},
+    {"ev": "special_impression", "ref": "dddddddd-0000-0000-0000-0000000000b5", "n": 50, "people": 30},
+    {"ev": "weekly_opened", "ref": "dddddddd-0000-0000-0000-0000000000b5", "action": "directions", "n": 5, "people": 5},
+    {"ev": "eat_picked", "ref": "eeeeeeee-0000-0000-0000-0000000000b5", "n": 20, "people": 15},
+    {"ev": "eat_opened", "ref": "eeeeeeee-0000-0000-0000-0000000000b5", "action": "website", "n": 3, "people": 3},
+    {"ev": "giveaway_viewed", "ref": "aaaaaaaa-0000-0000-0000-0000000000b5", "n": 200, "people": 90},
+    {"ev": "sponsor_impression", "ref": "Report Diner", "n": 7, "people": 7},
+    {"ev": "event_impression", "ref": "not-a-uuid", "n": 5, "people": 5}
+  ]'::jsonb);
+  if n < 2 then raise exception 'reports written: %', n; end if;
+  select metrics into m from public.business_reports where month = mo and biz_key = 'reporthall';
+  if (m->>'views')::int <> 150 or (m->>'taps')::int <> 15 or (m->>'directions')::int <> 5 or (m->>'opened')::int <> 10
+    or (m->>'reach')::int <> 40 or jsonb_array_length(m->'items') <> 2 then raise exception 'Report Hall wrong: %', m; end if;
+  select metrics into m from public.business_reports where month = mo and biz_key = 'reportdiner';
+  if (m->>'views')::int <> 227 or (m->>'website')::int <> 3 or (m->>'saves')::int <> 1 or (m->>'plan_adds')::int <> 1
+    or (m->>'entrants')::int <> 1 or (m->>'entries')::int <> 3 or (m->>'reach')::int <> 90 then raise exception 'Report Diner wrong: %', m; end if;
+  -- without the app numbers: the reports keep them
+  perform public.build_business_reports(mo, null);
+  select metrics into m from public.business_reports where month = mo and biz_key = 'reporthall';
+  if (m->>'views')::int <> 150 then raise exception 'rebuild without app numbers wiped them: %', m; end if;
+  -- the private link, and nothing for a made-up or short code
+  if public.get_business_report((select share_code from public.business_reports where month = mo and biz_key = 'reportdiner')) ->> 'business' <> 'Report Diner'
+    then raise exception 'report link broken'; end if;
+  if public.get_business_report('short') is not null or public.get_business_report(repeat('x', 32)) is not null
+    then raise exception 'report found without its link'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare n int; begin
+  select count(*) into n from public.business_reports;
+  if n <> 0 then raise exception 'members can read business reports'; end if;
+  begin
+    perform public.build_business_reports(current_date, '[]'::jsonb);
+    raise exception 'members can build business reports';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare n int; begin
+  select count(*) into n from public.business_reports where biz_key in ('reporthall', 'reportdiner');
+  if n <> 2 then raise exception 'staff can''t read business reports'; end if;
+end $$;
+reset role;
+delete from net.requests;
+
 select 'all security tests passed' as result;

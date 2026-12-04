@@ -5,9 +5,9 @@ import { Dimensions, Platform, View, type ViewStyle } from 'react-native';
 import { useTrack, type EventPlace } from '@/lib/analytics';
 
 /**
- * Event impressions for PostHog: an event counts as seen the first time at least half of its card is
- * on screen, once per event and place (Today, Events, Saved…) per app visit. Taps are counted
- * separately as event_clicked.
+ * Impressions for PostHog: a card counts as seen the first time at least half of it is on screen, once
+ * per key per app visit. Events use it per place (Today, Events, Saved…; taps are event_clicked), and
+ * deal and sponsor cards use it too, for the monthly business reports.
  */
 const seen = new Set<string>();
 const listeners = new Set<() => void>();
@@ -35,12 +35,28 @@ if (Platform.OS === 'web' && typeof document !== 'undefined') {
 }
 
 export function Seen({ event, from, children, style }: { event: { id: string; title: string }; from: EventPlace; children: ReactNode; style?: ViewStyle }) {
-  const ref = useRef<ComponentRef<typeof View>>(null);
   const track = useTrack();
+  return (
+    <SeenOnce
+      seenKey={`${from}:${event.id}`}
+      onSeen={() => track('event_impression', { event_id: event.id, title: event.title, from })}
+      style={style}>
+      {children}
+    </SeenOnce>
+  );
+}
+
+/** Calls `onSeen` once per `seenKey` per app visit, when at least half the card is on screen. */
+export function SeenOnce({ seenKey: key, onSeen, children, style }: { seenKey: string; onSeen: () => void; children: ReactNode; style?: ViewStyle }) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
   const focused = useIsFocused();
+  // The latest callback, so a new function each render doesn't restart the check.
+  const report = useRef(onSeen);
+  useEffect(() => {
+    report.current = onSeen;
+  });
 
   useEffect(() => {
-    const key = `${from}:${event.id}`;
     if (!focused || seen.has(key)) return;
     let done = false;
     const check = () => {
@@ -53,7 +69,7 @@ export function Seen({ event, from, children, style }: { event: { id: string; ti
           done = true;
           seen.add(key);
           listeners.delete(check);
-          track('event_impression', { event_id: event.id, title: event.title, from });
+          report.current();
         }
       });
     };
@@ -65,7 +81,7 @@ export function Seen({ event, from, children, style }: { event: { id: string; ti
       clearTimeout(first);
       listeners.delete(check);
     };
-  }, [focused, event.id, event.title, from, track]);
+  }, [focused, key]);
 
   return (
     <View ref={ref} collapsable={false} style={style}>

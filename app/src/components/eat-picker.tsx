@@ -40,7 +40,12 @@ export function EatPicker() {
       if (ask !== latest.current) return;
       setPlace(next);
       setShown((s) => (next ? [...(again ? s : []), next.id] : s));
-      track('eat_picked', { category: categories.length ? categories.join(',') : 'any', local_only: localOnly, again });
+      track('eat_picked', {
+        category: categories.length ? categories.join(',') : 'any',
+        local_only: localOnly,
+        again,
+        ...(next ? { place_id: next.id } : {}),
+      });
     } catch (e) {
       if (ask === latest.current) setError(errorMessage(e));
     } finally {

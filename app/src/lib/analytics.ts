@@ -99,8 +99,11 @@ export type AnalyticsEvents = {
   interests_set: { interests: string[]; from: 'today' };
   search_used: { query: string; results: number };
   search_opened: { kind: string };
-  eat_picked: { category: string; local_only: boolean; again: boolean };
-  activity_picked: { kind: string; again: boolean };
+  /** `place_id` is the restaurant it came up with (since Dec 4); none when nothing matched. */
+  eat_picked: { category: string; local_only: boolean; again: boolean; place_id?: string };
+  activity_picked: { kind: string; again: boolean; activity_id?: string };
+  /** A happy hour, trivia night or other weekly special's card was half on screen (once per visit). */
+  special_impression: { special_id: string; kind: string };
   activity_opened: { activity_id: string; action: 'directions' | 'website' };
   eat_opened: { place_id: string; action: 'directions' | 'website' };
   /** Saved (or un-saved) a restaurant or thing to do to try later. */
@@ -129,6 +132,8 @@ export type AnalyticsEvents = {
   event_submit_opened: { from: 'events' };
   job_opened: { url: string };
   sponsor_clicked: { sponsor: string; placement: 'feed' };
+  /** The sponsored post in the feed was half on screen (once per sponsor per visit). */
+  sponsor_impression: { sponsor: string; placement: 'feed' };
   /** Tapped the button on a staff announcement at the top of Today. */
   announcement_clicked: { announcement_id: string; headline: string };
   /** Closed a staff announcement (it stays hidden on that phone or browser). */

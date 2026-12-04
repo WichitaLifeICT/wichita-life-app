@@ -4,7 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { AnnouncementCard } from '@/components/announcement-card';
 import { InterestsPrompt } from '@/components/interests-prompt';
-import { Seen, scrollTick } from '@/components/seen';
+import { Seen, SeenOnce, scrollTick } from '@/components/seen';
 import { PastPoll, PollCard } from '@/components/poll-card';
 import { Popup } from '@/components/popup';
 import { AppHeader, Button, LoadState, Place, PressableCard, Screen, SectionHeader, Sticker, T, Tag } from '@/components/ui';
@@ -440,7 +440,8 @@ export default function TodayScreen() {
               if (item.type === 'sponsor' && q.data?.sponsor) {
                 const s = q.data.sponsor;
                 return (
-                  <View key="sponsor" style={[styles.sponsor, { backgroundColor: theme.blueSoft, borderColor: Brand.blue }]}>
+                  <SeenOnce key="sponsor" seenKey={`sponsor:${s.id}`} onSeen={() => track('sponsor_impression', { sponsor: s.name, placement: 'feed' })}>
+                  <View style={[styles.sponsor, { backgroundColor: theme.blueSoft, borderColor: Brand.blue }]}>
                     <T variant="label" color={Brand.blue}>
                       Sponsored · Together with {s.name}
                     </T>
@@ -458,6 +459,7 @@ export default function TodayScreen() {
                       />
                     ) : null}
                   </View>
+                  </SeenOnce>
                 );
               }
               if (item.type === 'post') {

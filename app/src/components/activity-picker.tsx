@@ -35,7 +35,7 @@ export function ActivityPicker() {
     }
     setPick(next);
     setShown(next ? [...seen, next.id] : seen);
-    track('activity_picked', { kind: kinds.length ? kinds.join(',') : 'any', again });
+    track('activity_picked', { kind: kinds.length ? kinds.join(',') : 'any', again, ...(next ? { activity_id: next.id } : {}) });
   };
 
   // Tap kinds to add or remove them; Anything clears them all (same as Where should I eat?).

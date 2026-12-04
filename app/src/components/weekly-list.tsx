@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
+import { SeenOnce } from '@/components/seen';
 import { Button, Card, Chip, ChipRow, LoadState, T, Tag } from '@/components/ui';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useTrack } from '@/lib/analytics';
@@ -131,6 +132,8 @@ function SpecialCard({ special: s, live }: { special: WeeklySpecial; live: boole
   const [notice, setNotice] = useState<string>();
   const k = kindOf(s.kind);
   return (
+    // Seen once per visit (the same deal can show under several days), for the business reports.
+    <SeenOnce seenKey={`special:${s.id}`} onSeen={() => track('special_impression', { special_id: s.id, kind: s.kind })}>
     <Card style={{ gap: Spacing.one }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
         <T variant="small" style={{ flex: 1 }}>
@@ -178,5 +181,6 @@ function SpecialCard({ special: s, live }: { special: WeeklySpecial; live: boole
       </View>
       {notice ? <T variant="small">{notice}</T> : null}
     </Card>
+    </SeenOnce>
   );
 }
