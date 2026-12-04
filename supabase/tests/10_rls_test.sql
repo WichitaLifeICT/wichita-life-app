@@ -1855,4 +1855,36 @@ end $$;
 reset role;
 delete from net.requests;
 
+-- Map: listings get pins from looked-up addresses or a same-name restaurant; the lookup list is
+-- service-only and the pins table is hidden
+reset role;
+update public.places set lat = 37.69, lng = -97.33 where id = 'eeeeeeee-0000-0000-0000-0000000000b5';
+insert into public.events (id, source, source_id, title, venue, address, starts_at) values
+  ('cccccccc-0000-0000-0000-0000000000d5', 'manual', 'map-test', 'Map Show', 'Somewhere New', '100 Map St, Wichita, KS', now() + interval '2 hours'),
+  ('cccccccc-0000-0000-0000-0000000000d6', 'manual', 'map-test-2', 'Diner Night', 'Report Diner', null, now() + interval '3 hours');
+do $$ declare n int; m jsonb; begin
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address = '100 Map St, Wichita, KS';
+  if n <> 1 then raise exception 'new address not queued for a pin'; end if;
+  insert into public.geocodes (address_key, address, lat, lng) values (private.address_key('100 Map St, Wichita, KS'), '100 Map St, Wichita, KS', 37.7, -97.3);
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address = '100 Map St, Wichita, KS';
+  if n <> 0 then raise exception 'address queued again after its pin was found'; end if;
+  m := public.map_items();
+  if not (m->'items') @? '$[*] ? (@.title == "Map Show" && @.lat == 37.7)' then raise exception 'event pin from its address missing'; end if;
+  if not (m->'items') @? '$[*] ? (@.title == "Diner Night" && @.lat == 37.69)' then raise exception 'event pin from a same-name restaurant missing'; end if;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare n int; begin
+  if jsonb_typeof(public.map_items()->'items') <> 'array' then raise exception 'map not public'; end if;
+  begin
+    perform 1 from public.addresses_to_geocode(1);
+    raise exception 'anon can list addresses to look up';
+  exception when insufficient_privilege then null; end;
+  begin
+    select count(*) into n from public.geocodes;
+    if n > 0 then raise exception 'anon can read the pins table'; end if;
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 select 'all security tests passed' as result;

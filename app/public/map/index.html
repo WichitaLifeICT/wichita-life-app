@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wichita Life Map (beta)</title>
+<meta name="description" content="What's going on near you in Wichita: events, happy hours, trivia, restaurants and things to do, on a map.">
+<meta name="theme-color" content="#F7BC6B">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/map/leaflet-1.9.4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #F8BE6A; --red: #DC5B5F; --red-text: #C24A4E; --blue: #3D67AF; --navy: #15294A;
+    --green: #3F8F5A; --cream: #FFFAF1; --line: #E8DFCF; --muted: #5B6578;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--cream); color: var(--navy);
+    font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  #app { display: flex; flex-direction: column; height: 100dvh; }
+  header { padding: calc(env(safe-area-inset-top) + 10px) 16px 8px; background: var(--orange);
+    border-bottom: 2px solid var(--navy); }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .brand h1 { margin: 0; font: 700 20px/1.2 Poppins, sans-serif; }
+  .beta { font: 700 11px/1 Poppins, sans-serif; letter-spacing: .08em; background: var(--navy); color: #fff;
+    border-radius: 999px; padding: 5px 9px; text-transform: uppercase; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
+    padding: 7px 12px; font: 600 14px/1 'Open Sans', sans-serif; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  main { flex: 1; display: flex; min-height: 0; flex-direction: column; }
+  #map { flex: 1; min-height: 0; }
+  #panel { height: 38%; overflow-y: auto; background: var(--cream); border-top: 2px solid var(--navy); }
+  .panel-head { position: sticky; top: 0; background: var(--cream); padding: 10px 16px 6px; display: flex;
+    align-items: center; justify-content: space-between; gap: 8px; z-index: 1; }
+  .panel-head strong { font: 700 15px/1.2 Poppins, sans-serif; }
+  .near { border: 2px solid var(--blue); background: #fff; color: var(--blue); border-radius: 10px; padding: 6px 10px;
+    font: 600 13px/1 'Open Sans', sans-serif; cursor: pointer; flex: none; }
+  ul { list-style: none; margin: 0; padding: 0 16px 16px; }
+  li { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  li:last-child { border-bottom: 0; }
+  .ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px;
+    border: 2px solid var(--navy); }
+  .t { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .s { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .now { color: var(--green); font-weight: 600; }
+  .empty { padding: 4px 16px 20px; color: var(--muted); font-size: 14px; }
+  .pin { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--navy); display: grid; place-items: center;
+    font-size: 15px; box-shadow: 2px 2px 0 var(--navy); position: relative; }
+  .pin b { position: absolute; top: -7px; right: -8px; background: var(--navy); color: #fff; font: 700 10px/1 Poppins, sans-serif;
+    border-radius: 999px; padding: 3px 5px; }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue); }
+  .leaflet-popup-content { margin: 12px 14px; font-family: 'Open Sans', sans-serif; color: var(--navy); }
+  .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .pop .t { font-size: 15px; }
+  .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .acts a { text-decoration: none; font: 700 12px/1 Poppins, sans-serif; border: 2px solid var(--navy); border-radius: 8px;
+    padding: 6px 9px; color: var(--navy); background: #fff; }
+  .acts a.go { background: var(--red); color: #fff; border-color: var(--navy); }
+  @media (min-width: 820px) {
+    main { flex-direction: row-reverse; }
+    #panel { height: auto; width: 380px; border-top: 0; border-right: 2px solid var(--navy); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>What’s near me</h1>
+      <span class="beta">Beta</span>
+    </div>
+    <div class="chips" role="toolbar" aria-label="Show">
+      <button class="chip" data-mode="now">Right now</button>
+      <button class="chip" data-mode="tonight">Tonight</button>
+      <button class="chip" data-mode="week">Events this week</button>
+      <button class="chip" data-mode="drinks">Happy hours & trivia</button>
+      <button class="chip" data-mode="eat">Places to eat</button>
+      <button class="chip" data-mode="do">Things to do</button>
+    </div>
+  </header>
+  <main>
+    <div id="map" aria-label="Map"></div>
+    <section id="panel" aria-live="polite">
+      <div class="panel-head"><strong id="count">Loading…</strong><button class="near" id="near">📍 Near me</button></div>
+      <ul id="list"></ul>
+    </section>
+  </main>
+</div>
+<script src="/map/leaflet-1.9.4.js"></script>
+<script>
+const SUPABASE_URL = 'https://rbxmzybuduluzpvtgfil.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
+const APP = 'https://app.wichitalifeict.com';
+const TZ = 'America/Chicago';
+const DOWNTOWN = [37.6872, -97.3301];
+
+const LOOK = {
+  event: { icon: '🎟️', color: '#F6D9D4' },
+  special: { icon: '🍻', color: '#FBE3B9' },
+  place: { icon: '🍽️', color: '#DCE6F6' },
+  activity: { icon: '🎳', color: '#D8EEDF' },
+};
+const SPECIAL_ICON = { trivia: '❓', karaoke: '🎤', music: '🎶', bingo: '🎱', comedy: '😂', happy_hour: '🍻', food: '🌮', deal: '🏷️' };
+const DRINK_KINDS = null; // every weekly special counts for "Happy hours & trivia"
+
+// --- Wichita time ---------------------------------------------------------------------------
+function wichita(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit',
+    day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
+  const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday);
+  return { day: `${p.year}-${p.month}-${p.day}`, dow, minutes: Number(p.hour) * 60 + Number(p.minute) };
+}
+const mins = (t) => (t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : null);
+const clock = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'}`; };
+const timeOf = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso)).replace(':00', '').replace(' ', '').toLowerCase();
+const dayOf = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso));
+
+/** A weekly special today: is it on now, and when. */
+function specialToday(s, now) {
+  if (!s.days || !s.days.includes(now.dow)) return null;
+  const a = mins(s.starts), b = mins(s.ends);
+  if (a === null) return { on: true, label: 'All day today' };
+  const end = b === null ? a + 180 : b <= a ? b + 1440 : b;
+  return { on: now.minutes >= a && now.minutes < end, soon: now.minutes < a && a - now.minutes <= 180, ended: now.minutes >= end,
+    label: b === null ? `From ${clock(a)}` : `${clock(a)}–${clock(b)}` };
+}
+
+function eventWhen(e, now) {
+  const start = new Date(e.starts_at), end = e.ends_at ? new Date(e.ends_at) : new Date(start.getTime() + 3 * 3600e3);
+  const t = Date.now();
+  const on = start.getTime() <= t && end.getTime() > t;
+  const today = wichita(start).day === now.day;
+  const when = e.all_day || e.time_tbd ? (today ? 'Today' : dayOf(e.starts_at)) : `${today ? 'Today' : dayOf(e.starts_at)} · ${timeOf(e.starts_at)}`;
+  return { on, today, soon: !on && start.getTime() - t <= 3 * 3600e3 && start.getTime() > t, multiDay: end - start > 36 * 3600e3, when };
+}
+
+// --- What each filter shows -----------------------------------------------------------------
+function describe(it, now) {
+  if (it.kind === 'event') {
+    const w = eventWhen(it, now);
+    return { ...w, sub: [w.on ? 'On now' : w.when, it.venue].filter(Boolean).join(' · '), icon: LOOK.event.icon };
+  }
+  if (it.kind === 'special') {
+    const d = specialToday(it, now);
+    return { on: d?.on, soon: d?.soon, today: !!d && !d.ended, sub: [d ? (d.on ? `On now · ${d.label}` : `Today ${d.label}`) : 'Not today', it.title].join(' · '),
+      icon: SPECIAL_ICON[it.special_kind] || LOOK.special.icon, title: it.venue || it.title };
+  }
+  if (it.kind === 'place') {
+    const c = (it.cuisine || []).slice(0, 2).map((x) => x.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase())).join(' · ');
+    return { sub: [it.local_pick ? '★ Local pick' : null, c || null, it.address].filter(Boolean).join(' · '), icon: LOOK.place.icon };
+  }
+  return { sub: it.blurb || it.address || '', icon: LOOK.activity.icon };
+}
+
+const MODES = {
+  now: { label: 'happening now or soon', keep: (it, d) => (it.kind === 'event' && !d.multiDay && (d.on || d.soon)) || (it.kind === 'special' && (d.on || d.soon)) },
+  tonight: { label: 'today', keep: (it, d) => (it.kind === 'event' && !d.multiDay && (d.today || d.on)) || (it.kind === 'special' && d.today) },
+  week: { label: 'events this week', keep: (it, d) => it.kind === 'event' },
+  drinks: { label: 'happy hours & trivia', keep: (it, d) => it.kind === 'special' },
+  eat: { label: 'places to eat', keep: (it) => it.kind === 'place' },
+  do: { label: 'things to do', keep: (it) => it.kind === 'activity' },
+};
+
+// --- Map --------------------------------------------------------------------------------------
+const map = L.map('map', { zoomControl: false }).setView(DOWNTOWN, 12);
+L.control.zoom({ position: 'topright' }).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+
+let items = [];
+let mode = 'tonight';
+let me = null;
+let meMarker = null;
+const markers = new Map();
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const km = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos(((a[0] + b[0]) / 2) * r), y = (b[0] - a[0]) * r; return Math.hypot(x, y) * 6371; };
+const miles = (k) => { const m = k * 0.621371; return m < 0.1 ? 'here' : `${m < 10 ? m.toFixed(1) : Math.round(m)} mi`; };
+
+function directions(it) {
+  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+  return ios ? `https://maps.apple.com/?daddr=${it.lat},${it.lng}&q=${encodeURIComponent(it.venue || it.title)}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`;
+}
+function details(it) {
+  if (it.kind === 'event') return `${APP}/event/${it.id}`;
+  if (it.kind === 'special') return `${APP}/special/${it.id}`;
+  return it.website || null;
+}
+function popupHtml(group) {
+  return group.map(({ it, d }) => {
+    const link = details(it);
+    return `<div class="pop"><div class="t">${esc(d.title || it.title)}</div><div class="s">${d.on ? '<span class="now">● </span>' : ''}${esc(d.sub)}</div>
+      <div class="acts"><a class="go" href="${directions(it)}" target="_blank" rel="noopener">Directions</a>${link ? `<a href="${esc(link)}" target="_blank" rel="noopener">${it.kind === 'event' || it.kind === 'special' ? 'Details' : 'Website'} ↗</a>` : ''}</div></div>`;
+  }).join('');
+}
+
+function render(fit) {
+  const now = wichita();
+  const m = MODES[mode];
+  const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d));
+  // Things at the same spot share one pin.
+  const groups = new Map();
+  for (const row of shown) {
+    const key = `${row.it.lat.toFixed(4)},${row.it.lng.toFixed(4)}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  layer.clearLayers();
+  markers.clear();
+  for (const [key, group] of groups) {
+    const first = group[0];
+    const color = (LOOK[first.it.kind] || LOOK.event).color;
+    const icon = L.divIcon({ className: '', iconSize: [32, 32], iconAnchor: [16, 16],
+      html: `<div class="pin" style="background:${group.some((g) => g.d.on) ? '#CFEBD8' : color}">${first.d.icon}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
+    const marker = L.marker([first.it.lat, first.it.lng], { icon, title: first.d.title || first.it.title })
+      .bindPopup(popupHtml(group), { maxWidth: 280 }).addTo(layer);
+    markers.set(key, marker);
+  }
+  // The list: nearest first (to you, or to the middle of the map).
+  const from = me || [map.getCenter().lat, map.getCenter().lng];
+  const rows = shown.map((r) => ({ ...r, dist: km(from, [r.it.lat, r.it.lng]) }))
+    .sort((a, b) => (b.d.on ? 1 : 0) - (a.d.on ? 1 : 0) || a.dist - b.dist).slice(0, 80);
+  document.getElementById('count').textContent = `${shown.length} ${m.label}`;
+  document.getElementById('list').innerHTML = rows.length ? rows.map((r, i) => `
+    <li data-i="${i}"><div class="ico" style="background:${(LOOK[r.it.kind] || LOOK.event).color}">${r.d.icon}</div>
+      <div><div class="t">${esc(r.d.title || r.it.title)}</div>
+      <div class="s">${r.d.on ? '<span class="now">● </span>' : ''}${esc(r.d.sub)}${me ? ` · ${miles(r.dist)}` : ''}</div></div></li>`).join('')
+    : `<div class="empty">Nothing ${m.label} on the map right now. Try another filter.</div>`;
+  document.querySelectorAll('#list li').forEach((li) => li.addEventListener('click', () => {
+    const r = rows[Number(li.dataset.i)];
+    const mk = markers.get(`${r.it.lat.toFixed(4)},${r.it.lng.toFixed(4)}`);
+    map.setView([r.it.lat, r.it.lng], Math.max(map.getZoom(), 15));
+    mk?.openPopup();
+  }));
+  if (fit && shown.length && !me) {
+    const pts = shown.map((r) => [r.it.lat, r.it.lng]);
+    map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 14 });
+  }
+}
+
+function setMode(next, fit = true) {
+  mode = next;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.mode === mode)));
+  try { localStorage.setItem('wl-map-mode', mode); } catch {}
+  render(fit);
+}
+document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setMode(c.dataset.mode)));
+map.on('moveend', () => { if (!me) render(false); });
+
+document.getElementById('near').addEventListener('click', () => {
+  const btn = document.getElementById('near');
+  if (!navigator.geolocation) { btn.textContent = 'No location here'; return; }
+  btn.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition((pos) => {
+    me = [pos.coords.latitude, pos.coords.longitude];
+    if (meMarker) meMarker.remove();
+    meMarker = L.marker(me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(map);
+    map.setView(me, 14);
+    btn.textContent = '📍 Near me ✓';
+    render(false);
+  }, () => { btn.textContent = 'Location is off'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+});
+
+async function load() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/map_items`, {
+      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}',
+    });
+    if (!res.ok) throw new Error(res.status);
+    items = (await res.json()).items || [];
+  } catch {
+    document.getElementById('count').textContent = 'Couldn’t load the map. Pull down to try again.';
+    return;
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('wl-map-mode'); } catch {}
+  setMode(MODES[saved] ? saved : 'tonight');
+  // Nothing on tonight (late night, say)? Show the week instead.
+  if (mode === 'tonight' && !items.some((it) => MODES.tonight.keep(it, describe(it, wichita())))) setMode('week');
+}
+load();
+</script>
+</body>
+</html>
