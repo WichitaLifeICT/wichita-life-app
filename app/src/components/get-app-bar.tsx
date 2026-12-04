@@ -15,7 +15,7 @@ import { appStoreUrl, getAppLink, ON_GOOGLE_PLAY, playUrl, webDevice } from '@/l
 const FROM = 'web_bar';
 const CLOSED_KEY = 'wl_app_bar_closed';
 const HIDE_FOR_MS = 30 * 24 * 60 * 60 * 1000;
-const HIDDEN_ON = ['/get', '/mini-golf', '/air-pinball', '/auth-callback', '/sign-in', '/welcome'];
+const HIDDEN_ON = ['/get', '/mini-golf', '/air-pinball', '/auth-callback', '/sign-in', '/welcome', '/hello'];
 const HIDDEN_UNDER = ['/admin', '/game/', '/golf', '/pinball', '/troll-patrol'];
 
 function closedRecently() {

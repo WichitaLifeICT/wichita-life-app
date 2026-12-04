@@ -17,7 +17,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { posthog, useTeamDeviceFlag } from '@/lib/analytics';
 import { useBackgroundUpdates } from '@/lib/app-updates';
 import { AuthProvider } from '@/lib/auth';
-import { useOnboardingPrompt } from '@/lib/onboarding';
+import { useOnboardingPrompt, useSignUpIntro } from '@/lib/onboarding';
 import { usePushNotifications } from '@/lib/push';
 import { useReferralCapture } from '@/lib/referral';
 import { addInstallTags } from '@/lib/web-install';
@@ -33,6 +33,7 @@ function AppEffects() {
   useTeamDeviceFlag();
   usePushNotifications();
   useOnboardingPrompt();
+  useSignUpIntro();
   return null;
 }
 
@@ -145,6 +146,7 @@ export default function RootLayout() {
               <Stack.Screen name="suggest-special" options={{ presentation: 'modal' }} />
               <Stack.Screen name="suggest-club" options={{ presentation: 'modal' }} />
               <Stack.Screen name="welcome" options={{ presentation: 'fullScreenModal', gestureEnabled: false }} />
+              <Stack.Screen name="hello" options={{ presentation: 'modal' }} />
               <Stack.Screen name="admin" />
               <Stack.Screen name="privacy" />
               <Stack.Screen name="terms" />

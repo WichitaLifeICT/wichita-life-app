@@ -146,6 +146,8 @@ export type AnalyticsEvents = {
   poll_suggested: { poll_id: string };
   newsletter_signup: { source: 'explore' | 'giveaway' | 'onboarding' };
   sign_in_prompt_tapped: { from: string };
+  /** Saw "Sign up to enter this week's giveaway" on a phone's first open while signed out (once per phone). */
+  signup_intro_viewed: { giveaway: boolean };
 };
 
 export type SignInMethod = 'apple' | 'google' | 'email' | 'password';
