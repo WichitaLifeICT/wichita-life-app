@@ -121,6 +121,44 @@ const DO = [['golf', '⛳ Golf'], ['pickleball', '🏓 Pickleball'], ['animals',
 const SPECIALS = [['happy_hour', '🍻 Happy hour'], ['trivia', '🧠 Trivia'], ['karaoke', '🎤 Karaoke'], ['open_mic', '🎙️ Open mic'],
   ['live_music', '🎸 Live music'], ['game_night', '🎲 Game night'], ['food_deal', '🌮 Food deal'], ['other', '⭐ Other']];
 const SPECIAL_ICON = Object.fromEntries(SPECIALS.map(([id, label]) => [id, label.split(' ')[0]]));
+// Events sorted like the app's Events tab (lib/sports.ts, lib/arts.ts, lib/events.ts): sports first,
+// then stage shows, then live music, then everything else.
+const EVENT_GROUPS = [['sports', '🏟️ Sports'], ['arts', '🎭 Performing arts'], ['music', '🎸 Live music'], ['other', '🎟️ Other']];
+const calTags = (e) => e.calendar_tags || [];
+const has = (e, ours, ...cal) => (e.tags || []).includes(ours) || cal.some((t) => calTags(e).includes(t));
+const TEAMS = [/\b(wichita state|shockers?|wsu)\b/i, /\bwichita thunder\b/i, /wind surge|turbo tubs/i, /wichita wings/i];
+const GAME = /\b(vs\.?|versus|hockey|basketball|baseball|softball|volleyball|soccer|football|exhibition|tournament|match|game|doubleheader)\b/i;
+const SPORT_WORDS = /\b(hockey|basketball|baseball|softball|volleyball|soccer|football|wrestling|rodeo)\b/i;
+const RACE_WORDS = /\b((5|8|10|15|25|50)\s?k|half marathon|marathon|trot|fun run|run\s?(\/|&|and)\s?walk|walk\s?(\/|&|and)\s?run|triathlon|duathlon|color run|glow run|river run|turkey trails|firecracker 4)\b/i;
+const SHOW = /\b(theat(er|re)s?|musicals?|broadway|ballets?|nutcracker|operas?|symphon(y|ies)|orchestras?|choirs?|improv|melodrama|comedy|comedian|stand-?up|cabaret|drag (show|queen)s?|rocky horror|magician|circus|on ice)\b/i;
+const SHOW_TEXT = new RegExp(`${SHOW.source}|\\b(humou?r|dancers|choreograph\\w*|dance (performance|company|show)s?|stage adaptation|murder mystery)\\b`, 'i');
+const NOT_SHOW = /\b(fest|festival|con|expo|market|flea|mart|conference|trot|gun|knife|sale|slam)\b/i;
+const STAGES = [
+  (e) => /roxy/i.test(`${e.venue} ${e.title}`),
+  (e) => /mosley|melodrama/i.test(`${e.venue} ${e.title}`),
+  (e) => /broadway wichita/i.test(text(e)),
+  (e) => /children[’']?s theat/i.test(text(e)),
+  (e) => /wichita community theat|258 n\.? fountain/i.test(`${text(e)} ${e.address ?? ''}`),
+  (e) => /forum theat|141 s\.? ellis/i.test(`${text(e)} ${e.address ?? ''}`),
+  (e) => /wichita symphony/i.test(text(e)),
+  (e) => /ballet wichita/i.test(text(e)),
+  (e) => /wichita grand opera|\bopera\b|tosca|cavalleria|pagliacci/i.test(text(e)),
+];
+const text = (e) => `${e.venue ?? ''} ${e.title} ${e.description ?? ''}`;
+const isLiveMusic = (e) => has(e, 'music', 'Live Music');
+const isSports = (e) => (GAME.test(e.title) && TEAMS.some((t) => t.test(e.title))) || RACE_WORDS.test(e.title) || SPORT_WORDS.test(e.title)
+  || ['Sport', 'Sports', 'Watching Sports'].some((t) => calTags(e).includes(t)) || (e.tags || []).includes('sports');
+function isArts(e) {
+  if (isSports(e) || NOT_SHOW.test(e.title) || /exploration place/i.test(e.venue ?? '')) return false;
+  if (SHOW.test(e.title) || (e.tags || []).includes('arts') || /symphony|ballet|opera/i.test(e.venue ?? '')) return true;
+  if (STAGES.some((test) => test(e))) return true;
+  if (!['Performing Arts', 'Comedy'].some((t) => calTags(e).includes(t))) return false;
+  const about = e.description ?? '';
+  if (SHOW_TEXT.test(about)) return true;
+  return !isLiveMusic(e) && !/\bconcert\b/i.test(about);
+}
+const eventGroup = (e) => (isSports(e) ? 'sports' : isArts(e) ? 'arts' : isLiveMusic(e) ? 'music' : 'other');
+
 /** The emoji of the first group a place or activity is in (🌮 for Mexican…). */
 const emojiFor = (groups, ids) => { const g = groups.find(([id]) => (ids || []).includes(id)); return g ? g[1].split(' ')[0] : null; };
 
@@ -159,7 +197,7 @@ function eventWhen(e, now) {
 function describe(it, now) {
   if (it.kind === 'event') {
     const w = eventWhen(it, now);
-    return { ...w, sub: [w.on ? 'On now' : w.when, it.venue].filter(Boolean).join(' · '), icon: LOOK.event.icon };
+    return { ...w, sub: [w.on ? 'On now' : w.when, it.venue].filter(Boolean).join(' · '), icon: emojiFor(EVENT_GROUPS, [it.group]) || LOOK.event.icon };
   }
   if (it.kind === 'special') {
     const d = specialToday(it, now);
@@ -193,7 +231,7 @@ const layer = L.layerGroup().addTo(map);
 let items = [];
 let mode = 'tonight';
 // The second row of chips: what's picked under each filter (nothing picked = anything).
-const picked = { eat: new Set(), do: new Set(), drinks: new Set() };
+const picked = { eat: new Set(), do: new Set(), drinks: new Set(), week: new Set() };
 let localOnly = true;
 let onToday = false;
 let me = null;
@@ -273,6 +311,7 @@ function narrow(it, d) {
     return !picked.eat.size || (it.categories || []).some((c) => picked.eat.has(c));
   }
   if (mode === 'do') return !picked.do.size || (it.kinds || []).some((k) => picked.do.has(k));
+  if (mode === 'week') return !picked.week.size || picked.week.has(it.group);
   if (mode === 'drinks') {
     if (onToday && !d.today) return false;
     return !picked.drinks.size || picked.drinks.has(it.special_kind);
@@ -282,17 +321,20 @@ function narrow(it, d) {
 
 function renderSub() {
   const row = document.getElementById('sub');
-  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'] };
+  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'], week: [EVENT_GROUPS, 'group'] };
   if (!lists[mode]) { row.hidden = true; row.innerHTML = ''; return; }
   const [all, field] = lists[mode];
-  const kind = { eat: 'place', do: 'activity', drinks: 'special' }[mode];
+  const kind = { eat: 'place', do: 'activity', drinks: 'special', week: 'event' }[mode];
   // Only groups with something on the map.
   const have = new Set(items.filter((it) => it.kind === kind).flatMap((it) => [].concat(it[field] || [])));
   const set = picked[mode];
   const toggle = mode === 'eat' ? ['local', 'Local spots only', localOnly] : mode === 'drinks' ? ['today', 'On today', onToday] : null;
   row.innerHTML = (toggle ? `<button class="chip" data-sub="${toggle[0]}" aria-pressed="${toggle[2]}">${toggle[2] ? '✓ ' : ''}${toggle[1]}</button><span class="sep"></span>` : '')
     + `<button class="chip" data-sub="*" aria-pressed="${!set.size}">Anything</button>`
-    + all.filter(([id]) => have.has(id)).map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label}</button>`).join('');
+    // Event types always show, with how many there are this week; other groups only when there's something.
+    + (mode === 'week'
+      ? all.map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label} · ${items.filter((it) => it.group === id).length}</button>`).join('')
+      : all.filter(([id]) => have.has(id)).map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label}</button>`).join(''));
   row.hidden = false;
   row.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
     const id = c.dataset.sub;
@@ -337,6 +379,7 @@ async function load() {
     });
     if (!res.ok) throw new Error(res.status);
     items = (await res.json()).items || [];
+    for (const it of items) if (it.kind === 'event') it.group = eventGroup(it);
   } catch {
     document.getElementById('count').textContent = 'Couldn’t load the map. Pull down to try again.';
     return;
