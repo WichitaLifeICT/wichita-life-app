@@ -30,6 +30,11 @@
   .chip { flex: none; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
     padding: 7px 12px; font: 600 14px/1 'Open Sans', sans-serif; cursor: pointer; }
   .chip[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  #sub { padding-top: 2px; }
+  #sub[hidden] { display: none; }
+  #sub .chip { border-width: 1.5px; padding: 6px 10px; font-size: 13px; background: #FFF6E6; }
+  #sub .chip[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  #sub .sep { flex: none; width: 1.5px; background: var(--navy); opacity: .25; margin: 4px 2px; }
   main { flex: 1; display: flex; min-height: 0; flex-direction: column; }
   #map { flex: 1; min-height: 0; }
   #panel { height: 38%; overflow-y: auto; background: var(--cream); border-top: 2px solid var(--navy); }
@@ -80,6 +85,7 @@
       <button class="chip" data-mode="eat">Places to eat</button>
       <button class="chip" data-mode="do">Things to do</button>
     </div>
+    <div class="chips" id="sub" role="toolbar" aria-label="Narrow it down" hidden></div>
   </header>
   <main>
     <div id="map" aria-label="Map"></div>
@@ -103,8 +109,20 @@ const LOOK = {
   place: { icon: '🍽️', color: '#DCE6F6' },
   activity: { icon: '🎳', color: '#D8EEDF' },
 };
-const SPECIAL_ICON = { trivia: '❓', karaoke: '🎤', music: '🎶', bingo: '🎱', comedy: '😂', happy_hour: '🍻', food: '🌮', deal: '🏷️' };
-const DRINK_KINDS = null; // every weekly special counts for "Happy hours & trivia"
+// The same groups as the app's "Where should I eat?", "What should we do?" and weekly specials.
+const EAT = [['mexican', '🌮 Mexican'], ['bbq', '🍖 BBQ'], ['pizza', '🍕 Pizza'], ['burgers', '🍔 Burgers'], ['asian', '🍜 Asian'],
+  ['breakfast', '🥞 Breakfast'], ['coffee', '☕ Coffee'], ['dessert', '🍦 Dessert'], ['sandwiches', '🥪 Sandwiches'],
+  ['italian', '🍝 Italian'], ['mediterranean', '🥙 Mediterranean'], ['indian', '🍛 Indian'], ['chicken', '🍗 Chicken'],
+  ['steak_seafood', '🥩 Steak & seafood'], ['american', '🇺🇸 American']];
+const DO = [['golf', '⛳ Golf'], ['pickleball', '🏓 Pickleball'], ['animals', '🦒 Animals'], ['minigolf', '🏌️ Mini golf'],
+  ['bowling', '🎳 Bowling'], ['arcade', '🕹️ Arcades'], ['karts', '🏎️ Racing & go-karts'], ['museums', '🏛️ Museums'],
+  ['creative', '🎨 Make something'], ['active', '🤸 Jump & climb'], ['skating', '⛸️ Skating'], ['outdoors', '🌳 Outdoors'],
+  ['movies', '🍿 Movies'], ['daytrip', '🚗 Day trips']];
+const SPECIALS = [['happy_hour', '🍻 Happy hour'], ['trivia', '🧠 Trivia'], ['karaoke', '🎤 Karaoke'], ['open_mic', '🎙️ Open mic'],
+  ['live_music', '🎸 Live music'], ['game_night', '🎲 Game night'], ['food_deal', '🌮 Food deal'], ['other', '⭐ Other']];
+const SPECIAL_ICON = Object.fromEntries(SPECIALS.map(([id, label]) => [id, label.split(' ')[0]]));
+/** The emoji of the first group a place or activity is in (🌮 for Mexican…). */
+const emojiFor = (groups, ids) => { const g = groups.find(([id]) => (ids || []).includes(id)); return g ? g[1].split(' ')[0] : null; };
 
 // --- Wichita time ---------------------------------------------------------------------------
 function wichita(d = new Date()) {
@@ -150,9 +168,9 @@ function describe(it, now) {
   }
   if (it.kind === 'place') {
     const c = (it.cuisine || []).slice(0, 2).map((x) => x.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase())).join(' · ');
-    return { sub: [it.local_pick ? '★ Local pick' : null, c || null, it.address].filter(Boolean).join(' · '), icon: LOOK.place.icon };
+    return { sub: [it.local_pick ? '★ Local pick' : null, c || null, it.address].filter(Boolean).join(' · '), icon: emojiFor(EAT, it.categories) || LOOK.place.icon };
   }
-  return { sub: it.blurb || it.address || '', icon: LOOK.activity.icon };
+  return { sub: it.blurb || it.address || '', icon: emojiFor(DO, it.kinds) || LOOK.activity.icon };
 }
 
 const MODES = {
@@ -174,6 +192,10 @@ const layer = L.layerGroup().addTo(map);
 
 let items = [];
 let mode = 'tonight';
+// The second row of chips: what's picked under each filter (nothing picked = anything).
+const picked = { eat: new Set(), do: new Set(), drinks: new Set() };
+let localOnly = true;
+let onToday = false;
 let me = null;
 let meMarker = null;
 const markers = new Map();
@@ -203,7 +225,7 @@ function popupHtml(group) {
 function render(fit) {
   const now = wichita();
   const m = MODES[mode];
-  const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d));
+  const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d) && narrow(it, d));
   // Things at the same spot share one pin.
   const groups = new Map();
   for (const row of shown) {
@@ -231,7 +253,7 @@ function render(fit) {
     <li data-i="${i}"><div class="ico" style="background:${(LOOK[r.it.kind] || LOOK.event).color}">${r.d.icon}</div>
       <div><div class="t">${esc(r.d.title || r.it.title)}</div>
       <div class="s">${r.d.on ? '<span class="now">● </span>' : ''}${esc(r.d.sub)}${me ? ` · ${miles(r.dist)}` : ''}</div></div></li>`).join('')
-    : `<div class="empty">Nothing ${m.label} on the map right now. Try another filter.</div>`;
+    : `<div class="empty">Nothing ${m.label} on the map${document.getElementById('sub').hidden ? ' right now' : ' with those picks'}. Try another filter.</div>`;
   document.querySelectorAll('#list li').forEach((li) => li.addEventListener('click', () => {
     const r = rows[Number(li.dataset.i)];
     const mk = markers.get(`${r.it.lat.toFixed(4)},${r.it.lng.toFixed(4)}`);
@@ -244,10 +266,51 @@ function render(fit) {
   }
 }
 
+/** The second row: cuisines and Local only (eat), kinds (do), types and On today (drinks). */
+function narrow(it, d) {
+  if (mode === 'eat') {
+    if (localOnly && it.chain) return false;
+    return !picked.eat.size || (it.categories || []).some((c) => picked.eat.has(c));
+  }
+  if (mode === 'do') return !picked.do.size || (it.kinds || []).some((k) => picked.do.has(k));
+  if (mode === 'drinks') {
+    if (onToday && !d.today) return false;
+    return !picked.drinks.size || picked.drinks.has(it.special_kind);
+  }
+  return true;
+}
+
+function renderSub() {
+  const row = document.getElementById('sub');
+  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'] };
+  if (!lists[mode]) { row.hidden = true; row.innerHTML = ''; return; }
+  const [all, field] = lists[mode];
+  const kind = { eat: 'place', do: 'activity', drinks: 'special' }[mode];
+  // Only groups with something on the map.
+  const have = new Set(items.filter((it) => it.kind === kind).flatMap((it) => [].concat(it[field] || [])));
+  const set = picked[mode];
+  const toggle = mode === 'eat' ? ['local', 'Local spots only', localOnly] : mode === 'drinks' ? ['today', 'On today', onToday] : null;
+  row.innerHTML = (toggle ? `<button class="chip" data-sub="${toggle[0]}" aria-pressed="${toggle[2]}">${toggle[2] ? '✓ ' : ''}${toggle[1]}</button><span class="sep"></span>` : '')
+    + `<button class="chip" data-sub="*" aria-pressed="${!set.size}">Anything</button>`
+    + all.filter(([id]) => have.has(id)).map(([id, label]) => `<button class="chip" data-sub="${id}" aria-pressed="${set.has(id)}">${label}</button>`).join('');
+  row.hidden = false;
+  row.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+    const id = c.dataset.sub;
+    if (id === 'local') localOnly = !localOnly;
+    else if (id === 'today') onToday = !onToday;
+    else if (id === '*') set.clear();
+    else if (set.has(id)) set.delete(id);
+    else set.add(id);
+    renderSub();
+    render(true);
+  }));
+}
+
 function setMode(next, fit = true) {
   mode = next;
   document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.mode === mode)));
   try { localStorage.setItem('wl-map-mode', mode); } catch {}
+  renderSub();
   render(fit);
 }
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setMode(c.dataset.mode)));
