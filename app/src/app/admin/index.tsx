@@ -34,6 +34,7 @@ const SECTIONS: { href: Href; title: string; sub: string }[] = [
   { href: '/admin/groups', title: 'Groups', sub: 'Wichita Life interest groups, approve suggestions' },
   { href: '/admin/announcements', title: 'Announcements', sub: 'A message box at the top of Today, with dates' },
   { href: '/admin/sponsors', title: 'Sponsors', sub: 'Sponsored cards on Today, with dates' },
+  { href: '/admin/reports', title: 'Business reports', sub: 'Each business’s monthly numbers, with a link to send them' },
   { href: '/admin/stories', title: 'Stories', sub: 'Pick the Today hero, fix story types' },
   { href: '/admin/push', title: 'Send a push', sub: 'Notify members by topic' },
   { href: '/admin/feedback', title: 'Feedback', sub: 'What people are telling us, plus Spotlight nominations' },
