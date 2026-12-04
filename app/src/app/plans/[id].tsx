@@ -33,10 +33,49 @@ import {
   updatePlan,
 } from '@/lib/plans';
 
-const HOURS = Array.from({ length: 17 }, (_, i) => i + 7); // 7 AM to 11 PM
+const START_HOURS = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM
+const END_HOURS = [...START_HOURS.slice(1), 0, 1, 2]; // 7 AM to 2 AM
+const MINUTES = Array.from({ length: 12 }, (_, i) => i * 5); // any time to the 5 minutes, like 1:10
 const pad = (n: number) => String(n).padStart(2, '0');
 const ampm = (h: number) => (h < 12 ? 'AM' : 'PM');
 const hour12 = (h: number) => h % 12 || 12;
+
+/** An hour row, then (once an hour is picked) its minutes: "1:00 PM", "1:05 PM", … "1:55 PM". */
+function TimeRows({
+  value,
+  hours,
+  noneLabel,
+  onPick,
+}: {
+  value: string | null;
+  hours: number[];
+  noneLabel: string;
+  onPick: (time: string | null) => void;
+}) {
+  const [hour, minute] = value ? value.split(':').map(Number) : [null, null];
+  return (
+    <>
+      <ChipRow>
+        <Chip label={noneLabel} active={!value} onPress={() => onPick(null)} />
+        {hours.map((h) => (
+          <Chip key={h} label={`${hour12(h)} ${ampm(h)}`} active={hour === h} onPress={() => onPick(`${pad(h)}:${pad(minute ?? 0)}`)} />
+        ))}
+      </ChipRow>
+      {hour !== null ? (
+        <ChipRow>
+          {MINUTES.map((m) => (
+            <Chip
+              key={m}
+              label={`${hour12(hour)}:${pad(m)} ${ampm(hour)}`}
+              active={minute === m}
+              onPress={() => onPick(`${pad(hour)}:${pad(m)}`)}
+            />
+          ))}
+        </ChipRow>
+      ) : null}
+    </>
+  );
+}
 
 /** One of my plans: the itinerary, notes, sharing, and editing the name and dates. */
 export default function PlanScreen() {
@@ -59,7 +98,6 @@ export default function PlanScreen() {
   const presets = useMemo(() => datePresets(), []);
   const days = plan ? planDays(plan) : [];
   const moving = plan?.items.find((i) => i.id === movingId);
-  const [hour, minute] = moving?.at_time ? moving.at_time.split(':').map(Number) : [null, null];
 
   // One change at a time: a double tap on "Add note" (or any button here) shouldn't do it twice.
   const acting = useRef(false);
@@ -360,33 +398,23 @@ export default function PlanScreen() {
                     />
                   ))}
                 </ChipRow>
-                <T variant="label">Time</T>
-                <ChipRow>
-                  <Chip
-                    label={moving.kind === 'special' ? 'Its usual time' : 'No set time'}
-                    active={!moving.at_time}
-                    onPress={() => act(() => setItemTime(moving.id, null))}
-                  />
-                  {HOURS.map((h) => (
-                    <Chip
-                      key={h}
-                      label={`${hour12(h)} ${ampm(h)}`}
-                      active={hour === h}
-                      onPress={() => act(() => setItemTime(moving.id, `${pad(h)}:${pad(minute ?? 0)}`))}
+                <T variant="label">Starts</T>
+                <TimeRows
+                  value={moving.at_time?.slice(0, 5) ?? null}
+                  hours={START_HOURS}
+                  noneLabel={moving.kind === 'special' ? 'Its usual time' : 'No set time'}
+                  onPick={(t) => act(() => setItemTime(moving.id, { at_time: t }))}
+                />
+                {moving.at_time ? (
+                  <>
+                    <T variant="label">Ends (optional)</T>
+                    <TimeRows
+                      value={moving.ends_time?.slice(0, 5) ?? null}
+                      hours={END_HOURS}
+                      noneLabel="No end time"
+                      onPick={(t) => act(() => setItemTime(moving.id, { ends_time: t }))}
                     />
-                  ))}
-                </ChipRow>
-                {hour !== null ? (
-                  <ChipRow>
-                    {[0, 15, 30, 45].map((m) => (
-                      <Chip
-                        key={m}
-                        label={`${hour12(hour)}:${pad(m)} ${ampm(hour)}`}
-                        active={minute === m}
-                        onPress={() => act(() => setItemTime(moving.id, `${pad(hour)}:${pad(m)}`))}
-                      />
-                    ))}
-                  </ChipRow>
+                  </>
                 ) : null}
                 <View style={{ flexDirection: 'row' }}>
                   <Button small tone="navy" label="Done" onPress={() => setMovingId(undefined)} />

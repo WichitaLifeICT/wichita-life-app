@@ -21,7 +21,11 @@ const ICON: Record<PlanItem['kind'], string> = {
 
 function describe(item: PlanItem, minutes: number | null) {
   const r = item.ref;
-  const time = minutes === null ? null : clock(`${Math.floor(minutes / 60)}:${minutes % 60}`);
+  // "1:10pm", or "1:10pm–3pm" with your own end time
+  const time =
+    minutes === null
+      ? null
+      : `${clock(`${Math.floor(minutes / 60)}:${minutes % 60}`)}${item.ends_time ? `–${clock(item.ends_time)}` : ''}`;
   if (item.kind === 'note') return { icon: ICON.note, title: item.note ?? '', sub: null, time };
   if (!r) return { icon: ICON[item.kind], title: 'No longer listed', sub: 'This was removed from Wichita Life.', time: null };
   switch (item.kind) {
@@ -39,7 +43,7 @@ function describe(item: PlanItem, minutes: number | null) {
         icon: kindOf((r.kind ?? 'other') as WeeklyKind).icon,
         // The place leads, like on the deal cards: people pick a happy hour by where it is.
         title: r.venue || r.title,
-        sub: `${r.venue ? `${r.title} · ` : ''}${r.ends ? `until ${clock(r.ends)}` : ''}`.replace(/ · $/, '') || null,
+        sub: `${r.venue ? `${r.title} · ` : ''}${r.ends && !item.ends_time ? `until ${clock(r.ends)}` : ''}`.replace(/ · $/, '') || null,
         time,
       };
     case 'place':

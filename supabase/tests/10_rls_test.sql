@@ -873,6 +873,9 @@ insert into public.weekly_specials (id, kind, title, venue, days, starts, ends)
   values ('dddddddd-0000-0000-0000-0000000000c1', 'trivia', 'Every night trivia', 'Cal Pub', '{0,1,2,3,4,5,6}', '19:00', '21:00');
 insert into public.plan_items (plan_id, kind, note, on_date, at_time) values
   ('bbbbbbbb-0000-0000-0000-0000000000c1', 'note', 'Dinner at Mom''s', (now() at time zone 'America/Chicago')::date + 1, '18:30');
+insert into public.plan_items (plan_id, kind, note, on_date, at_time, ends_time) values
+  ('bbbbbbbb-0000-0000-0000-0000000000c1', 'note', 'Matinee', (now() at time zone 'America/Chicago')::date + 1, '13:10', '15:00'),
+  ('bbbbbbbb-0000-0000-0000-0000000000c1', 'note', 'Late show', (now() at time zone 'America/Chicago')::date + 1, '22:00', '01:10');
 insert into public.plan_items (plan_id, kind, note, address, on_date) values
   ('bbbbbbbb-0000-0000-0000-0000000000c1', 'spot', 'Sam''s pool', '1 Pool Ln', (now() at time zone 'America/Chicago')::date + 2);
 insert into public.plan_items (plan_id, kind, ref_id) values ('bbbbbbbb-0000-0000-0000-0000000000c1', 'special', 'dddddddd-0000-0000-0000-0000000000c1');
@@ -887,6 +890,14 @@ do $$ declare n int; r record; begin
   -- one plan: timed dinner, all-day pool day, trivia on its next night at 7, and a banner for the zoo
   select * into r from public.calendar_items(current_setting('test.ana_cal'), 'bbbbbbbb-0000-0000-0000-0000000000c1') where title = 'Dinner at Mom''s';
   if r.starts_at is null or (r.starts_at at time zone 'America/Chicago')::time <> '18:30' then raise exception 'timed item wrong: %', r; end if;
+  -- your own end time; one at or before the start runs past midnight
+  select * into r from public.calendar_items(current_setting('test.ana_cal'), 'bbbbbbbb-0000-0000-0000-0000000000c1') where title = 'Matinee';
+  if (r.starts_at at time zone 'America/Chicago')::time <> '13:10' or r.ends_at is null or r.ends_at - r.starts_at <> interval '110 minutes' then raise exception 'end time wrong: %', r; end if;
+  select * into r from public.calendar_items(current_setting('test.ana_cal'), 'bbbbbbbb-0000-0000-0000-0000000000c1') where title = 'Late show';
+  if r.ends_at is null or r.ends_at - r.starts_at <> interval '190 minutes' then raise exception 'overnight end wrong: %', r; end if;
+  perform set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', true);
+  if (public.get_plan('bbbbbbbb-0000-0000-0000-0000000000c1') -> 'items') @? '$[*] ? (@.ends_time == "15:00:00")' is not true
+    then raise exception 'get_plan missing ends_time'; end if;
   select * into r from public.calendar_items(current_setting('test.ana_cal'), 'bbbbbbbb-0000-0000-0000-0000000000c1') where title = 'Sam''s pool';
   if r.all_day_on <> (now() at time zone 'America/Chicago')::date + 2 or r.starts_at is not null then raise exception 'all-day item wrong: %', r; end if;
   select * into r from public.calendar_items(current_setting('test.ana_cal'), 'bbbbbbbb-0000-0000-0000-0000000000c1') where title = 'Every night trivia';

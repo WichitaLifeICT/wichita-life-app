@@ -62,6 +62,8 @@ export type PlanItem = {
   ref_id: string | null;
   on_date: string | null;
   at_time: string | null;
+  /** Your own end time ("15:00"); at or before at_time means it runs past midnight. */
+  ends_time: string | null;
   note: string | null;
   /** What the item points at; null when it was removed or hidden. */
   ref: Ref | null;
@@ -253,9 +255,13 @@ export async function addToPlan(planId: string, item: NewItem) {
   if (error) throw error;
 }
 
-/** Your own time for a place, happy hour, note or activity ("19:30"), or null for no set time. */
-export async function setItemTime(itemId: string, at_time: string | null) {
-  const { error } = await db().from('plan_items').update({ at_time }).eq('id', itemId);
+/**
+ * Your own start and end time for a place, happy hour, note or activity ("19:30"), or null for no set
+ * time. Clearing the start clears the end too.
+ */
+export async function setItemTime(itemId: string, times: { at_time?: string | null; ends_time?: string | null }) {
+  const patch = times.at_time === null ? { at_time: null, ends_time: null } : times;
+  const { error } = await db().from('plan_items').update(patch).eq('id', itemId);
   if (error) throw error;
 }
 
