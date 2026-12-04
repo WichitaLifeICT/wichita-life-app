@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
+import { SaveSpotButton } from '@/components/saved-spots';
 import { Button, Card, Chip, FilterToggle, Sticker, T } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
@@ -101,6 +102,7 @@ export function ActivityPicker() {
               }}
             />
             <AddToPlanButton kind="activity" id={pick.id} title={pick.name} />
+            <SaveSpotButton kind="activity" id={pick.id} name={pick.name} from="activity_picker" />
             {pick.website ? (
               <Button
                 small

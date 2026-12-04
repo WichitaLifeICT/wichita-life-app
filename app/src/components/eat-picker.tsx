@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { Switch, View } from 'react-native';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
+import { SaveSpotButton } from '@/components/saved-spots';
 import { Button, Card, Chip, FilterToggle, Sticker, T, Tag } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -133,6 +134,7 @@ export function EatPicker() {
               }}
             />
             <AddToPlanButton kind="place" id={place.id} title={place.name} />
+            <SaveSpotButton kind="place" id={place.id} name={place.name} from="eat_picker" />
             {place.website ? (
               <Button
                 small

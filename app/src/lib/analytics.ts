@@ -103,6 +103,14 @@ export type AnalyticsEvents = {
   activity_picked: { kind: string; again: boolean };
   activity_opened: { activity_id: string; action: 'directions' | 'website' };
   eat_opened: { place_id: string; action: 'directions' | 'website' };
+  /** Saved (or un-saved) a restaurant or thing to do to try later. */
+  spot_saved: {
+    kind: 'place' | 'activity';
+    id: string;
+    name: string;
+    saved: boolean;
+    from: 'eat_picker' | 'activity_picker' | 'saved_list';
+  };
   weekly_suggested: { kind: string };
   plan_created: { from: 'plans' | 'add_to_plan' };
   plan_item_added: { kind: string; new_plan: boolean };

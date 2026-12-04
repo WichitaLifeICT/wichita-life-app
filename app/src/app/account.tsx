@@ -7,6 +7,7 @@ import { CalendarSync } from '@/components/calendar-sync';
 import { EventRow } from '@/components/event-row';
 import { Segmented } from '@/components/segmented';
 import { Button, Card, Chip, Field, LoadState, MenuList, ModalClose, Screen, SectionHeader, T } from '@/components/ui';
+import { SavedSpotsList } from '@/components/saved-spots';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -215,6 +216,8 @@ export default function Account() {
                 ))}
               </View>
             ) : null}
+
+            <SavedSpotsList empty="Tap ♡ Save on a restaurant or something to do on Explore and it shows up here." />
 
             {profile ? <CalendarSync /> : null}
 

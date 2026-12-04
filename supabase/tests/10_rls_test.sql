@@ -1750,4 +1750,45 @@ end $$;
 delete from public.giveaways where id = 'aaaaaaaa-0000-0000-0000-0000000000f1';
 delete from net.requests;
 
+-- Saved spots: your own restaurants and things to do, once each, invisible to everyone else
+reset role;
+insert into public.places (id, name, kind, status) values ('eeeeeeee-0000-0000-0000-0000000000a5', 'Saved Diner', 'restaurant', 'active');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+insert into public.saved_spots (place_id) values ('eeeeeeee-0000-0000-0000-0000000000a5');
+insert into public.saved_spots (activity_id) values ('test-zoo');
+do $$ declare n int; begin
+  begin
+    insert into public.saved_spots (place_id) values ('eeeeeeee-0000-0000-0000-0000000000a5');
+    raise exception 'saved the same spot twice';
+  exception when unique_violation then null; end;
+  begin
+    insert into public.saved_spots (place_id, activity_id) values ('eeeeeeee-0000-0000-0000-0000000000a5', 'test-zoo');
+    raise exception 'saved a place and an activity in one row';
+  exception when check_violation then null; end;
+  begin
+    insert into public.saved_spots (user_id, activity_id) values ('22222222-2222-2222-2222-222222222222', 'test-zoo');
+    raise exception 'saved a spot for someone else';
+  exception when insufficient_privilege then null; end;
+  select count(*) into n from public.saved_spots;
+  if n <> 2 then raise exception 'own saved spots: % rows', n; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare n int; begin
+  select count(*) into n from public.saved_spots;
+  if n <> 0 then raise exception 'saw someone else''s saved spots'; end if;
+  delete from public.saved_spots;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare n int; begin
+  select count(*) into n from public.saved_spots;
+  if n <> 0 then raise exception 'anon read saved spots'; end if;
+exception when insufficient_privilege then null; end $$;
+reset role;
+do $$ declare n int; begin
+  select count(*) into n from public.saved_spots where user_id = '11111111-1111-1111-1111-111111111111';
+  if n <> 2 then raise exception 'someone else deleted saved spots'; end if;
+end $$;
+
 select 'all security tests passed' as result;

@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+
+import { AddToPlanButton } from '@/components/add-to-plan-button';
+import { Button, Card, SectionHeader, T } from '@/components/ui';
+import { Spacing } from '@/constants/theme';
+import { useQuery } from '@/hooks/use-query';
+import { useTrack } from '@/lib/analytics';
+import { useAuth, useRequireSignIn } from '@/lib/auth';
+import { openDirections } from '@/lib/event-actions';
+import { openLink } from '@/lib/links';
+import { getSavedSpots, isSpotSaved, onSavedSpotsChanged, setSpotSaved, type SavedSpot, type SpotKind } from '@/lib/saved-spots';
+
+type From = 'eat_picker' | 'activity_picker' | 'saved_list';
+
+/** "♡ Save" on a restaurant or activity; "♥ Saved" taps it back off. Members only. */
+export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: string; name: string; from: From }) {
+  const { session } = useAuth();
+  const requireSignIn = useRequireSignIn();
+  const track = useTrack();
+  // Keyed by the spot, so a new pick starts as not saved until its check comes back.
+  const key = `${kind}:${id}`;
+  const [state, setState] = useState<{ key: string; saved: boolean }>();
+  const saved = Boolean(session) && state?.key === key && state.saved;
+  const setSaved = (on: boolean) => setState({ key, saved: on });
+
+  useEffect(() => {
+    if (!session) return;
+    let live = true;
+    isSpotSaved(kind, id).then(
+      (on) => live && setState({ key: `${kind}:${id}`, saved: on }),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [kind, id, session]);
+
+  return (
+    <Button
+      small
+      tone="ghost"
+      label={saved ? '♥ Saved' : '♡ Save'}
+      onPress={async () => {
+        if (!requireSignIn('Sign in to save spots to try')) return;
+        const next = !saved;
+        setSaved(next);
+        try {
+          await setSpotSaved(kind, id, next);
+          track('spot_saved', { kind, id, name, saved: next, from });
+        } catch {
+          setSaved(!next);
+        }
+      }}
+    />
+  );
+}
+
+function SpotCard({ spot }: { spot: SavedSpot }) {
+  const track = useTrack();
+  const opened = (action: 'directions' | 'website') =>
+    spot.kind === 'place'
+      ? track('eat_opened', { place_id: spot.ref_id, action })
+      : track('activity_opened', { activity_id: spot.ref_id, action });
+  return (
+    <Card style={{ gap: Spacing.one }}>
+      <T variant="cardTitle">{spot.name}</T>
+      {spot.about ? (
+        <T variant="small" numberOfLines={2}>
+          {spot.about}
+        </T>
+      ) : null}
+      {spot.address ? <T variant="small">{spot.address}</T> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>
+        {spot.address ? (
+          <Button
+            small
+            tone="red"
+            label="Directions"
+            onPress={() => {
+              opened('directions');
+              openDirections({ title: spot.name, venue: spot.name, address: spot.address });
+            }}
+          />
+        ) : null}
+        <AddToPlanButton kind={spot.kind} id={spot.ref_id} title={spot.name} />
+        {spot.website ? (
+          <Button
+            small
+            tone="ghost"
+            label="Website ↗"
+            onPress={() => {
+              opened('website');
+              openLink(spot.website!);
+            }}
+          />
+        ) : null}
+        <SaveSpotButton kind={spot.kind} id={spot.ref_id} name={spot.name} from="saved_list" />
+      </View>
+    </Card>
+  );
+}
+
+const FIRST = 3;
+
+/**
+ * Your saved restaurants and things to do. On Explore it only shows once you've saved something
+ * (`empty` unset); Account shows a hint instead.
+ */
+export function SavedSpotsList({ empty }: { empty?: string }) {
+  const { session } = useAuth();
+  const userId = session?.user.id;
+  const q = useQuery(() => (userId ? getSavedSpots() : Promise.resolve([])), [userId]);
+  const [all, setAll] = useState(false);
+  const { refresh } = q;
+  useEffect(() => onSavedSpotsChanged(refresh), [refresh]);
+
+  const spots = q.data ?? [];
+  if (!userId || (!spots.length && !empty)) return null;
+  const shown = all ? spots : spots.slice(0, FIRST);
+  return (
+    <View style={{ gap: Spacing.two }}>
+      <SectionHeader
+        title="♥ Saved spots to try"
+        action={spots.length > FIRST ? (all ? 'Show fewer' : `Show all ${spots.length}`) : undefined}
+        onAction={() => setAll((a) => !a)}
+      />
+      {spots.length ? null : <T variant="small">{empty}</T>}
+      {shown.map((s) => (
+        <SpotCard key={s.id} spot={s} />
+      ))}
+    </View>
+  );
+}

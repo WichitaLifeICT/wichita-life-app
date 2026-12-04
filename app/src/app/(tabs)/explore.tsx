@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ActivityPicker } from '@/components/activity-picker';
 import { EatPicker } from '@/components/eat-picker';
+import { SavedSpotsList } from '@/components/saved-spots';
 import { JobCard } from '@/components/job-card';
 import { PastPoll, PollCard } from '@/components/poll-card';
 import { useFolds } from '@/lib/folds';
@@ -146,6 +147,8 @@ export default function ExploreScreen() {
         <EatPicker />
 
         <ActivityPicker />
+
+        <SavedSpotsList />
 
         {q.data?.guides.length ? (
           <View style={{ gap: Spacing.two }}>
