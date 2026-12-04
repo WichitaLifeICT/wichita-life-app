@@ -20,6 +20,7 @@ import {
   SectionHeader,
   Sticker,
   T,
+  Tag,
 } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -120,6 +121,19 @@ export default function ExploreScreen() {
           q.refresh();
           polls.refresh();
         }}>
+        {/* The map (beta): what's on near you. */}
+        <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.mapCard}>
+          <T style={{ fontSize: 30 }}>🗺️</T>
+          <View style={{ flex: 1, gap: 2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+              <T variant="cardTitle">What’s near me</T>
+              <Tag label="Beta" tone="blue" />
+            </View>
+            <T variant="small">Today’s events, happy hours, places to eat and things to do, on a map.</T>
+          </View>
+          <T variant="cardTitle">›</T>
+        </PressableCard>
+
         {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
         {polls.data?.current || polls.data?.past.length ? (
           <View style={{ gap: Spacing.two }}>
@@ -309,6 +323,7 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
+  mapCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   guideRow: { gap: Spacing.three - 4, paddingRight: Spacing.three, paddingBottom: Spacing.one },
   guideCard: { width: 200, padding: Spacing.two + 2 },
   guideImage: { width: '100%', height: 110, borderRadius: 10, marginBottom: Spacing.one },

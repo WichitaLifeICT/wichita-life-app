@@ -438,6 +438,8 @@ document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', ()
 }));
 map.on('moveend', () => { if (!me) render(false, true); });
 
+// Inside the app, Near me waits for a store build that can ask for location; the list sorts by the map's middle.
+if (QUERY.get('inapp') === '1') document.getElementById('near').hidden = true;
 document.getElementById('near').addEventListener('click', () => {
   const btn = document.getElementById('near');
   if (!navigator.geolocation) { btn.textContent = 'No location here'; return; }
