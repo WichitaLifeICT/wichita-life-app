@@ -7,6 +7,10 @@
 //
 // The PostHog numbers need POSTHOG_PERSONAL_API_KEY (a personal API key with Query: read) in the
 // function's secrets. Without it the reports still build, with the database numbers only.
+//
+// Paused Dec 4, 2026 at the owner's request (no use for them yet): the daily cron job is inactive.
+// Staff can still tap "Update numbers now", and any past month can be rebuilt. To turn it back on:
+//   select cron.alter_job((select jobid from cron.job where jobname = 'business-reports'), active := true);
 
 import { adminClient, cors, isCronRequest, json } from '../_shared/admin.ts';
 
