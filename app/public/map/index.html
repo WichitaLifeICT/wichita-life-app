@@ -78,6 +78,8 @@
       <span class="beta">Beta</span>
     </div>
     <div class="chips" role="toolbar" aria-label="Show">
+      <!-- Seasonal: shows only while public.holiday_lights has spots in season. -->
+      <button class="chip" data-mode="lights" hidden>🎄 Holiday lights</button>
       <button class="chip" data-mode="now">Right now</button>
       <button class="chip" data-mode="tonight">Today</button>
       <button class="chip" data-mode="tomorrow">Tomorrow</button>
@@ -134,6 +136,7 @@ function trackOpen(it, action) {
     else track('event_clicked', { event_id: it.id, title: it.title, from: 'map' });
   } else if (it.kind === 'special') track('weekly_opened', { special_id: it.id, kind: it.special_kind, action: action === 'directions' ? 'directions' : 'link', from: 'map' });
   else if (it.kind === 'place') track('eat_opened', { place_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
+  else if (it.kind === 'lights') track('lights_opened', { light_id: it.id, title: it.title, area: it.area, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
   else track('activity_opened', { activity_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
 }
 const APP = 'https://app.wichitalifeict.com';
@@ -145,7 +148,10 @@ const LOOK = {
   special: { icon: '🍻', color: '#FBE3B9' },
   place: { icon: '🍽️', color: '#DCE6F6' },
   activity: { icon: '🎳', color: '#D8EEDF' },
+  lights: { icon: '🎄', color: '#FFE58F' },
 };
+// Holiday lights, in the same three groups as Wichita Life's Christmas lights map.
+const LIGHT_AREAS = [['shows', '🎄 Big shows'], ['wichita', '🏠 Wichita houses'], ['nearby', '🏡 Around the area']];
 // The same groups as the app's "Where should I eat?", "What should we do?" and weekly specials.
 const EAT = [['mexican', '🌮 Mexican'], ['bbq', '🍖 BBQ'], ['pizza', '🍕 Pizza'], ['burgers', '🍔 Burgers'], ['asian', '🍜 Asian'],
   ['breakfast', '🥞 Breakfast'], ['coffee', '☕ Coffee'], ['dessert', '🍦 Dessert'], ['sandwiches', '🥪 Sandwiches'],
@@ -269,6 +275,11 @@ function describe(it, now) {
     const c = (it.cuisine || []).slice(0, 2).map((x) => x.replace(/_/g, ' ').replace(/^\w/, (m) => m.toUpperCase())).join(' · ');
     return { sub: [it.local_pick ? '★ Local pick' : null, c || null, it.address].filter(Boolean).join(' · '), icon: emojiFor(EAT, it.categories) || LOOK.place.icon };
   }
+  if (it.kind === 'lights') {
+    // The list shows when; the pin also has what it is, what it costs and the radio station.
+    return { sub: [it.hours, it.radio ? `📻 ${it.radio}` : null].filter(Boolean).join(' · '), icon: emojiFor(LIGHT_AREAS, [it.area]) || LOOK.lights.icon,
+      lines: [it.blurb, it.hours && `🕔 ${it.hours}`, it.cost && `💲 ${it.cost}`, it.radio && `📻 Tune to ${it.radio}`].filter(Boolean) };
+  }
   return { sub: it.blurb || it.address || '', icon: emojiFor(DO, it.kinds) || LOOK.activity.icon };
 }
 
@@ -281,6 +292,7 @@ const MODES = {
   drinks: { label: 'happy hours & trivia', keep: (it, d) => it.kind === 'special' },
   eat: { label: 'places to eat', keep: (it) => it.kind === 'place' },
   do: { label: 'things to do', keep: (it) => it.kind === 'activity' },
+  lights: { label: 'holiday light spots', keep: (it) => it.kind === 'lights' },
 };
 
 // --- Map --------------------------------------------------------------------------------------
@@ -294,7 +306,7 @@ const layer = L.layerGroup().addTo(map);
 let items = [];
 let mode = 'tonight';
 // The second row of chips: what's picked under each filter (nothing picked = anything).
-const picked = { eat: new Set(), do: new Set(), drinks: new Set(), types: new Set() };
+const picked = { eat: new Set(), do: new Set(), drinks: new Set(), types: new Set(), lights: new Set() };
 let localOnly = true;
 let onToday = false;
 let me = null;
@@ -321,7 +333,9 @@ function popupHtml(group) {
     const link = details(it);
     const key = `${it.kind}:${it.id}`;
     byKey.set(key, it);
-    return `<div class="pop"><div class="t">${esc(d.title || it.title)}</div><div class="s">${d.on ? '<span class="now">● </span>' : ''}${esc(d.sub)}</div>
+    const about = d.lines ? d.lines.map((l) => `<div class="s">${esc(l)}</div>`).join('')
+      : `<div class="s">${d.on ? '<span class="now">● </span>' : ''}${esc(d.sub)}</div>`;
+    return `<div class="pop"><div class="t">${esc(d.title || it.title)}</div>${about}
       <div class="acts"><a class="go" data-key="${esc(key)}" data-action="directions" href="${directions(it)}" target="_blank" rel="noopener">Directions</a>${link ? `<a data-key="${esc(key)}" data-action="details" href="${esc(link)}" target="_blank" rel="noopener">${it.kind === 'event' || it.kind === 'special' ? 'Details' : 'Website'} ↗</a>` : ''}</div></div>`;
   }).join('');
 }
@@ -377,13 +391,14 @@ function render(fit, listOnly = false) {
   }
 }
 
-/** The second row: cuisines and Local only (eat), kinds (do), types and On today (drinks). */
+/** The second row: cuisines and Local only (eat), kinds (do), types and On today (drinks), areas (lights). */
 function narrow(it, d) {
   if (mode === 'eat') {
     if (localOnly && it.chain) return false;
     return !picked.eat.size || (it.categories || []).some((c) => picked.eat.has(c));
   }
   if (mode === 'do') return !picked.do.size || (it.kinds || []).some((k) => picked.do.has(k));
+  if (mode === 'lights') return !picked.lights.size || picked.lights.has(it.area);
   if (TYPE_TABS[mode]) return !picked.types.size || picked.types.has(it.group);
   if (mode === 'drinks') {
     if (onToday && !d.today) return false;
@@ -394,11 +409,11 @@ function narrow(it, d) {
 
 function renderSub() {
   const row = document.getElementById('sub');
-  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'],
+  const lists = { eat: [EAT, 'categories'], do: [DO, 'kinds'], drinks: [SPECIALS, 'special_kind'], lights: [LIGHT_AREAS, 'area'],
     ...Object.fromEntries(Object.entries(TYPE_TABS).map(([tab, groups]) => [tab, [groups, 'group']])) };
   if (!lists[mode]) { row.hidden = true; row.innerHTML = ''; return; }
   const [all, field] = lists[mode];
-  const kind = { eat: 'place', do: 'activity', drinks: 'special' }[mode];
+  const kind = { eat: 'place', do: 'activity', drinks: 'special', lights: 'lights' }[mode];
   // Only groups with something on the map.
   const have = new Set(items.filter((it) => it.kind === kind).flatMap((it) => [].concat(it[field] || [])));
   const set = TYPE_TABS[mode] ? picked.types : picked[mode];
@@ -467,9 +482,14 @@ async function load() {
     document.getElementById('count').textContent = 'Couldn’t load the map. Pull down to try again.';
     return;
   }
+  // The lights tab only shows in season. ?show=lights (or another tab) opens on that tab, for links.
+  const hasLights = items.some((it) => it.kind === 'lights');
+  document.querySelector('[data-mode="lights"]').hidden = !hasLights;
+  const usable = (tab) => !!MODES[tab] && (tab !== 'lights' || hasLights);
   let saved = null;
   try { saved = localStorage.getItem('wl-map-mode'); } catch {}
-  setMode(MODES[saved] ? saved : 'tonight');
+  const asked = QUERY.get('show');
+  setMode(usable(asked) ? asked : usable(saved) ? saved : 'tonight');
   // Nothing on tonight (late night, say)? Show the week instead.
   if (mode === 'tonight' && !items.some((it) => MODES.tonight.keep(it, describe(it, wichita())))) setMode('week');
   track('map_opened', { tab: mode, listings: items.length });

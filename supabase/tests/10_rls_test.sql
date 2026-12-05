@@ -1887,4 +1887,45 @@ do $$ declare n int; begin
 end $$;
 reset role;
 
+-- Holiday lights: on the map with their pin while in season, off after it; only staff can change them
+insert into public.holiday_lights (id, name, area, address, show_from, show_until, active, lat, lng) values
+  ('test-lights-on', 'Test Lights', 'wichita', '200 Lights Ln, Wichita, KS', current_date - 1, current_date + 1, true, null, null),
+  ('test-lights-over', 'Old Lights', 'wichita', '201 Lights Ln, Wichita, KS', current_date - 30, current_date - 2, true, null, null),
+  ('test-lights-hidden', 'Hidden Lights', 'nearby', '202 Lights Ln, Wichita, KS', current_date - 1, current_date + 5, false, 37.7, -97.3),
+  ('test-lights-pinned', 'Pinned Lights', 'shows', 'Somewhere with no street, KS', current_date - 1, current_date + 5, true, 37.65, -97.25);
+do $$ declare n int; m jsonb; begin
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address = '200 Lights Ln, Wichita, KS';
+  if n <> 1 then raise exception 'lights address not queued for a pin'; end if;
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address in ('201 Lights Ln, Wichita, KS', 'Somewhere with no street, KS');
+  if n <> 0 then raise exception 'lights queued after their season or with a pin of their own'; end if;
+  insert into public.geocodes (address_key, address, lat, lng) values
+    (private.address_key('200 Lights Ln, Wichita, KS'), '200 Lights Ln, Wichita, KS', 37.71, -97.31),
+    (private.address_key('201 Lights Ln, Wichita, KS'), '201 Lights Ln, Wichita, KS', 37.72, -97.32);
+  m := public.map_items();
+  if not (m->'items') @? '$[*] ? (@.kind == "lights" && @.title == "Test Lights" && @.lat == 37.71 && @.area == "wichita")' then raise exception 'lights pin missing'; end if;
+  if not (m->'items') @? '$[*] ? (@.title == "Pinned Lights" && @.lat == 37.65)' then raise exception 'lights with their own pin missing'; end if;
+  if (m->'items') @? '$[*] ? (@.title == "Old Lights")' then raise exception 'lights shown after their season'; end if;
+  if (m->'items') @? '$[*] ? (@.title == "Hidden Lights")' then raise exception 'hidden lights shown'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare n int; begin
+  update public.holiday_lights set name = 'My Lights' where id = 'test-lights-on';
+  get diagnostics n = row_count;
+  if n > 0 then raise exception 'member edited holiday lights'; end if;
+  begin
+    insert into public.holiday_lights (name, area, address, show_until) values ('My House', 'wichita', '1 My St, Wichita, KS', current_date);
+    raise exception 'member added holiday lights';
+  exception when insufficient_privilege then null; end;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare n int; begin
+  select count(*) into n from public.holiday_lights where id = 'test-lights-on';
+  if n <> 1 then raise exception 'visitors cannot see holiday lights'; end if;
+  select count(*) into n from public.holiday_lights where id = 'test-lights-hidden';
+  if n > 0 then raise exception 'visitors see hidden holiday lights'; end if;
+end $$;
+reset role;
+
 select 'all security tests passed' as result;
