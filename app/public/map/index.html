@@ -59,6 +59,20 @@
   .me { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue); }
   .leaflet-popup-content { margin: 12px 14px; font-family: 'Open Sans', sans-serif; color: var(--navy); }
   .mapbox-logo { display: block; width: 88px; height: 23px; background: url(/map/mapbox-logo.svg) no-repeat; }
+  .rec { margin: 0 16px; padding: 14px 0 calc(env(safe-area-inset-bottom) + 24px); border-top: 2px dashed var(--line); }
+  .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rec-head strong { font: 700 14px/1.3 Poppins, sans-serif; }
+  #rec-form { display: grid; gap: 10px; margin-top: 12px; }
+  #rec-form[hidden] { display: none; }
+  #rec-form label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+  #rec-form input, #rec-form textarea { font: 400 16px/1.3 'Open Sans', sans-serif; color: var(--navy); background: #fff;
+    border: 2px solid var(--navy); border-radius: 10px; padding: 8px 10px; width: 100%; }
+  .rec-acts { display: flex; gap: 8px; }
+  .rec-acts button { font: 700 14px/1 Poppins, sans-serif; border: 2px solid var(--navy); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  .rec-acts .send { background: var(--red); color: #fff; }
+  .rec-acts .cancel { background: #fff; color: var(--navy); }
+  #rec-note:empty { display: none; }
+  #rec-note { margin-top: 8px; }
   .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
   .pop .t { font-size: 15px; }
   .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
@@ -97,6 +111,20 @@
     <section id="panel" aria-live="polite">
       <div class="panel-head"><strong id="count">Loading…</strong><button class="near" id="near">📍 Near me</button></div>
       <ul id="list"></ul>
+      <!-- Recommend a spot: goes to the staff feedback inbox (kind idea, screen map:<tab>). -->
+      <div class="rec" id="rec">
+        <div class="rec-head"><strong id="rec-title">Know a spot we’re missing?</strong>
+          <button type="button" class="near" id="rec-open">💡 Recommend a spot</button></div>
+        <form id="rec-form" hidden>
+          <label>What is it? <input name="name" required minlength="2" maxlength="120" autocomplete="off"></label>
+          <label>Where <input name="where" maxlength="200" autocomplete="off"></label>
+          <label>What makes it great? (optional) <textarea name="why" maxlength="800" rows="3"></textarea></label>
+          <label>Your email (optional, if you’d like a reply) <input name="email" type="email" maxlength="200" autocomplete="email"></label>
+          <div class="rec-acts"><button type="submit" class="send" id="rec-send">Send</button>
+            <button type="button" class="cancel" id="rec-cancel">Cancel</button></div>
+        </form>
+        <div class="s" id="rec-note" role="status"></div>
+      </div>
     </section>
   </main>
 </div>
@@ -495,11 +523,75 @@ function renderSub() {
   }));
 }
 
+// --- Recommend a spot ---------------------------------------------------------------------------
+// Under the list on every tab. What people send goes to the staff feedback inbox (Staff tools → Feedback)
+// as an idea from "map:<tab>", with their email if they gave one.
+const REC = {
+  lights: { title: 'Know a light display we’re missing?', button: '🎄 Recommend a light display',
+    name: 'A house, a street or a show', where: 'Address or street' },
+  eat: { title: 'Know a great place to eat we’re missing?', button: '💡 Recommend a spot',
+    name: 'Restaurant name', where: 'Address or part of town' },
+  drinks: { title: 'Know a happy hour or trivia night we’re missing?', button: '💡 Recommend a spot',
+    name: 'Bar or restaurant, and the deal', where: 'Address, and which days and times' },
+  do: { title: 'Know something fun to do we’re missing?', button: '💡 Recommend a spot',
+    name: 'What is it?', where: 'Address or part of town' },
+  events: { title: 'Know an event or a spot we’re missing?', button: '💡 Recommend a spot',
+    name: 'Event or place name', where: 'Where, and when for an event' },
+};
+const recForm = document.getElementById('rec-form');
+const recNote = document.getElementById('rec-note');
+function updateRec() {
+  const r = REC[mode] || REC.events;
+  document.getElementById('rec-title').textContent = r.title;
+  document.getElementById('rec-open').textContent = r.button;
+  recForm.elements.name.placeholder = r.name;
+  recForm.elements.where.placeholder = r.where;
+}
+document.getElementById('rec-open').addEventListener('click', () => {
+  recForm.hidden = false;
+  recNote.textContent = '';
+  recForm.elements.name.focus();
+  track('map_recommend_opened', { tab: mode });
+});
+document.getElementById('rec-cancel').addEventListener('click', () => { recForm.hidden = true; });
+recForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = recForm.elements;
+  const name = f.name.value.trim();
+  if (name.length < 2) { f.name.focus(); return; }
+  const tabName = document.querySelector(`.chip[data-mode="${mode}"]`)?.textContent.trim() || mode;
+  const message = [`Map recommendation (${tabName}): ${name}`, f.where.value.trim() && `Where: ${f.where.value.trim()}`,
+    f.why.value.trim() && `Why: ${f.why.value.trim()}`].filter(Boolean).join('\n');
+  const email = f.email.value.trim();
+  const send = document.getElementById('rec-send');
+  send.disabled = true;
+  send.textContent = 'Sending…';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({ kind: 'idea', message, screen: `map:${mode}`, platform: QUERY.get('inapp') === '1' ? 'app map' : 'web map',
+        contact_email: email || null }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    recForm.reset();
+    recForm.hidden = true;
+    recNote.textContent = 'Thanks! We’ll check it out and add it if it fits.';
+    track('map_spot_recommended', { tab: mode, with_email: Boolean(email) });
+  } catch {
+    recNote.textContent = 'Couldn’t send that just now. Please try again in a bit.';
+  } finally {
+    send.disabled = false;
+    send.textContent = 'Send';
+  }
+});
+
 function setMode(next, fit = true) {
   mode = next;
   setTileStyle(styleFor(mode));
   document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.mode === mode)));
   try { localStorage.setItem('wl-map-mode', mode); } catch {}
+  updateRec();
   renderSub();
   render(fit);
 }
