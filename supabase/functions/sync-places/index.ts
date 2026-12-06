@@ -1,9 +1,10 @@
 // Pulls places to eat in Wichita from OpenStreetMap into public.places, for "Where should I eat?".
 // Runs monthly. New places are added; for ones we have, only map details (name, address, cuisine,
-// website, hours) are refreshed, never what staff set (status, chain, local pick, note).
+// website, hours) are refreshed, never what staff set (status, chain, local pick, note). Food types or a
+// website fixed by hand stay too (categories_fixed / website_fixed, kept by a trigger on places).
 
 import { adminClient, isCronRequest, json } from '../_shared/admin.ts';
-import { chainNames, OVERPASS_QUERY, OVERPASS_SERVERS, parseOverpass } from '../_shared/places.ts';
+import { chainNames, OVERPASS_QUERY, OVERPASS_SERVERS, parseOverpass, sameSpot } from '../_shared/places.ts';
 
 const UA = 'WichitaLifeApp/1.0 (+https://wichitalifeict.com)';
 
@@ -46,7 +47,7 @@ Deno.serve(async (req) => {
   if (rows.length < 100) return json({ error: `Only ${rows.length} places came back; not updating` }, 502);
 
   const db = adminClient();
-  const { data: existing, error: readErr } = await db.from('places').select('osm_id, name, chain');
+  const { data: existing, error: readErr } = await db.from('places').select('osm_id, name, chain, lat, lng');
   if (readErr) return json({ error: readErr.message }, 500);
   const known = new Set((existing ?? []).filter((r) => r.osm_id).map((r) => r.osm_id));
   // Names staff already marked local (Wichita-born chains like Spangles) stay local at new locations too.
@@ -55,12 +56,17 @@ Deno.serve(async (req) => {
   const now = new Date().toISOString();
 
   const mapDetails = ({ branded: _b, ...r }: (typeof rows)[number]) => ({ ...r, synced_at: now });
+  // Places already on the list (any status) and the new ones so far, to catch the same restaurant twice.
+  const spots = [...(existing ?? [])];
   const fresh = rows
     .filter((r) => !known.has(r.osm_id))
     // National chains start hidden: the app is for local spots. Staff can show one in Staff tools → Places.
+    // So does a second copy of a restaurant already on the list (its building and a point inside it).
     .map((r) => {
       const chain = !local.has(r.name.toLowerCase()) && (r.branded || chains.has(r.name.toLowerCase()));
-      return { ...mapDetails(r), chain, status: chain ? 'hidden' : 'active', source: 'osm' };
+      const twin = spots.some((s) => sameSpot(s, r));
+      spots.push({ osm_id: r.osm_id, name: r.name, chain, lat: r.lat, lng: r.lng });
+      return { ...mapDetails(r), chain, status: chain || twin ? 'hidden' : 'active', source: 'osm' };
     });
   const updates = rows.filter((r) => known.has(r.osm_id)).map(mapDetails);
 

@@ -44,17 +44,18 @@ export const CATEGORIES: Record<string, string[]> = {
   bbq: ['barbecue', 'bbq', 'smokehouse'],
   pizza: ['pizza'],
   burgers: ['burger', 'burgers', 'hamburger'],
-  asian: ['chinese', 'japanese', 'sushi', 'thai', 'vietnamese', 'korean', 'asian', 'pho', 'ramen', 'filipino', 'noodle', 'dim_sum', 'hawaiian', 'poke', 'laotian', 'cambodian'],
+  asian: ['chinese', 'japanese', 'sushi', 'thai', 'vietnamese', 'korean', 'asian', 'pho', 'ramen', 'filipino', 'noodle', 'dim_sum', 'hawaiian', 'poke', 'laotian', 'cambodian', 'teppanyaki', 'hibachi', 'oriental'],
   indian: ['indian', 'pakistani', 'nepalese'],
   mediterranean: ['mediterranean', 'greek', 'lebanese', 'middle_eastern', 'turkish', 'kebab', 'falafel', 'persian', 'arab'],
   italian: ['italian', 'pasta'],
-  breakfast: ['breakfast', 'brunch', 'pancake', 'waffle', 'bagel', 'donut', 'crepe'],
+  breakfast: ['breakfast', 'brunch', 'pancake', 'pancakes', 'waffle', 'bagel', 'donut', 'crepe'],
   sandwiches: ['sandwich', 'deli', 'sub', 'subs', 'bagel', 'hot_dog'],
   chicken: ['chicken', 'wings', 'fried_chicken'],
   steak_seafood: ['steak_house', 'steak', 'seafood', 'fish', 'cajun', 'fish_and_chips', 'crab'],
   coffee: ['coffee_shop', 'coffee', 'tea', 'bubble_tea'],
   dessert: ['ice_cream', 'dessert', 'frozen_yogurt', 'donut', 'cupcake', 'cake', 'pie', 'custard', 'bakery'],
-  american: ['american', 'regional', 'southern', 'soul_food', 'diner', 'comfort_food'],
+  // Not "regional": mappers use it for regional Italian, Mexican… (FioRito came up as American).
+  american: ['american', 'southern', 'soul_food', 'diner', 'comfort_food'],
 };
 
 export function categoriesFor(kind: PlaceRow['kind'], cuisine: string[]) {
@@ -107,6 +108,21 @@ export function parseOverpass(json: { elements?: OsmElement[] }): PlaceRow[] {
     });
   }
   return rows;
+}
+
+type Spot = { name: string; lat: number | null; lng: number | null };
+
+/**
+ * The same restaurant twice: the same name (ignoring "The", case and punctuation) within about 75 m.
+ * OpenStreetMap sometimes has a place as both its building and a point inside it.
+ */
+export function sameSpot(a: Spot, b: Spot) {
+  if (a.lat == null || a.lng == null || b.lat == null || b.lng == null) return false;
+  const key = (n: string) => n.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
+  if (key(a.name) !== key(b.name)) return false;
+  const dLat = (a.lat - b.lat) * 111_000;
+  const dLng = (a.lng - b.lng) * 111_000 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot(dLat, dLng) < 75;
 }
 
 /**

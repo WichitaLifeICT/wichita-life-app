@@ -415,6 +415,21 @@ do $$ begin
 end $$;
 reset role;
 
+-- Food types set by hand survive the monthly OpenStreetMap sync (which sets a new synced_at); ones
+-- nobody touched still follow the map
+update public.places set categories = '{mexican,breakfast}' where name = 'Local Taco';
+update public.places set categories = '{american}', name = 'Local Taco!', synced_at = now() where name = 'Local Taco';
+update public.places set categories = '{burgers,dessert}', synced_at = now() where name = 'Big Chain Burger';
+do $$ begin
+  if (select categories from public.places where name = 'Local Taco!') <> '{mexican,breakfast}' then
+    raise exception 'sync overwrote hand-set food types'; end if;
+  if not (select categories_fixed from public.places where name = 'Local Taco!') then raise exception 'hand-set food types not marked'; end if;
+  if (select categories from public.places where name = 'Big Chain Burger') <> '{burgers,dessert}' then
+    raise exception 'sync skipped untouched food types'; end if;
+  if (select categories_fixed from public.places where name = 'Big Chain Burger') then raise exception 'sync marked food types as hand-set'; end if;
+end $$;
+update public.places set name = 'Local Taco', categories = '{mexican}' where name = 'Local Taco!';
+
 -- Search finds visible things only, with every word required
 set role anon;
 do $$ begin
