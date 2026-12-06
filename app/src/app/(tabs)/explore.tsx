@@ -20,7 +20,6 @@ import {
   SectionHeader,
   Sticker,
   T,
-  Tag,
 } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -121,14 +120,11 @@ export default function ExploreScreen() {
           q.refresh();
           polls.refresh();
         }}>
-        {/* The map (beta): what's on near you. */}
+        {/* The map: what's on near you. */}
         <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.mapCard}>
           <T style={{ fontSize: 30 }}>🗺️</T>
           <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              <T variant="cardTitle">What’s near me</T>
-              <Tag label="Beta" tone="blue" />
-            </View>
+            <T variant="cardTitle">What’s near me</T>
             <T variant="small">Today’s events, happy hours, places to eat and things to do, on a map.</T>
           </View>
           <T variant="cardTitle">›</T>

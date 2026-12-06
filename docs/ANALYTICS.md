@@ -106,7 +106,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 
 Screen views (`$screen`, with the path) and crashes (`$exception`) are captured automatically.
 
-### Map (beta, app.wichitalifeict.com/map/)
+### Map (app.wichitalifeict.com/map/)
 
 The map is a plain web page (app/public/map/index.html) that sends straight to PostHog. Opened from the
 app it gets `?ph=<the app's PostHog id>` (and `from=`), so it counts on the same person; opened from a

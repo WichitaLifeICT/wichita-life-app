@@ -12,7 +12,7 @@ import { openLink } from '@/lib/links';
 import { WEB_URL } from '@/lib/referral';
 
 /**
- * The map (beta): app.wichitalifeict.com/map/ inside the app. It gets this phone's PostHog id so map use
+ * The map: app.wichitalifeict.com/map/ inside the app. It gets this phone's PostHog id so map use
  * counts on the same person (see docs/ANALYTICS.md, "Map"). Event and special Details open the app's own
  * pages; directions and websites open outside. On the website it simply goes to the map page.
  *

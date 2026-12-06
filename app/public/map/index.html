@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wichita Life Map (beta)</title>
+<title>Wichita Life Map</title>
 <meta name="description" content="What's going on near you in Wichita: events, happy hours, trivia, restaurants and things to do, on a map.">
 <meta name="theme-color" content="#F7BC6B">
 <link rel="icon" href="/favicon.ico">
@@ -23,8 +23,6 @@
     border-bottom: 2px solid var(--navy); }
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .brand h1 { margin: 0; font: 700 20px/1.2 Poppins, sans-serif; }
-  .beta { font: 700 11px/1 Poppins, sans-serif; letter-spacing: .08em; background: var(--navy); color: #fff;
-    border-radius: 999px; padding: 5px 9px; text-transform: uppercase; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
@@ -90,7 +88,6 @@
   <header>
     <div class="brand">
       <h1>What’s near me</h1>
-      <span class="beta">Beta</span>
     </div>
     <div class="chips" role="toolbar" aria-label="Show">
       <!-- Seasonal: shows only while public.holiday_lights has spots in season. -->
@@ -329,8 +326,8 @@ const map = L.map('map', { zoomControl: false }).setView(DOWNTOWN, 12);
 L.control.zoom({ position: 'topright' }).addTo(map);
 
 // The background map comes from Mapbox: free up to 200,000 tiles a month, then $0.50 per 1,000. Its
-// 512px tiles count a quarter as many as 256px ones. The look is Dark on the holiday lights tab (the
-// lights pop) and Streets everywhere else; ?style=streets, light or dark shows one look on every tab.
+// 512px tiles count a quarter as many as 256px ones. The look is Streets on every tab (Dark on the lights
+// tab was tried and dropped); ?style=light or dark previews another look.
 // The token is a public one that only works on app.wichitalifeict.com. It isn't kept in this repo (GitHub
 // blocks Mapbox tokens): Netlify fills it in at build time from its MAPBOX_TOKEN setting
 // (scripts/fill-map-token.mjs). Without one, or if Mapbox fails (an outage), the map uses OpenStreetMap's
@@ -338,7 +335,7 @@ L.control.zoom({ position: 'topright' }).addTo(map);
 const MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
 const STYLES = { streets: 'streets-v12', light: 'light-v11', dark: 'dark-v11' };
 const FORCED_STYLE = STYLES[QUERY.get('style')] ? QUERY.get('style') : null;
-const styleFor = (tab) => FORCED_STYLE || (tab === 'lights' ? 'dark' : 'streets');
+const styleFor = () => FORCED_STYLE || 'streets';
 const tileUrl = (style) => `https://api.mapbox.com/styles/v1/mapbox/${STYLES[style]}/tiles/512/{z}/{x}/{y}{r}?access_token=${MAPBOX_TOKEN}`;
 // Start on the look for the tab the map is likely to open on (setMode switches it if that's wrong).
 let tileStyle = styleFor(QUERY.get('show') || (() => { try { return localStorage.getItem('wl-map-mode'); } catch { return null; } })());
