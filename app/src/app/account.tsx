@@ -36,6 +36,11 @@ const PREFS: { key: keyof NotificationPrefs; label: string; sub: string }[] = [
     sub: 'The evening before events you saved and your plans, plus a Tuesday look at your week when something’s coming up',
   },
   { key: 'friends', label: 'Friends and plans', sub: 'Friend requests, someone joining your plan, plans sent to you' },
+  {
+    key: 'posts',
+    label: 'Comments and likes on my posts',
+    sub: 'When someone comments on or likes your post. Bundled: one an hour at most for comments, one a day for likes.',
+  },
   { key: 'weekend', label: 'Your weekend', sub: 'Thursday 8am: your plans for the weekend and picks for you' },
   { key: 'tonight', label: 'Tonight in Wichita', sub: 'Friday 4pm picks, only when you have nothing planned yet' },
   { key: 'daily', label: 'Today in Wichita', sub: 'Every morning at 8: the question of the day and today’s picks' },

@@ -201,6 +201,8 @@ export type Profile = {
 export type NotificationPrefs = {
   reminders: boolean;
   friends: boolean;
+  /** Comments and likes on my board posts (bundled: comments hourly at most, likes daily). */
+  posts: boolean;
   weekend: boolean;
   tonight: boolean;
   daily: boolean;

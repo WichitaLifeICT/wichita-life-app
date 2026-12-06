@@ -9,8 +9,9 @@ The "Giveaways" dashboard is built on `giveaway_entry_added`.
 
 The push sender (`supabase/functions/_shared/push.ts`) sends `push_sent` once per member it reaches
 (`kind` = the push's topic, the same as `push_opened`'s; `job` = which push: reminders, week, weekend, tonight,
-daily, plan_join, friend, plan_sent, group, staff_giveaways, staff_breaking…; `campaign` = the title of
-one-to-many pushes). Comparing it with `push_opened` gives each notification's open rate.
+daily, plan_join, friend, plan_sent, group, post_activity, staff_giveaways, staff_breaking…; `campaign` = the
+title of one-to-many pushes). Comparing it with `push_opened` gives each notification's open rate.
+`post_activity` is comments and likes on a member's board post (kind `posts`), from the post-activity function.
 
 ## The link to share for the app
 

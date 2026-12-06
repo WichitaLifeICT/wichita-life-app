@@ -1986,4 +1986,90 @@ do $$ declare n int; begin
 end $$;
 reset role;
 
+-- Comments and likes on your post notify you: bundled, at most hourly for comments and daily for likes;
+-- your own don't count, nor people you blocked; nothing in quiet hours; the switch turns it off.
+-- (Fixed 2030 times so the clock doesn't matter; noon in Wichita is 18:00 UTC in January.)
+delete from net.requests;
+-- An earlier test left 2222 blocking 3333.
+delete from public.blocks where blocker_id = '22222222-2222-2222-2222-222222222222';
+insert into public.threads (id, author_id, category, title, status, created_at)
+  values ('dddddddd-0000-0000-0000-0000000000a1', '22222222-2222-2222-2222-222222222222', 'ask', 'Best tacos in town?', 'approved', '2030-01-15 16:00+00');
+insert into public.replies (thread_id, author_id, body, status, created_at) values
+  ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', 'Count me in', 'approved', '2030-01-15 17:00+00'),
+  ('dddddddd-0000-0000-0000-0000000000a1', '22222222-2222-2222-2222-222222222222', 'My own reply', 'approved', '2030-01-15 17:01+00');
+do $$ declare b jsonb; begin
+  perform private.queue_post_activity('2030-01-15 17:10+00');
+  if (select count(*) from net.requests where url like '%/post-activity') <> 1 then raise exception 'first comment did not notify once'; end if;
+  select body into b from net.requests where url like '%/post-activity' order by id desc limit 1;
+  if b->>'kind' <> 'comments' or (b->>'count')::int <> 1 or b->>'to' <> '22222222-2222-2222-2222-222222222222'
+    or b->>'from' <> '33333333-3333-3333-3333-333333333333' or b->>'snippet' <> 'Count me in' then
+    raise exception 'comment push wrong: %', b; end if;
+end $$;
+insert into public.replies (thread_id, author_id, body, status, created_at) values
+  ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', 'Also this', 'approved', '2030-01-15 17:20+00'),
+  ('dddddddd-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', 'And me', 'approved', '2030-01-15 17:30+00');
+do $$ declare b jsonb; begin
+  perform private.queue_post_activity('2030-01-15 17:40+00');
+  if (select count(*) from net.requests where url like '%/post-activity') <> 1 then raise exception 'comments notified twice in an hour'; end if;
+  perform private.queue_post_activity('2030-01-15 18:15+00');
+  select body into b from net.requests where url like '%/post-activity' order by id desc limit 1;
+  if (select count(*) from net.requests where url like '%/post-activity') <> 2 or (b->>'count')::int <> 2
+    or b->>'from' <> '11111111-1111-1111-1111-111111111111' then raise exception 'comments not bundled after an hour: %', b; end if;
+end $$;
+insert into public.thread_likes (thread_id, user_id, created_at) values
+  ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', '2030-01-15 18:20+00'),
+  ('dddddddd-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', '2030-01-15 18:25+00'),
+  ('dddddddd-0000-0000-0000-0000000000a1', '22222222-2222-2222-2222-222222222222', '2030-01-15 18:26+00');
+do $$ declare b jsonb; begin
+  perform private.queue_post_activity('2030-01-15 18:30+00');
+  select body into b from net.requests where url like '%/post-activity' order by id desc limit 1;
+  if (select count(*) from net.requests where url like '%/post-activity') <> 3 or b->>'kind' <> 'likes'
+    or (b->>'count')::int <> 2 then raise exception 'likes not bundled (own like counted?): %', b; end if;
+end $$;
+delete from public.thread_likes where thread_id = 'dddddddd-0000-0000-0000-0000000000a1' and user_id = '33333333-3333-3333-3333-333333333333';
+insert into public.thread_likes (thread_id, user_id, created_at)
+  values ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', '2030-01-15 19:00+00');
+insert into public.replies (thread_id, author_id, body, status, created_at)
+  values ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', 'Late night', 'approved', '2030-01-16 04:00+00');
+do $$ begin
+  perform private.queue_post_activity('2030-01-15 19:10+00');
+  if (select count(*) from net.requests where url like '%/post-activity') <> 3 then raise exception 'likes notified twice in a day'; end if;
+  perform private.queue_post_activity('2030-01-16 04:05+00');
+  if (select count(*) from net.requests where url like '%/post-activity') <> 3 then raise exception 'pushed in quiet hours'; end if;
+  perform private.queue_post_activity('2030-01-16 14:05+00');
+  if (select count(*) from net.requests where url like '%/post-activity' and body->>'kind' = 'comments') <> 3
+    then raise exception 'overnight comment not sent in the morning'; end if;
+end $$;
+update public.notification_prefs set posts = false where user_id = '22222222-2222-2222-2222-222222222222';
+insert into public.replies (thread_id, author_id, body, status, created_at)
+  values ('dddddddd-0000-0000-0000-0000000000a1', '33333333-3333-3333-3333-333333333333', 'Switched off', 'approved', '2030-01-16 15:30+00');
+do $$ begin
+  perform private.queue_post_activity('2030-01-16 15:35+00');
+  if (select count(*) from net.requests where url like '%/post-activity' and body->>'kind' = 'comments') <> 3
+    then raise exception 'pushed with the switch off'; end if;
+end $$;
+update public.notification_prefs set posts = true where user_id = '22222222-2222-2222-2222-222222222222';
+insert into public.blocks (blocker_id, blocked_id) values ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111');
+insert into public.replies (thread_id, author_id, body, status, created_at)
+  values ('dddddddd-0000-0000-0000-0000000000a1', '11111111-1111-1111-1111-111111111111', 'Blocked person', 'approved', '2030-01-16 17:00+00');
+do $$ begin
+  perform private.queue_post_activity('2030-01-16 17:05+00');
+  if (select count(*) from net.requests where url like '%/post-activity' and body->>'kind' = 'comments') <> 3
+    then raise exception 'blocked person''s comment notified'; end if;
+end $$;
+delete from public.blocks where blocker_id = '22222222-2222-2222-2222-222222222222' and blocked_id = '11111111-1111-1111-1111-111111111111';
+-- Members can turn it off themselves, and can't run the job
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+update public.notification_prefs set posts = false where user_id = '22222222-2222-2222-2222-222222222222';
+do $$ begin
+  if (select posts from public.notification_prefs where user_id = '22222222-2222-2222-2222-222222222222') then
+    raise exception 'member could not turn post notifications off'; end if;
+  begin
+    perform private.queue_post_activity();
+    raise exception 'member ran the post activity job';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 select 'all security tests passed' as result;
