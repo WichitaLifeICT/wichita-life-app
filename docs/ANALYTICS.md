@@ -113,7 +113,7 @@ The map is a plain web page (app/public/map/index.html) that sends straight to P
 app it gets `?ph=<the app's PostHog id>` (and `from=`), so it counts on the same person; opened from a
 link it keeps an anonymous id in that browser and creates no person profile (`$process_person_profile`
 false). Every map event has `map_from` (app, link or what the app passed: explore, events for the map button
-at the top of the Events tab, today, announcement).
+at the top of the Events tab, today, announcement; share for a link someone sent with the map's Share button).
 
 | Event | When | Properties |
 |---|---|---|
@@ -131,6 +131,7 @@ at the top of the Events tab, today, announcement).
 | `map_tiles_fallback` | Mapbox's background map failed to load, so the map switched to OpenStreetMap's (a bad token or a Mapbox outage; should be rare) | `style` |
 | `map_recommend_opened` | Taps Recommend a spot (or a light display) under the list | `tab` |
 | `map_spot_recommended` | Sends a recommendation (it lands in Staff tools → Feedback as an idea from map:<tab>) | `tab`, `with_email` |
+| `map_shared` | Taps Share at the top of the map (the app's top bar, or the website map's header). Shares a link to the open tab with `from=share` | `tab`, `how` (sheet, or copied on computers) |
 | `lights_card_tapped` | Taps See the lights map on the Christmas lights card on Today (in season only); the map then opens with `map_from` today | `from` (today), `spots` |
 
 Directions and Details/Website taps on the map send the same events as in the app, with `from: map`:

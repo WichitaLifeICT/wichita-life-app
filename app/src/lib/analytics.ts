@@ -154,6 +154,8 @@ export type AnalyticsEvents = {
   thread_liked: { thread_id: string; liked: boolean; group: string | null; from: 'board' | 'post' };
   thread_comment_tapped: { thread_id: string; group: string | null };
   lights_card_tapped: { from: 'today'; spots: number };
+  /** Share at the top of the map (the website map sends the same event, with how: copied on computers). */
+  map_shared: { tab: string; how: 'sheet' | 'copied' };
   content_reported: { kind: 'thread' | 'reply' };
   feedback_sent: { kind: string };
   spotlight_nominate_opened: { from: string };

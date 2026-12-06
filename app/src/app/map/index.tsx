@@ -10,14 +10,18 @@ import { Brand } from '@/constants/theme';
  * `?show=lights` (or another tab) opens the map on that tab; `?style=light` or `dark` shows that map look.
  */
 export default function MapLink() {
-  const { show, style } = useLocalSearchParams<{ show?: string; style?: string }>();
+  const { show, style, from } = useLocalSearchParams<{ show?: string; style?: string; from?: string }>();
   useEffect(() => {
     if (Platform.OS === 'web') {
       window.location.replace(`/map/${window.location.search}`);
       return;
     }
-    router.replace({ pathname: '/near-me', params: { from: 'link', ...(show ? { show } : {}), ...(style ? { style } : {}) } });
-  }, [show, style]);
+    // A link someone shared from the map's Share button keeps from=share, so those opens count as shares.
+    router.replace({
+      pathname: '/near-me',
+      params: { from: from === 'share' ? 'share' : 'link', ...(show ? { show } : {}), ...(style ? { style } : {}) },
+    });
+  }, [show, style, from]);
   return (
     <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#FFFAF1' }}>
       <ActivityIndicator color={Brand.blue} />

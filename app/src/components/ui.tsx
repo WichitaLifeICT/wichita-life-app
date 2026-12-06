@@ -638,11 +638,15 @@ export function ModalClose({ label = 'Close', onPress }: { label?: string; onPre
   );
 }
 
-/** Top bar of a pushed screen (My plans, Friends, a plan, a group…): a roomy "‹ Back" pill at the left. */
-export function BackBar({ label = 'Back', onPress }: { label?: string; onPress?: () => void }) {
+/**
+ * Top bar of a pushed screen (My plans, Friends, a plan, a group…): a roomy "‹ Back" pill at the left,
+ * and optionally something at the right (the map's Share pill).
+ */
+export function BackBar({ label = 'Back', onPress, right }: { label?: string; onPress?: () => void; right?: ReactNode }) {
   return (
-    <View style={[extraStyles.modalBar, { alignItems: 'flex-start' }]}>
+    <View style={[extraStyles.modalBar, { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
       <ClosePill label={`‹ ${label}`} onPress={onPress} />
+      {right}
     </View>
   );
 }

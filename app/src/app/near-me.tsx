@@ -1,16 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
-import { BackBar } from '@/components/ui';
+import { BackBar, ClosePill } from '@/components/ui';
 import { Brand } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { posthog } from '@/lib/analytics';
+import { posthog, track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { openLink } from '@/lib/links';
 import { WEB_URL } from '@/lib/referral';
+import { shareLink } from '@/lib/share';
+
+type MapTab = { tab: string; text: string; url: string };
 
 /** One value from a link's query string (React Native's URL can't read query strings). */
 function queryParam(query: string | undefined, key: string) {
@@ -55,6 +58,19 @@ export default function NearMe() {
         : { label: 'Explore', path: '/explore' as const };
   const back = () => (router.canGoBack() ? router.back() : router.replace(backTo.path));
 
+  // Share: a link to the tab that's open (the map says which each time it changes; older map pages don't,
+  // so until then it's the tab it was opened on).
+  const openTab = show && /^[a-z]+$/.test(show) ? show : undefined;
+  const shared = useRef<MapTab>({
+    tab: openTab ?? 'map',
+    text: 'What’s near me in Wichita, on a map',
+    url: `${WEB_URL}/map/?${openTab ? `show=${openTab}&` : ''}from=share`,
+  });
+  const share = () => {
+    track('map_shared', { tab: shared.current.tab, how: 'sheet' });
+    shareLink(shared.current.url, shared.current.text);
+  };
+
   if (Platform.OS === 'web') {
     return (
       <View style={{ flex: 1, justifyContent: 'center', backgroundColor: theme.background }}>
@@ -65,7 +81,7 @@ export default function NearMe() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar label={backTo.label} onPress={back} />
+      <BackBar label={backTo.label} onPress={back} right={<ClosePill label="Share" onPress={share} />} />
       <WebView
         source={{ uri: src }}
         style={{ flex: 1, backgroundColor: '#FFFAF1' }}
@@ -78,6 +94,18 @@ export default function NearMe() {
           </View>
         )}
         setSupportMultipleWindows={false}
+        onMessage={(e) => {
+          let msg: Partial<MapTab> & { type?: string };
+          try {
+            msg = JSON.parse(e.nativeEvent.data);
+          } catch {
+            return;
+          }
+          // Only map links, from the map page itself.
+          if (msg.type !== 'map-tab' || typeof msg.tab !== 'string' || typeof msg.text !== 'string') return;
+          if (typeof msg.url !== 'string' || !msg.url.startsWith(`${WEB_URL}/map/`)) return;
+          shared.current = { tab: msg.tab, text: msg.text.slice(0, 200), url: msg.url };
+        }}
         onShouldStartLoadWithRequest={(req) => {
           if (req.url.startsWith(`${WEB_URL}/map`) || req.url === 'about:blank') return true;
           const event = req.url.match(/^https:\/\/app\.wichitalifeict\.com\/event\/([\w-]+)/);

@@ -23,6 +23,9 @@
     border-bottom: 2px solid var(--navy); }
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .brand h1 { margin: 0; font: 700 20px/1.2 Poppins, sans-serif; }
+  .share { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--navy); background: #fff;
+    color: var(--navy); border-radius: 999px; padding: 6px 12px; font: 600 14px/1 'Open Sans', sans-serif; cursor: pointer; }
+  .share[hidden] { display: none; }
   .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
@@ -107,6 +110,13 @@
   <header>
     <div class="brand">
       <h1>What’s near me</h1>
+      <!-- On the website; inside the app, the app's own top bar has Share. -->
+      <button class="share" id="share" type="button" aria-label="Share this map">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor"
+          stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        <span>Share</span>
+      </button>
     </div>
     <div class="chips" role="toolbar" aria-label="Show">
       <!-- Seasonal: shows only while public.holiday_lights has spots in season. -->
@@ -624,11 +634,44 @@ function setMode(next, fit = true) {
   updateRec();
   renderSub();
   render(fit);
+  // The app's Share button shares whatever tab is open.
+  try { window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'map-tab', tab: mode, text: shareText(), url: shareUrl() })); } catch {}
 }
 document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
   setMode(c.dataset.mode);
   track('map_tab_changed', { tab: mode });
 }));
+
+// Share: a link to this tab (from=share, so opens from shared links count as map_from share).
+const SHARE_TEXT = {
+  lights: '🎄 Wichita’s Christmas lights map: hours, cost and directions for every display',
+  now: 'What’s happening right now in Wichita, on a map',
+  tonight: 'What’s on today in Wichita, on a map',
+  tomorrow: 'What’s on tomorrow in Wichita, on a map',
+  weekend: 'Wichita events this weekend, on a map',
+  week: 'Wichita events this week, on a map',
+  drinks: 'Wichita happy hours & trivia, on a map',
+  eat: 'Places to eat in Wichita, on a map',
+  do: 'Things to do in Wichita, on a map',
+};
+function shareText() { return SHARE_TEXT[mode] || 'What’s near me in Wichita, on a map'; }
+function shareUrl() { return `${APP}/map/?show=${encodeURIComponent(mode)}&from=share`; }
+const shareBtn = document.getElementById('share');
+if (QUERY.get('inapp') === '1') shareBtn.hidden = true;
+shareBtn.addEventListener('click', async () => {
+  const label = shareBtn.querySelector('span');
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Wichita Life map', text: shareText(), url: shareUrl() });
+      track('map_shared', { tab: mode, how: 'sheet' });
+    } else {
+      await navigator.clipboard.writeText(shareUrl());
+      track('map_shared', { tab: mode, how: 'copied' });
+      label.textContent = 'Link copied!';
+      setTimeout(() => { label.textContent = 'Share'; }, 2000);
+    }
+  } catch { /* closed the share sheet */ }
+});
 map.on('moveend', () => { if (!me) render(false, true); });
 
 // Inside the app, Near me waits for a store build that can ask for location; the list sorts by the map's middle.
