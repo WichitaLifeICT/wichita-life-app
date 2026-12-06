@@ -233,21 +233,6 @@ export default function TodayScreen() {
         {/* Events friends sent them, until they open each one. */}
         <FriendsInbox key={viewer} />
 
-        {q.data?.giveaway ? (
-          <Sticker color={Brand.orange} shadow={Brand.red}>
-            <T variant="label" color={Brand.navy}>
-              Giveaway
-            </T>
-            <T variant="title" color={Brand.navy}>
-              {q.data.giveaway.title}
-            </T>
-            <T variant="small" color={Brand.navy}>
-              Ends {shortDay(q.data.giveaway.ends_at)} · {q.data.giveaway.entrants.toLocaleString()} entered
-            </T>
-            <Button label="Enter to win" onPress={() => router.navigate('/play')} />
-          </Sticker>
-        ) : null}
-
         {/* The Christmas lights map, only while light spots are in season (public.holiday_lights). */}
         {q.data?.lights ? (
           <Sticker color={Brand.navy} shadow={Brand.red}>
@@ -269,6 +254,21 @@ export default function TodayScreen() {
                 router.push({ pathname: '/near-me', params: { from: 'today', show: 'lights' } });
               }}
             />
+          </Sticker>
+        ) : null}
+
+        {q.data?.giveaway ? (
+          <Sticker color={Brand.orange} shadow={Brand.red}>
+            <T variant="label" color={Brand.navy}>
+              Giveaway
+            </T>
+            <T variant="title" color={Brand.navy}>
+              {q.data.giveaway.title}
+            </T>
+            <T variant="small" color={Brand.navy}>
+              Ends {shortDay(q.data.giveaway.ends_at)} · {q.data.giveaway.entrants.toLocaleString()} entered
+            </T>
+            <Button label="Enter to win" onPress={() => router.navigate('/play')} />
           </Sticker>
         ) : null}
 
