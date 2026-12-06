@@ -13,7 +13,16 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { appleWebAvailable } from '@/lib/apple-web';
-import { getActiveAnnouncement, getActiveGiveaway, getActiveSponsor, getNews, getPosts, getUpcomingEvents, getWeather } from '@/lib/api';
+import {
+  getActiveAnnouncement,
+  getActiveGiveaway,
+  getActiveSponsor,
+  getHolidayLightsCount,
+  getNews,
+  getPosts,
+  getUpcomingEvents,
+  getWeather,
+} from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useFolds } from '@/lib/folds';
 import { GAMES } from '@/lib/games';
@@ -80,7 +89,7 @@ export default function TodayScreen() {
   const { session: viewerSession } = useAuth();
   const viewer = viewerSession?.user.id ?? 'guest';
   const q = useQuery(async () => {
-    const [posts, events, news, weather, sponsor, giveaway, poll, weekly, daily, yesterday, announcement] = await Promise.all([
+    const [posts, events, news, weather, sponsor, giveaway, poll, weekly, daily, yesterday, announcement, lights] = await Promise.all([
       getPosts(12),
       getUpcomingEvents(300),
       getNews(12),
@@ -92,6 +101,7 @@ export default function TodayScreen() {
       getDailyQuestion().catch(() => null),
       getYesterdaysQuestion().catch(() => null),
       getActiveAnnouncement().catch(() => null),
+      getHolidayLightsCount().catch(() => 0),
     ]);
     const now = new Date();
     const musicTonight = events.filter((e) => isMusicShow(e) && isTonight(e, now)).slice(0, 10);
@@ -110,6 +120,7 @@ export default function TodayScreen() {
       weather,
       sponsor,
       announcement,
+      lights,
       giveaway,
       poll,
       daily,
@@ -234,6 +245,30 @@ export default function TodayScreen() {
               Ends {shortDay(q.data.giveaway.ends_at)} · {q.data.giveaway.entrants.toLocaleString()} entered
             </T>
             <Button label="Enter to win" onPress={() => router.navigate('/play')} />
+          </Sticker>
+        ) : null}
+
+        {/* The Christmas lights map, only while light spots are in season (public.holiday_lights). */}
+        {q.data?.lights ? (
+          <Sticker color={Brand.navy} shadow={Brand.red}>
+            <T variant="label" color={Brand.orange}>
+              Christmas lights
+            </T>
+            <T variant="title" color={Brand.white}>
+              🎄 Wichita’s Christmas lights map
+            </T>
+            <T variant="small" color="#EAF0FA">
+              {q.data.lights} light displays around Wichita, from the big shows to the best-lit houses, with hours, cost
+              and directions.
+            </T>
+            <Button
+              tone="red"
+              label="See the lights map"
+              onPress={() => {
+                track('lights_card_tapped', { from: 'today', spots: q.data?.lights ?? 0 });
+                router.push({ pathname: '/near-me', params: { from: 'today', show: 'lights' } });
+              }}
+            />
           </Sticker>
         ) : null}
 

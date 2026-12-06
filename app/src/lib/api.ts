@@ -215,6 +215,22 @@ export async function getActiveSponsor(): Promise<Sponsor | null> {
 }
 
 /** The staff announcement for the top of Today, if one is live (the newest one if two overlap). */
+/**
+ * How many holiday light spots are on the map today (Central time), for the Christmas lights card on
+ * Today. 0 outside the season, so the card goes away on its own.
+ */
+export async function getHolidayLightsCount(): Promise<number> {
+  const today = dayKey(new Date().toISOString());
+  const { count, error } = await db()
+    .from('holiday_lights')
+    .select('id', { count: 'exact', head: true })
+    .eq('active', true)
+    .lte('show_from', today)
+    .gte('show_until', today);
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function getActiveAnnouncement(): Promise<Announcement | null> {
   const now = new Date().toISOString();
   const { data, error } = await db()

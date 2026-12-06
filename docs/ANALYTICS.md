@@ -124,6 +124,7 @@ false). Every map event has `map_from` (app, link or what the app passed).
 | `map_tiles_fallback` | Mapbox's background map failed to load, so the map switched to OpenStreetMap's (a bad token or a Mapbox outage; should be rare) | `style` |
 | `map_recommend_opened` | Taps Recommend a spot (or a light display) under the list | `tab` |
 | `map_spot_recommended` | Sends a recommendation (it lands in Staff tools → Feedback as an idea from map:<tab>) | `tab`, `with_email` |
+| `lights_card_tapped` | Taps See the lights map on the Christmas lights card on Today (in season only); the map then opens with `map_from` today | `from` (today), `spots` |
 
 Directions and Details/Website taps on the map send the same events as in the app, with `from: map`:
 `event_directions` and `event_clicked` (events), `weekly_opened` (specials), `eat_opened` (restaurants),
