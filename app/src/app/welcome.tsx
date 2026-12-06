@@ -62,7 +62,7 @@ export default function Welcome() {
     if (subscribe) {
       // In the background: beehiiv can be slow, and people already on the list aren't added twice.
       subscribeNewsletter()
-        .then(() => track('newsletter_signup', { source: 'onboarding' }))
+        .then((r) => track('newsletter_signup', { source: 'onboarding', list: r.list }))
         .catch(() => {});
     }
     try {

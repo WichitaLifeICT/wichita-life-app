@@ -1,6 +1,8 @@
 // Subscribes the signed-in member's email to the Wichita Life newsletter through beehiiv,
 // then adds the +1 "newsletter" giveaway entry if they've entered the open giveaway.
 // Existing subscribers get the bonus too. Uses the BEEHIIV_API_KEY secret.
+// `list` says what this did to the list, for analytics: 'new' (wasn't on it), 'rejoined' (had
+// unsubscribed) or 'already' (already subscribed, so nothing changed).
 
 import { adminClient, cors, json } from '../_shared/admin.ts';
 
@@ -36,8 +38,9 @@ Deno.serve(async (req) => {
   const found = await beehiiv(`/subscriptions/by_email/${encodeURIComponent(email)}`, apiKey);
   if (found.ok) status = ((await found.json()) as { data: Subscription }).data.status;
   else if (found.status !== 404) return json({ error: `beehiiv ${found.status}` }, 502);
+  const list = !status ? 'new' : SUBSCRIBED.includes(status) ? 'already' : 'rejoined';
 
-  if (!status || !SUBSCRIBED.includes(status)) {
+  if (list !== 'already') {
     const created = await beehiiv('/subscriptions', apiKey, {
       method: 'POST',
       body: JSON.stringify({
@@ -52,7 +55,7 @@ Deno.serve(async (req) => {
     status = ((await created.json()) as { data: Subscription }).data.status;
   }
 
-  const subscribed = SUBSCRIBED.includes(status);
+  const subscribed = SUBSCRIBED.includes(status!);
   let bonus = false;
   if (subscribed) {
     const now = new Date().toISOString();
@@ -83,5 +86,5 @@ Deno.serve(async (req) => {
       }
     }
   }
-  return json({ status, subscribed, bonus });
+  return json({ status, subscribed, bonus, list });
 });

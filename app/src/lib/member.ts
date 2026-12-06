@@ -103,7 +103,13 @@ export async function enterGiveaway(giveawayId: string) {
   if (error) throw error;
 }
 
-export type NewsletterResult = { status: string; subscribed: boolean; bonus: boolean };
+/** list: what it did to the newsletter list (missing from servers older than December 2026). */
+export type NewsletterResult = {
+  status: string;
+  subscribed: boolean;
+  bonus: boolean;
+  list?: 'new' | 'rejoined' | 'already';
+};
 
 /** Subscribes your account email through the server (which holds the beehiiv key). */
 export async function subscribeNewsletter(): Promise<NewsletterResult> {

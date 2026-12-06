@@ -100,7 +100,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `feedback_sent` | Sends feedback | `kind` |
 | `poll_voted` | Votes in a Wichita vote | `poll_id`, `changed` |
 | `poll_suggested` | Suggests an option | `poll_id` |
-| `newsletter_signup` | Subscribes from the app | `source` (`explore`, `giveaway`, `onboarding`) |
+| `newsletter_signup` | Subscribes from the app (also counts people already on the list: nothing changes for them) | `source` (`explore`, `giveaway`, `onboarding`), `list` (`new` to the list, `rejoined` after unsubscribing, `already` subscribed; from Dec 6, 2026) |
 | `shop_opened` | Opens the Wichita Life shop (Shopify), or one product from the Explore row | `from` (explore, account), `product` (its handle, when a product was tapped) |
 | `sign_in_prompt_tapped` | Taps "Sign in" on the "Make Wichita Life yours" card (`from: today`) or "Sign up and enter" on the first-open screen (`from: first_open`) | `from` |
 | `signup_intro_viewed` | Saw "Sign up free to enter" on a phone's first open while signed out (once per phone) | `giveaway` |

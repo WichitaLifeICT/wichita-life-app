@@ -98,7 +98,7 @@ export default function ExploreScreen() {
     setSubscribed('busy');
     try {
       const r = await subscribeNewsletter();
-      track('newsletter_signup', { source: 'explore' });
+      track('newsletter_signup', { source: 'explore', list: r.list });
       setSubscribed(r.subscribed ? 'yes' : 'confirm');
     } catch {
       setSubscribed(undefined);

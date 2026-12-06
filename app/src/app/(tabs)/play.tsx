@@ -314,7 +314,7 @@ export default function PlayScreen() {
                       setNote(undefined);
                       try {
                         const r = await subscribeNewsletter();
-                        track('newsletter_signup', { source: 'giveaway' });
+                        track('newsletter_signup', { source: 'giveaway', list: r.list });
                         if (!r.subscribed)
                           setNote('Check your inbox to confirm your subscription, then tap Subscribe again.');
                         q.refresh();

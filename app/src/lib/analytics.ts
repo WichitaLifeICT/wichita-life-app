@@ -160,7 +160,8 @@ export type AnalyticsEvents = {
   spotlight_nominated: { signed_in: boolean };
   poll_voted: { poll_id: string; changed: boolean; daily?: boolean };
   poll_suggested: { poll_id: string };
-  newsletter_signup: { source: 'explore' | 'giveaway' | 'onboarding' };
+  /** list: 'new' to the newsletter list, 'rejoined' after unsubscribing, or 'already' subscribed (no change). */
+  newsletter_signup: { source: 'explore' | 'giveaway' | 'onboarding'; list?: 'new' | 'rejoined' | 'already' };
   sign_in_prompt_tapped: { from: string };
   /** Saw "Sign up to enter this week's giveaway" on a phone's first open while signed out (once per phone). */
   signup_intro_viewed: { giveaway: boolean };
