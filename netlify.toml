@@ -2,7 +2,8 @@
 [build]
   base = "app"
   # The commit stamps the build so saved screen copies from an older version are ignored (hooks/use-query.ts).
-  command = "npm ci && EXPO_PUBLIC_BUILD_ID=$COMMIT_REF npx expo export --platform web"
+  # fill-map-token adds the map's Mapbox token from Netlify's MAPBOX_TOKEN setting (not kept in the repo).
+  command = "npm ci && EXPO_PUBLIC_BUILD_ID=$COMMIT_REF npx expo export --platform web && node scripts/fill-map-token.mjs"
   publish = "dist"
 
 # Public keys only (they ship inside the app anyway). Never put the Supabase service role key here.
