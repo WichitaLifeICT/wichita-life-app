@@ -301,21 +301,27 @@ const map = L.map('map', { zoomControl: false }).setView(DOWNTOWN, 12);
 L.control.zoom({ position: 'topright' }).addTo(map);
 
 // The background map comes from Mapbox: free up to 200,000 tiles a month, then $0.50 per 1,000. Its
-// 512px tiles count a quarter as many as 256px ones. ?style=light or ?style=dark previews another look.
+// 512px tiles count a quarter as many as 256px ones. The look is Dark on the holiday lights tab (the
+// lights pop) and Streets everywhere else; ?style=streets, light or dark shows one look on every tab.
 // The token is a public one that only works on app.wichitalifeict.com. It isn't kept in this repo (GitHub
 // blocks Mapbox tokens): Netlify fills it in at build time from its MAPBOX_TOKEN setting
 // (scripts/fill-map-token.mjs). Without one, or if Mapbox fails (an outage), the map uses OpenStreetMap's
 // own tiles; a failure also tells PostHog (map_tiles_fallback).
 const MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
 const STYLES = { streets: 'streets-v12', light: 'light-v11', dark: 'dark-v11' };
-const STYLE = STYLES[QUERY.get('style')] ? QUERY.get('style') : 'streets';
+const FORCED_STYLE = STYLES[QUERY.get('style')] ? QUERY.get('style') : null;
+const styleFor = (tab) => FORCED_STYLE || (tab === 'lights' ? 'dark' : 'streets');
+const tileUrl = (style) => `https://api.mapbox.com/styles/v1/mapbox/${STYLES[style]}/tiles/512/{z}/{x}/{y}{r}?access_token=${MAPBOX_TOKEN}`;
+// Start on the look for the tab the map is likely to open on (setMode switches it if that's wrong).
+let tileStyle = styleFor(QUERY.get('show') || (() => { try { return localStorage.getItem('wl-map-mode'); } catch { return null; } })());
+let setTileStyle = () => {};
 const osmTiles = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 });
 if (!MAPBOX_TOKEN.startsWith('pk.')) {
   osmTiles().addTo(map);
 } else {
-  const mapboxTiles = L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/${STYLES[STYLE]}/tiles/512/{z}/{x}/{y}{r}?access_token=${MAPBOX_TOKEN}`, {
+  const mapboxTiles = L.tileLayer(tileUrl(tileStyle), {
     tileSize: 512, zoomOffset: -1, maxZoom: 19,
     attribution: '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> '
       + '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> '
@@ -335,6 +341,11 @@ if (!MAPBOX_TOKEN.startsWith('pk.')) {
   let tilesLoaded = false;
   let tileErrors = 0;
   let fellBack = false;
+  setTileStyle = (style) => {
+    if (fellBack || style === tileStyle) return;
+    tileStyle = style;
+    mapboxTiles.setUrl(tileUrl(style));
+  };
   mapboxTiles.on('tileload', () => { tilesLoaded = true; });
   mapboxTiles.on('tileerror', () => {
     if (tilesLoaded || fellBack || ++tileErrors < 4) return;
@@ -342,7 +353,7 @@ if (!MAPBOX_TOKEN.startsWith('pk.')) {
     map.removeLayer(mapboxTiles);
     mapboxLogo.remove();
     osmTiles().addTo(map);
-    track('map_tiles_fallback', { style: STYLE });
+    track('map_tiles_fallback', { style: tileStyle });
   });
 }
 const layer = L.layerGroup().addTo(map);
@@ -486,6 +497,7 @@ function renderSub() {
 
 function setMode(next, fit = true) {
   mode = next;
+  setTileStyle(styleFor(mode));
   document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.mode === mode)));
   try { localStorage.setItem('wl-map-mode', mode); } catch {}
   renderSub();
