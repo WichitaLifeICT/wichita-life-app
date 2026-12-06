@@ -10,7 +10,7 @@ import { Segmented } from '@/components/segmented';
 import { SportsView } from '@/components/sports-view';
 import { WeeklyList } from '@/components/weekly-list';
 import { AppHeader, Button, Chip, ChipRow, DayHeading, LoadState, PickerPill, PressableCard, Screen, T, useFoldedDays } from '@/components/ui';
-import { Brand, Fonts, Spacing } from '@/constants/theme';
+import { Brand, Fonts, Radius, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTrack } from '@/lib/analytics';
 import { getNews, getUpcomingEvents } from '@/lib/api';
@@ -142,6 +142,12 @@ export default function EventsScreen() {
       WebBrowser.coolDownAsync().catch(() => {});
     };
   }, []);
+
+  // The map, on the tab that matches what's picked here: today, tomorrow, this weekend, or else this week.
+  // Signed out, the map asks them to sign in (free) for everything but the holiday lights.
+  const mapTab =
+    onDay === todayKey ? 'tonight' : onDay === tomorrowKey ? 'tomorrow' : filter === 'weekend' ? 'weekend' : 'week';
+  const openMap = () => router.push({ pathname: '/near-me', params: { from: 'events', show: mapTab } });
 
   const submitEvent = () => {
     track('event_submit_opened', { from: 'events' });
@@ -278,6 +284,13 @@ export default function EventsScreen() {
                   track('events_filtered', { filter: `area:${a}` });
                 }}
               />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="See these events on a map"
+                onPress={openMap}
+                style={({ pressed }) => [styles.mapPill, { opacity: pressed ? 0.8 : 1 }]}>
+                <T style={styles.mapPillText}>🗺️ Map</T>
+              </Pressable>
             </View>
 
             {teaser && filter === 'all' && onDay === 'any' && area === 'any' ? (
@@ -402,6 +415,16 @@ const styles = StyleSheet.create({
     shadowRadius: 0,
     marginRight: 4,
   },
+  // Same size as the date and area pills, in orange so it stands out; follows them in their row.
+  mapPill: {
+    borderWidth: 2,
+    borderColor: Brand.navy,
+    borderRadius: Radius.pill,
+    backgroundColor: Brand.orange,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+  },
+  mapPillText: { fontFamily: Fonts.displaySemi, fontSize: 13, color: Brand.navy },
   dealsIcon: { fontSize: 28, lineHeight: 36, width: 40, textAlign: 'center' },
   dealsTitle: { fontFamily: Fonts.display, fontSize: 15, color: Brand.navy },
   dealsSub: { fontSize: 12.5, color: Brand.navy },

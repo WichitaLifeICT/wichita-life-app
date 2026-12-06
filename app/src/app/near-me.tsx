@@ -46,7 +46,14 @@ export default function NearMe() {
     if (Platform.OS === 'web') window.location.assign(src.replace(WEB_URL, ''));
   }, [src]);
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
+  // Back to where they opened it: Events, Today (its cards and announcements) or Explore.
+  const backTo =
+    from === 'events'
+      ? { label: 'Events', path: '/events' as const }
+      : from === 'today' || from === 'announcement'
+        ? { label: 'Today', path: '/' as const }
+        : { label: 'Explore', path: '/explore' as const };
+  const back = () => (router.canGoBack() ? router.back() : router.replace(backTo.path));
 
   if (Platform.OS === 'web') {
     return (
@@ -58,7 +65,7 @@ export default function NearMe() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar label="Explore" onPress={back} />
+      <BackBar label={backTo.label} onPress={back} />
       <WebView
         source={{ uri: src }}
         style={{ flex: 1, backgroundColor: '#FFFAF1' }}
