@@ -112,8 +112,8 @@ Screen views (`$screen`, with the path) and crashes (`$exception`) are captured 
 The map is a plain web page (app/public/map/index.html) that sends straight to PostHog. Opened from the
 app it gets `?ph=<the app's PostHog id>` (and `from=`), so it counts on the same person; opened from a
 link it keeps an anonymous id in that browser and creates no person profile (`$process_person_profile`
-false). Every map event has `map_from` (app, link or what the app passed: explore, events for the Map button
-on the Events tab, today, announcement).
+false). Every map event has `map_from` (app, link or what the app passed: explore, events for the map button
+at the top of the Events tab, today, announcement).
 
 | Event | When | Properties |
 |---|---|---|
