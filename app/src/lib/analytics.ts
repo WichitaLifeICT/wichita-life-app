@@ -151,6 +151,8 @@ export type AnalyticsEvents = {
   thread_opened: { thread_id: string };
   thread_submitted: { category: string };
   reply_posted: { thread_id: string };
+  thread_liked: { thread_id: string; liked: boolean; group: string | null; from: 'board' | 'post' };
+  thread_comment_tapped: { thread_id: string; group: string | null };
   content_reported: { kind: 'thread' | 'reply' };
   feedback_sent: { kind: string };
   spotlight_nominate_opened: { from: string };

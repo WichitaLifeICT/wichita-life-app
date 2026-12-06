@@ -92,7 +92,9 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `group_joined` | Joins or leaves a group | `group_id`, `joined` |
 | `thread_opened` | Opens a board post | `thread_id` |
 | `thread_submitted` | Submits a board post for review | `category` |
-| `reply_posted` | Replies on the board | `thread_id` |
+| `reply_posted` | Comments on a board post (comments are stored as replies) | `thread_id` |
+| `thread_liked` | Likes or unlikes a board post | `thread_id`, `liked`, `group` (slug, or null on the community board), `from` (board card or post) |
+| `thread_comment_tapped` | Taps 💬 Comment on a board card | `thread_id`, `group` |
 | `content_reported` | Reports a post or reply | `kind` |
 | `feedback_sent` | Sends feedback | `kind` |
 | `poll_voted` | Votes in a Wichita vote | `poll_id`, `changed` |

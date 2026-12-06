@@ -593,6 +593,49 @@ do $$ begin
 end $$;
 reset role;
 
+-- Likes: anyone signed in can like a live post once and take it back; the post counts them; who liked
+-- what stays private; posts in review can't be liked; a new post starts at zero
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+insert into public.thread_likes (thread_id) values ('dddddddd-0000-0000-0000-000000000001');
+do $$ begin
+  begin
+    insert into public.thread_likes (thread_id) values ('dddddddd-0000-0000-0000-000000000001');
+    raise exception 'liked a post twice';
+  exception when unique_violation then null; end;
+  begin
+    insert into public.thread_likes (thread_id, user_id)
+      values ('dddddddd-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222');
+    raise exception 'liked for someone else';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.thread_likes (thread_id) values ('dddddddd-0000-0000-0000-000000000002');
+    raise exception 'liked a post in review';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+insert into public.thread_likes (thread_id) values ('dddddddd-0000-0000-0000-000000000001');
+do $$ begin
+  if (select like_count from public.threads where id = 'dddddddd-0000-0000-0000-000000000001') <> 2 then raise exception 'likes not counted'; end if;
+  if (select count(*) from public.thread_likes) <> 1 then raise exception 'saw someone else''s like'; end if;
+end $$;
+delete from public.thread_likes where thread_id = 'dddddddd-0000-0000-0000-000000000001';
+do $$ begin
+  if (select like_count from public.threads where id = 'dddddddd-0000-0000-0000-000000000001') <> 1 then raise exception 'unlike not counted'; end if;
+end $$;
+insert into public.threads (id, author_id, category, title, group_id, like_count)
+  values ('dddddddd-0000-0000-0000-000000000003', '22222222-2222-2222-2222-222222222222', 'group', 'Fake likes', 'cccccccc-0000-0000-0000-000000000001', 99);
+do $$ begin
+  if (select like_count from public.threads where id = 'dddddddd-0000-0000-0000-000000000003') <> 0 then raise exception 'post started with likes'; end if;
+end $$;
+delete from public.threads where id = 'dddddddd-0000-0000-0000-000000000003';
+reset role;
+set role anon;
+do $$ begin
+  if exists (select 1 from public.thread_likes) then raise exception 'signed-out visitor saw likes'; end if;
+end $$;
+reset role;
+
 -- Members can't list a group's members or size up a group push
 set role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);

@@ -111,7 +111,11 @@ export type Thread = {
   status: 'pending' | 'approved' | 'removed';
   created_at: string;
   author_name: string;
+  /** How many comments (stored as replies). */
   replies: number;
+  likes: number;
+  /** This member liked it (always false signed out). */
+  liked: boolean;
   /** Set for posts on a group's board. */
   group: { name: string; slug: string } | null;
 };

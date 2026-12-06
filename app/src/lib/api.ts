@@ -269,17 +269,20 @@ export async function getGroup(slug: string): Promise<Group | null> {
   return data && { id: data.id, slug: data.slug, name: data.name, description: data.description, members: data.member_count };
 }
 
+// my_like: only this member's own like comes back (thread_likes shows each member just their own).
 const THREAD_FIELDS =
-  'id, author_id, category, title, body, status, created_at, reply_count, author:profiles!threads_author_id_fkey(display_name), group:groups(name, slug)';
+  'id, author_id, category, title, body, status, created_at, reply_count, like_count, my_like:thread_likes(user_id), author:profiles!threads_author_id_fkey(display_name), group:groups(name, slug)';
 
 const one = <T>(v: T | T[] | null) => (Array.isArray(v) ? v[0] : v) ?? null;
 
-function toThread({ author, reply_count, group, ...t }: Record<string, unknown>): Thread {
+function toThread({ author, reply_count, like_count, my_like, group, ...t }: Record<string, unknown>): Thread {
   const a = one(author as { display_name: string } | null);
   return {
-    ...(t as Omit<Thread, 'author_name' | 'replies' | 'group'>),
+    ...(t as Omit<Thread, 'author_name' | 'replies' | 'likes' | 'liked' | 'group'>),
     author_name: a?.display_name || 'Member',
     replies: reply_count as number,
+    likes: (like_count as number) ?? 0,
+    liked: Array.isArray(my_like) && my_like.length > 0,
     group: one(group as Thread['group']),
   };
 }

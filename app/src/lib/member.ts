@@ -222,6 +222,18 @@ export async function postReply(threadId: string, body: string) {
   if (error) throw error;
 }
 
+/** Like or unlike a board post. Liking twice (two quick taps) is fine. */
+export async function setThreadLiked(threadId: string, liked: boolean) {
+  const { db, id } = await me();
+  if (liked) {
+    const { error } = await db.from('thread_likes').insert({ thread_id: threadId, user_id: id });
+    if (error && error.code !== '23505') throw error;
+  } else {
+    const { error } = await db.from('thread_likes').delete().eq('thread_id', threadId).eq('user_id', id);
+    if (error) throw error;
+  }
+}
+
 export async function deleteReply(replyId: string) {
   const { db } = await me();
   const { error } = await db.from('replies').delete().eq('id', replyId);
