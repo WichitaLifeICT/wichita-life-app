@@ -122,6 +122,8 @@ false). Every map event has `map_from` (app, link or what the app passed).
 | `map_pin_opened` | Opens a pin (on the map or from the list) | `tab`, `kind`, `id`, `title`, `listings` (how many share the pin) |
 | `map_near_me` | Taps Near me | `found` (location allowed), `tab` |
 | `map_tiles_fallback` | Mapbox's background map failed to load, so the map switched to OpenStreetMap's (a bad token or a Mapbox outage; should be rare) | `style` |
+| `map_recommend_opened` | Taps Recommend a spot (or a light display) under the list | `tab` |
+| `map_spot_recommended` | Sends a recommendation (it lands in Staff tools → Feedback as an idea from map:<tab>) | `tab`, `with_email` |
 
 Directions and Details/Website taps on the map send the same events as in the app, with `from: map`:
 `event_directions` and `event_clicked` (events), `weekly_opened` (specials), `eat_opened` (restaurants),
