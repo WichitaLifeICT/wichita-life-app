@@ -20,12 +20,13 @@ import { WEB_URL } from '@/lib/referral';
  */
 export default function NearMe() {
   const theme = useTheme();
-  const { from, show } = useLocalSearchParams<{ from?: string; show?: string }>();
+  const { from, show, style } = useLocalSearchParams<{ from?: string; show?: string; style?: string }>();
   const id = posthog?.getDistinctId();
   const src = `${WEB_URL}/map/?${new URLSearchParams({
     from: from || 'explore',
-    // The tab to open on (lights, eat…), from a map/?show= link.
+    // The tab to open on (lights, eat…) and the map look (light, dark), from a map/?show=…&style=… link.
     ...(show && /^[a-z]+$/.test(show) ? { show } : {}),
+    ...(style && /^[a-z]+$/.test(style) ? { style } : {}),
     ...(id ? { ph: id } : {}),
     ...(Platform.OS === 'web' ? {} : { inapp: '1' }),
   })}`;
