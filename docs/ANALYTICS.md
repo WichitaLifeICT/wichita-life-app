@@ -116,7 +116,12 @@ false). Every map event has `map_from` (app, link or what the app passed).
 
 | Event | When | Properties |
 |---|---|---|
-| `map_opened` | The map loads | `tab` (the tab it opened on), `listings` |
+| `map_opened` | The map loads | `tab` (the tab it opened on), `listings`, `member` (signed in) |
+| `map_wall_shown` | Signed out, a members-only tab shows "Free for Wichita Life members" (every tab but the holiday lights) | `tab` |
+| `map_wall_sign_in_tapped` | Taps Sign in free on it | `tab` |
+| `map_wall_lights_tapped` | Taps "Or see the Christmas lights map" on it | `tab` |
+| `map_signup_prompt_shown` | Signed out, after opening 3 pins: the sign-up card with this week's giveaway (once a day) | `giveaway`, `tab` |
+| `map_signup_prompt_tapped` / `map_signup_prompt_dismissed` | Taps Sign up free / ✕ on it | `tab` |
 | `map_tab_changed` | Taps a tab (tonight = Today, tomorrow, weekend, week, now, drinks, eat, do, lights) | `tab` |
 | `map_filter_changed` | Taps a chip in the second row | `tab`, `pick` (sports, mexican, local, today, shows, * for Anything…), `on` |
 | `lights_opened` | Taps Directions or Website on a holiday lights pin (the lights tab only shows in season) | `light_id`, `title`, `area` (shows, wichita, nearby), `action` (directions, website), `from` (map) |
