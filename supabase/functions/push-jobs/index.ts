@@ -98,17 +98,36 @@ const dayName = (d: Date, timeZone = TZ) => new Intl.DateTimeFormat('en-US', { t
 /** These members, minus anyone who turned this kind of notification off. */
 async function whoWants(column: 'reminders' | 'friends', ids: string[]) {
   const off = await forMembers<{ user_id: string }>(ids, (batch) =>
-    adminClient().from('notification_prefs').select('user_id').in('user_id', batch).eq(column, false),
+    adminClient().from('notification_prefs').select('user_id').in('user_id', batch).eq(column, false).order('user_id'),
   );
   const no = new Set(off.map((r) => r.user_id));
   return ids.filter((id) => !no.has(id));
 }
 
 /** Members who have this switch on. */
-async function membersWith(column: 'reminders' | 'weekend' | 'tonight') {
-  const { data, error } = await adminClient().from('notification_prefs').select('user_id').eq(column, true);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((p) => p.user_id as string);
+async function membersWith(column: 'reminders' | 'weekend' | 'tonight' | 'giveaways') {
+  const rows = await allRows<{ user_id: string }>(() =>
+    adminClient().from('notification_prefs').select('user_id').eq(column, true).order('user_id'),
+  );
+  return rows.map((p) => p.user_id);
+}
+
+// The database API returns at most 1,000 rows per request, so lists are read a page at a time.
+// Each query is ordered on a unique key so the pages don't overlap or skip.
+const PAGE = 500;
+type Pageable<T> = {
+  range: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>;
+};
+
+/** Every row a query matches, a page at a time. */
+async function allRows<T>(query: () => Pageable<T>) {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await query().range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if ((data ?? []).length < PAGE) return rows;
+  }
 }
 
 type AgendaItem = { title: string; at: string; day: string; path: string; plan: boolean };
@@ -128,7 +147,9 @@ async function agendaFor(ids: string[], fromDay: number, toDay: number) {
       .in('user_id', batch)
       .gte('event.starts_at', wichitaMidnight(fromDay).toISOString())
       .lt('event.starts_at', wichitaMidnight(toDay + 1).toISOString())
-      .eq('event.hidden', false),
+      .eq('event.hidden', false)
+      .order('user_id')
+      .order('event_id'),
   );
   for (const row of saved) {
     const e = (Array.isArray(row.event) ? row.event[0] : row.event) as { id: string; title: string; starts_at: string };
@@ -179,15 +200,18 @@ async function reminders() {
   const db = adminClient();
   const from = wichitaMidnight(1).toISOString();
   const to = wichitaMidnight(2).toISOString();
-  const { data, error } = await db
-    .from('saved_events')
-    .select('user_id, event_id, event:events!inner(id, title, starts_at, all_day, venue, hidden)')
-    .eq('remind', true)
-    .is('reminded_at', null)
-    .gte('event.starts_at', from)
-    .lt('event.starts_at', to)
-    .eq('event.hidden', false);
-  if (error) throw new Error(error.message);
+  const data = await allRows<{ user_id: string; event_id: string; event: unknown }>(() =>
+    db
+      .from('saved_events')
+      .select('user_id, event_id, event:events!inner(id, title, starts_at, all_day, venue, hidden)')
+      .eq('remind', true)
+      .is('reminded_at', null)
+      .gte('event.starts_at', from)
+      .lt('event.starts_at', to)
+      .eq('event.hidden', false)
+      .order('user_id')
+      .order('event_id'),
+  );
 
   // Meetups tomorrow that members are going to (not the waitlist).
   const { data: going, error: rsvpError } = await db
@@ -311,13 +335,15 @@ async function daily() {
   });
 }
 
-/** Rows for these member IDs, read in batches to keep the query string short. */
-async function forMembers<T>(ids: string[], read: (batch: string[]) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+/**
+ * Rows for these member IDs, read in batches to keep the query string short, and each batch a page at a
+ * time (a batch of members can have more than 1,000 rows, like giveaway entries).
+ */
+async function forMembers<T>(ids: string[], read: (batch: string[]) => Pageable<T>) {
   const rows: T[] = [];
   for (let i = 0; i < ids.length; i += 500) {
-    const { data, error } = await read(ids.slice(i, i + 500));
-    if (error) throw new Error(error.message);
-    rows.push(...(data ?? []));
+    const batch = ids.slice(i, i + 500);
+    rows.push(...(await allRows(() => read(batch))));
   }
   return rows;
 }
@@ -349,10 +375,10 @@ async function weekend() {
   };
 
   const profiles = await forMembers<{ id: string; interests: string[] }>(ids, (batch) =>
-    db.from('profiles').select('id, interests').in('id', batch),
+    db.from('profiles').select('id, interests').in('id', batch).order('id'),
   );
   const dismissed = await forMembers<{ user_id: string; event_id: string }>(ids, (batch) =>
-    db.from('dismissed_events').select('user_id, event_id').in('user_id', batch),
+    db.from('dismissed_events').select('user_id, event_id').in('user_id', batch).order('user_id').order('event_id'),
   );
   const hidden = new Set(dismissed.map((d) => `${d.user_id}/${d.event_id}`));
 
@@ -408,7 +434,7 @@ async function week() {
 
 async function members(ids: string[]) {
   return forMembers<{ id: string; interests: string[] }>(ids, (batch) =>
-    adminClient().from('profiles').select('id, interests').in('id', batch),
+    adminClient().from('profiles').select('id, interests').in('id', batch).order('id'),
   );
 }
 
@@ -456,7 +482,7 @@ async function interestsNudge() {
   const db = adminClient();
   const ids = await membersWith('reminders');
   const profiles = await forMembers<{ id: string; interests: string[] | null; interest_nudges: number }>(ids, (batch) =>
-    db.from('profiles').select('id, interests, interest_nudges').in('id', batch),
+    db.from('profiles').select('id, interests, interest_nudges').in('id', batch).order('id'),
   );
   const due = profiles.filter((p) => !(p.interests ?? []).length && p.interest_nudges < MAX_INTEREST_NUDGES);
   if (!due.length) return { members: 0, sent: 0, removed: 0 };
@@ -496,18 +522,28 @@ async function giveawayNudge() {
   if (error) throw new Error(error.message);
   if (!g) return { skipped: 'no giveaway that has run a day yet' };
 
-  const { data: prefs, error: prefsError } = await db.from('notification_prefs').select('user_id').eq('giveaways', true);
-  if (prefsError) throw new Error(prefsError.message);
-  const optedIn = (prefs ?? []).map((p) => p.user_id as string);
+  const optedIn = await membersWith('giveaways');
   const entries = await forMembers<{ user_id: string; giveaway_id: string }>(optedIn, (batch) =>
-    db.from('giveaway_entries').select('user_id, giveaway_id').in('user_id', batch),
+    db
+      .from('giveaway_entries')
+      .select('user_id, giveaway_id')
+      .in('user_id', batch)
+      .order('user_id')
+      .order('giveaway_id')
+      .order('kind'),
   );
   const enteredThis = new Set(entries.filter((e) => e.giveaway_id === g.id).map((e) => e.user_id));
   const candidates = [...new Set(entries.filter((e) => e.giveaway_id !== g.id).map((e) => e.user_id))].filter(
     (id) => !enteredThis.has(id),
   );
   const nudges = await forMembers<{ user_id: string; giveaway_id: string; sent_at: string }>(candidates, (batch) =>
-    db.from('giveaway_nudges').select('user_id, giveaway_id, sent_at').in('user_id', batch),
+    db
+      .from('giveaway_nudges')
+      .select('user_id, giveaway_id, sent_at')
+      .in('user_id', batch)
+      .order('user_id')
+      .order('giveaway_id')
+      .order('sent_at'),
   );
   // An hour of slack, so a nudge at noon three days ago counts as three days.
   const cutoff = now - NUDGE_GAP_DAYS * 86_400_000 + 3_600_000;
