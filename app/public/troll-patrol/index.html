@@ -85,6 +85,7 @@ const g = buf.getContext('2d', { alpha:false });
 g.imageSmoothingEnabled = false;
 
 let scale = 1;
+const wrap = document.getElementById('wrap');
 function resize(){
   // Fill the screen rather than snapping down to whole-number scales. Integer
   // scaling looks marginally cleaner but wasted up to half the viewport on
@@ -92,8 +93,11 @@ function resize(){
   const bar = document.getElementById('devbar');
   const barH = bar ? bar.offsetHeight : 0;
   const pad = 8;
-  const availW = window.innerWidth - pad;
-  const availH = window.innerHeight - barH - pad;
+  // Measure the game's own space (less its top padding). Inside the app the page can be laid out before
+  // the app's game screen has its final size; the ResizeObserver below re-measures when it does.
+  const top = parseFloat(getComputedStyle(wrap).paddingTop) || 0;
+  const availW = (wrap.clientWidth || window.innerWidth) - pad;
+  const availH = (wrap.clientHeight ? wrap.clientHeight - top : window.innerHeight - barH) - pad;
   scale = Math.min(availW / VW, availH / VH);
   // Whole-number scales keep world pixels perfectly square. Take one whenever
   // it costs less than 12% of the size — the crispness is worth more.
@@ -110,6 +114,7 @@ function resize(){
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', ()=>setTimeout(resize,120));
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(wrap);
 resize();
 
 /* -------------------------------- AUDIO ---------------------------------- */
