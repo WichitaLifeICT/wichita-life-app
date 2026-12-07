@@ -23,13 +23,13 @@ export type Place = {
 
 /** The cuisine chips, matching the groups sync-places assigns. */
 export const EAT_CATEGORIES: { id: string; label: string }[] = [
-  { id: 'mexican', label: '🌮 Mexican' },
+  { id: 'mexican', label: '🌮 Mexican & Latin' },
   { id: 'bbq', label: '🍖 BBQ' },
   { id: 'pizza', label: '🍕 Pizza' },
   { id: 'burgers', label: '🍔 Burgers' },
   { id: 'asian', label: '🍜 Asian' },
   { id: 'breakfast', label: '🥞 Breakfast' },
-  { id: 'coffee', label: '☕ Coffee' },
+  { id: 'coffee', label: '☕ Coffee & drinks' },
   { id: 'dessert', label: '🍦 Dessert' },
   { id: 'sandwiches', label: '🥪 Sandwiches' },
   { id: 'italian', label: '🍝 Italian' },
@@ -38,6 +38,8 @@ export const EAT_CATEGORIES: { id: string; label: string }[] = [
   { id: 'chicken', label: '🍗 Chicken' },
   { id: 'steak_seafood', label: '🥩 Steak & seafood' },
   { id: 'american', label: '🇺🇸 American' },
+  { id: 'international', label: '🌍 International' },
+  { id: 'bar', label: '🍺 Pubs & bar food' },
 ];
 
 const PLACE_FIELDS =

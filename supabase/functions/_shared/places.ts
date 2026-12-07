@@ -56,6 +56,11 @@ export const CATEGORIES: Record<string, string[]> = {
   dessert: ['ice_cream', 'dessert', 'frozen_yogurt', 'donut', 'cupcake', 'cake', 'pie', 'custard', 'bakery'],
   // Not "regional": mappers use it for regional Italian, Mexican… (FioRito came up as American).
   american: ['american', 'southern', 'soul_food', 'diner', 'comfort_food'],
+  // Cuisines without a group of their own (French, German, Ethiopian…), so they still turn up under a chip.
+  international: ['french', 'german', 'ethiopian', 'eritrean', 'african', 'somali', 'caribbean', 'jamaican', 'brazilian',
+    'argentinian', 'spanish', 'tapas', 'european', 'polish', 'russian', 'ukrainian', 'czech', 'bosnian', 'afghan'],
+  // Pubs, breweries and bar food (every pub is here; see categoriesFor).
+  bar: ['pub', 'bar', 'brewery', 'gastropub', 'sports_bar', 'beer'],
 };
 
 export function categoriesFor(kind: PlaceRow['kind'], cuisine: string[]) {
@@ -63,6 +68,7 @@ export function categoriesFor(kind: PlaceRow['kind'], cuisine: string[]) {
   for (const [cat, values] of Object.entries(CATEGORIES)) if (cuisine.some((c) => values.includes(c))) out.add(cat);
   if (kind === 'cafe') out.add('coffee');
   if (kind === 'dessert') out.add('dessert');
+  if (kind === 'pub') out.add('bar');
   return [...out];
 }
 
