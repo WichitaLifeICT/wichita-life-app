@@ -23,7 +23,7 @@
 
 import { adminClient, isCronRequest, json } from '../_shared/admin.ts';
 import { interestScore } from '../_shared/interests.ts';
-import { sendToMembers, sendToTopic, type PushMessage } from '../_shared/push.ts';
+import { ID_BATCH, sendToMembers, sendToTopic, type PushMessage } from '../_shared/push.ts';
 
 const TZ = 'America/Chicago';
 type Job =
@@ -336,13 +336,13 @@ async function daily() {
 }
 
 /**
- * Rows for these member IDs, read in batches to keep the query string short, and each batch a page at a
- * time (a batch of members can have more than 1,000 rows, like giveaway entries).
+ * Rows for these member IDs, read in batches of ID_BATCH to keep the request's address short enough to
+ * send, and each batch a page at a time (a batch of members can have more than 1,000 rows).
  */
 async function forMembers<T>(ids: string[], read: (batch: string[]) => Pageable<T>) {
   const rows: T[] = [];
-  for (let i = 0; i < ids.length; i += 500) {
-    const batch = ids.slice(i, i + 500);
+  for (let i = 0; i < ids.length; i += ID_BATCH) {
+    const batch = ids.slice(i, i + ID_BATCH);
     rows.push(...(await allRows(() => read(batch))));
   }
   return rows;

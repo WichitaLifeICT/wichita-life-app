@@ -18,11 +18,17 @@ export type SendLabel = { job: string; campaign?: string };
 type ExpoTicket = { status: 'ok' | 'error'; details?: { error?: string } };
 type Outgoing = PushMessage & { to: string; user: string };
 
+/**
+ * Member IDs per lookup. The IDs go in the request's address, and one with 500 of them (about 18,000
+ * characters) is too long to send: the Dec 3 weekend push failed that way. 150 keeps it near 6,000.
+ */
+export const ID_BATCH = 150;
+
 /** Push tokens for these members, looked up in batches to keep the query string short. */
 async function tokensFor(db: SupabaseClient, userIds: string[]) {
   const rows: { user_id: string; token: string }[] = [];
-  for (let i = 0; i < userIds.length; i += 500) {
-    const { data, error } = await db.from('push_tokens').select('user_id, token').in('user_id', userIds.slice(i, i + 500));
+  for (let i = 0; i < userIds.length; i += ID_BATCH) {
+    const { data, error } = await db.from('push_tokens').select('user_id, token').in('user_id', userIds.slice(i, i + ID_BATCH));
     if (error) throw new Error(error.message);
     rows.push(...(data ?? []));
   }
