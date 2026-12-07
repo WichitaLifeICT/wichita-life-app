@@ -3,10 +3,11 @@ import { View } from 'react-native';
 
 import { errorMessage } from '@/lib/format';
 import { AdminPage } from '@/components/admin-page';
-import { Button, Card, Chip, Field, T } from '@/components/ui';
+import { Button, Card, Chip, Field, PickerPill, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { getAdminGroups, groupPushAudience, pushAudience, sendGroupPush, sendPush, type PushTopic } from '@/lib/admin';
+import { getShopProducts } from '@/lib/api';
 import { INTERESTS } from '@/lib/interests';
 
 type Topic = Exclude<PushTopic, 'all'>;
@@ -41,6 +42,17 @@ export default function AdminPush() {
   const sendTopic: PushTopic = mode === 'all' ? 'all' : topic;
   const interests = useMemo(() => (mode === 'topic' ? audience : []), [mode, audience]);
 
+  // What a tap opens: the app, the shop, or one product (by its handle). A group push opens the group.
+  const [opens, setOpens] = useState('app');
+  const products = useQuery(() => getShopProducts().catch(() => []));
+  const opensOptions = [
+    { id: 'app', label: 'The app' },
+    { id: 'shop', label: 'The shop' },
+    ...(products.data ?? []).map((p) => ({ id: p.handle, label: p.title.replace(/\s+-\s+Custom Wichita Life Puzzle$/i, '') })),
+  ];
+  const opensPath =
+    opens === 'app' ? undefined : opens === 'shop' ? '/shop?from=push' : `/shop?product=${encodeURIComponent(opens)}&from=push`;
+
   // How many phones the current choice reaches, kept with what it was counted for so an old count never shows.
   const reachKey = mode === 'group' ? `group:${groupId ?? ''}` : `${sendTopic}:${interests.join(',')}`;
   const [reach, setReach] = useState<{ key: string; n: number }>();
@@ -68,7 +80,7 @@ export default function AdminPush() {
       if (mode === 'group' && !group) return;
       const r = group
         ? await sendGroupPush(group.id, title.trim(), body.trim(), { path: `/group/${group.slug}` })
-        : await sendPush(sendTopic, title.trim(), body.trim(), interests);
+        : await sendPush(sendTopic, title.trim(), body.trim(), interests, opensPath);
       setResult(`Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}.`);
       setTitle('');
       setBody('');
@@ -152,6 +164,17 @@ export default function AdminPush() {
           placeholder="Rocky Horror, Halloween Nights and 20 more things to do."
           style={{ minHeight: 70, textAlignVertical: 'top' }}
         />
+        {mode !== 'group' ? (
+          <View style={{ gap: Spacing.one }}>
+            <T variant="label">When tapped, open</T>
+            <View style={{ flexDirection: 'row' }}>
+              <PickerPill icon="👆" title="When tapped, open" value={opens} options={opensOptions} onChange={setOpens} />
+            </View>
+            {opens !== 'app' ? (
+              <T variant="small">Opens the Wichita Life shop{opens === 'shop' ? '' : ' on that product'} in the app.</T>
+            ) : null}
+          </View>
+        ) : null}
         <Button
           tone="red"
           label={sending ? 'Sending…' : confirm ? 'Tap again to send now' : 'Send'}

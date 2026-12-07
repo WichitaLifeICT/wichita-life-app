@@ -139,7 +139,8 @@ export type AnalyticsEvents = {
   /** Closed a staff announcement (it stays hidden on that phone or browser). */
   announcement_dismissed: { announcement_id: string };
   /** Opened the Wichita Life Shopify store. */
-  shop_opened: { from: 'explore' | 'account'; product?: string };
+  /** from: push (a staff push set to open the shop) or link (an app.wichitalifeict.com/shop link). */
+  shop_opened: { from: 'explore' | 'account' | 'push' | 'link'; product?: string };
   giveaway_entered: { giveaway_id: string };
   giveaway_bonus_started: { giveaway_id: string; kind: 'share' | 'newsletter' | 'save_event' | 'poll_vote' };
   meetup_rsvp: { meetup_id: string; status: 'going' | 'waitlist' | 'canceled' };

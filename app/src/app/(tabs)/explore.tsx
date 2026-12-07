@@ -31,6 +31,7 @@ import { shortDay } from '@/lib/format';
 import { openLink, openStory } from '@/lib/links';
 import { subscribeNewsletter } from '@/lib/member';
 import { getPolls } from '@/lib/polls';
+import { SHOP_URL } from '@/lib/shop';
 import type { Guide, Job, Post, ShopProduct } from '@/lib/types';
 
 const FILTERS: { id: 'all' | Post['kind']; label: string }[] = [
@@ -44,7 +45,6 @@ const FILTERS: { id: 'all' | Post['kind']; label: string }[] = [
 const PAGE = 5;
 const MORE = 10;
 const GUIDES_SHOWN = 5;
-const SHOP_URL = 'https://wichitalifeshop.myshopify.com/';
 // Only the most recent few of each newsletter are worth browsing.
 const KIND_LIMIT: Partial<Record<Post['kind'], number>> = { weekend: 5, daily: 5, deep: 10 };
 const KIND_LABEL = { ...Object.fromEntries(FILTERS.map((f) => [f.id, f.label])), guide: 'Guide' } as Record<Post['kind'], string>;

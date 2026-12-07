@@ -302,9 +302,14 @@ export async function setPostKind(postId: string, kind: PostKind) {
 /** 'all': Everyone with the app (every member with any of the other four on). */
 export type PushTopic = 'all' | 'daily' | 'giveaways' | 'weekend' | 'breaking';
 
-/** Sends to everyone with this topic on, or only those who picked one of these interests. */
-export async function sendPush(topic: PushTopic, title: string, body: string, interests: string[] = []) {
-  const { data, error } = await db().functions.invoke('send-push', { body: { topic, title, body, interests } });
+/**
+ * Sends to everyone with this topic on, or only those who picked one of these interests. `path` is the app
+ * screen a tap opens (e.g. "/shop"); without it a tap just opens the app.
+ */
+export async function sendPush(topic: PushTopic, title: string, body: string, interests: string[] = [], path?: string) {
+  const { data, error } = await db().functions.invoke('send-push', {
+    body: { topic, title, body, interests, ...(path ? { data: { path } } : {}) },
+  });
   if (error) {
     // The function explains refusals (like the weekly limit on deals) in its response body.
     const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
