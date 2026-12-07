@@ -1,10 +1,11 @@
 // Sends a push notification to everyone who opted in to a topic.
 // Called by staff (from Staff tools, with their Supabase session) or by a scheduled job.
-// Body: { "topic": "daily" | "giveaways" | "weekend" | "breaking", "title": "...", "body": "...", "data": { "path": "/win" },
+// Body: { "topic": "daily" | "giveaways" | "weekend" | "breaking" | "all", "title": "...", "body": "...", "data": { "path": "/win" },
 //         "interests": ["music", "food"] }  (optional: only members who picked one of these interests)
 // Or { "group": "<group id>", "title", "body", "data" } to send to a Wichita Life group's members (no topic).
 // Or { "entrants": "<giveaway id>" } to tell everyone who entered that giveaway to check who won (once per draw).
 // "giveaways" is Giveaways & deals: members opt in, and it can go out once a week.
+// "all" is Everyone with the app: every member with any topic on (staff only, each phone once).
 
 import { adminClient, cors, isCronRequest, json } from '../_shared/admin.ts';
 import { sendToGroup, sendToMembers, sendToTopic, TOPICS, type Topic } from '../_shared/push.ts';
@@ -25,7 +26,7 @@ Deno.serve(async (req) => {
   if (!(await isCronRequest(req)) && !(await isStaff(req))) return json({ error: 'Forbidden' }, 403);
 
   const { topic, title, body, data, interests, group, entrants } = (await req.json()) as {
-    topic?: Topic;
+    topic?: Topic | 'all';
     group?: string;
     entrants?: string;
     title: string;
@@ -49,7 +50,7 @@ Deno.serve(async (req) => {
   }
   try {
     if (group) return json(await sendToGroup(db, group, { title, body, data }));
-    if (!topic || !TOPICS.includes(topic)) return json({ error: 'topic or group is required' }, 400);
+    if (!topic || (topic !== 'all' && !TOPICS.includes(topic))) return json({ error: 'topic or group is required' }, 400);
     // Staff sends are labeled "staff_<topic>" with their title, so each one shows separately on the dashboard.
     return json(
       await sendToTopic(db, topic, { title, body, data }, Array.isArray(interests) ? interests : [], {

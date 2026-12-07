@@ -10,6 +10,11 @@ import { getAdminGroups, groupPushAudience, pushAudience, sendGroupPush, sendPus
 import { INTERESTS } from '@/lib/interests';
 
 const TOPICS: { id: PushTopic; label: string; sub: string }[] = [
+  {
+    id: 'all',
+    label: 'All',
+    sub: 'Everyone with the app and notifications on (anyone who turned every topic off is left out). Use it sparingly, and use Giveaways & deals for promotions.',
+  },
   { id: 'daily', label: 'Today in Wichita', sub: 'Members who opted in to the 8am push' },
   { id: 'weekend', label: 'Your weekend', sub: 'Members with the Thursday weekend push on' },
   {

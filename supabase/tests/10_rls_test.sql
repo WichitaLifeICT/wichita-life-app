@@ -467,8 +467,24 @@ do $$ begin
   if public.push_audience('weekend', '{music}') <> 1 then raise exception 'interest audience wrong'; end if;
   if public.push_audience('weekend', '{food}') <> 0 then raise exception 'interest audience not filtered'; end if;
   if public.push_audience('breaking', '{}') <> 0 then raise exception 'topic audience not filtered'; end if;
+  if public.push_audience('all', '{music}') <> 1 then raise exception 'everyone audience ignored interests'; end if;
+  if public.push_audience('all', '{}') < public.push_audience('weekend', '{}') then raise exception 'everyone audience smaller than a topic'; end if;
 end $$;
 reset role;
+-- "Everyone with the app" never reaches a member who turned every topic off (rolled back after).
+do $$ declare everyone int; who uuid; begin
+  everyone := public.push_audience('all', '{}');
+  select t.user_id into who from public.push_tokens t join public.notification_prefs n using (user_id) limit 1;
+  if who is null then raise exception 'test needs a member with a phone'; end if;
+  begin
+    update public.notification_prefs set daily = false, weekend = false, giveaways = false, breaking = false where user_id = who;
+    if public.push_audience('all', '{}') <> everyone - (select count(*) from public.push_tokens where user_id = who) then
+      raise exception 'everyone audience reached someone with every topic off';
+    end if;
+    raise exception 'undo';
+  exception when others then if sqlerrm <> 'undo' then raise; end if;
+  end;
+end $$;
 
 -- Voting during a giveaway earns +1 entry once, but members can't add it themselves
 set role authenticated;

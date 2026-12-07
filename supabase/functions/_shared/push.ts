@@ -63,24 +63,52 @@ async function deliver(db: SupabaseClient, messages: Outgoing[], label: SendLabe
   return { sent, removed: dead.length };
 }
 
+// The database API returns at most 1,000 rows per request, so member lists are read a page at a time.
+const PAGE = 500;
+
 /** Members who picked any of these interests (on the welcome screens or Account page). */
 async function membersInterestedIn(db: SupabaseClient, interests: string[]) {
-  const { data, error } = await db.from('profiles').select('id').overlaps('interests', interests);
-  if (error) throw new Error(error.message);
-  return new Set((data ?? []).map((p) => p.id as string));
+  const ids = new Set<string>();
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await db
+      .from('profiles')
+      .select('id')
+      .overlaps('interests', interests)
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    for (const p of data ?? []) ids.add(p.id as string);
+    if ((data ?? []).length < PAGE) return ids;
+  }
 }
 
-/** Sends one message to everyone who turned this topic on, optionally only those with one of these interests. */
+/** Members with this topic on; 'all' is anyone with any topic on. */
+async function membersWithTopic(db: SupabaseClient, topic: Topic | 'all') {
+  const ids: string[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const query = db.from('notification_prefs').select('user_id');
+    const { data, error } = await (topic === 'all' ? query.or(TOPICS.map((t) => `${t}.eq.true`).join(',')) : query.eq(topic, true))
+      .order('user_id')
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    ids.push(...(data ?? []).map((p) => p.user_id as string));
+    if ((data ?? []).length < PAGE) return ids;
+  }
+}
+
+/**
+ * Sends one message to everyone who turned this topic on, optionally only those with one of these interests.
+ * 'all' (Staff tools: Everyone with the app) is everyone with any topic on, so someone who turned them all
+ * off still hears nothing.
+ */
 export async function sendToTopic(
   db: SupabaseClient,
-  topic: Topic,
+  topic: Topic | 'all',
   message: PushMessage,
   interests: string[] = [],
   label: SendLabel = { job: topic, campaign: message.title },
 ) {
-  const { data: prefs, error } = await db.from('notification_prefs').select('user_id').eq(topic, true);
-  if (error) throw new Error(error.message);
-  let ids = (prefs ?? []).map((p) => p.user_id as string);
+  let ids = await membersWithTopic(db, topic);
   if (interests.length) {
     const interested = await membersInterestedIn(db, interests);
     ids = ids.filter((id) => interested.has(id));
