@@ -14,6 +14,7 @@ import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
 import type { GuideItem } from '@/lib/types';
+import { useWebTitle } from '@/lib/web-title';
 
 /**
  * A local guide written for the app (guides with source 'app'): sections of places, each with a note,
@@ -25,6 +26,7 @@ export default function GuideScreen() {
   const track = useTrack();
   const q = useQuery(() => getGuide(slug), [slug]);
   const guide = q.data;
+  useWebTitle(guide?.title);
   const [note, setNote] = useState<string>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
 

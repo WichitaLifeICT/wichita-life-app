@@ -1,0 +1,16 @@
+# Wichita Life web app. Search engines and AI answer engines are welcome to read the public pages.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /auth-callback
+Disallow: /sign-in
+Disallow: /f/
+Disallow: /p/
+Disallow: /plans
+Disallow: /report/
+Disallow: /add-to-plan
+Disallow: /my-feedback
+Disallow: /friends
+
+Sitemap: https://app.wichitalifeict.com/sitemap.xml

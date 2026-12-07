@@ -23,6 +23,7 @@ import { eventSentToMe, markEventSeen } from '@/lib/friends';
 import { bumpInterest, interestedLabel, useInterestCount } from '@/lib/interest';
 import { getSavedEventIds, setEventSaved } from '@/lib/member';
 import { enablePush, getPushPermission } from '@/lib/push';
+import { useWebTitle } from '@/lib/web-title';
 
 export default function EventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -30,6 +31,7 @@ export default function EventDetail() {
   const track = useTrack();
   const q = useQuery(() => getEvent(id), [id]);
   const e = q.data;
+  useWebTitle(e?.title);
   const { session, profile } = useAuth();
   const isStaff = !!profile && profile.role !== 'member';
   const requireSignIn = useRequireSignIn();

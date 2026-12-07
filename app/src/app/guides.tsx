@@ -9,12 +9,14 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { getGuides } from '@/lib/api';
+import { useWebTitle } from '@/lib/web-title';
 
 /** Every Wichita Life guide in the app (Explore shows the first few). Each opens on its own screen. */
 export default function GuidesScreen() {
   const theme = useTheme();
   const track = useTrack();
   const q = useQuery(() => getGuides());
+  useWebTitle('Wichita local guides');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
 
   return (

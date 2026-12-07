@@ -3,33 +3,35 @@
   "title": "Best Donuts in Wichita",
   "summary": "Local donut shops around Wichita, from classic glazed and fritters to Mexican pan dulce and layered doughnuts. For anyone planning a weekend donut run.",
   "image_url": "https://wichitalifeict.com/wp-content/uploads/2021/12/Wichita-Donuts.jpeg",
-  "old_slugs": ["best-donuts-wichita"],
+  "old_slugs": [
+    "best-donuts-wichita"
+  ],
   "sections": [
     {
       "title": "Central Wichita",
       "items": [
         {
           "name": "Paradise Donuts",
-          "note": "Light, airy yeast donuts; also on West Maple.",
+          "note": "Downtown on East Douglas, with a second shop on West Maple.",
           "address": "612 E Douglas Ave, Wichita, KS 67202",
           "url": "https://www.instagram.com/paradisedonutswichita/",
           "link_label": "Instagram"
         },
         {
           "name": "The Donut Palace",
-          "note": "Kolaches and apple fritters in a former Sonic on North Broadway.",
+          "note": "Donut shop on North Broadway.",
           "address": "1235 N Broadway, Wichita, KS 67214",
           "url": "https://www.instagram.com/donutpalace.wichita/",
           "link_label": "Instagram"
         },
         {
           "name": "Jack's North Hi Donuts",
-          "note": "Small walk-up shop known for blueberry donuts and apple fritters.",
+          "note": "Neighborhood donut shop on West 13th Street.",
           "address": "603 W 13th St N, Wichita, KS 67203"
         },
         {
           "name": "Juarez Bakery",
-          "note": "Mexican bakery for pan dulce and tres leches cake.",
+          "note": "Mexican bakery on North Waco.",
           "address": "1068 N Waco Ave, Wichita, KS 67203",
           "url": "https://www.facebook.com/Juarez-Bakery-Ofcl-1500069133650450/",
           "link_label": "Facebook"
@@ -41,19 +43,19 @@
       "items": [
         {
           "name": "LaMar's Donuts and Coffee",
-          "note": "A big rotating lineup of donuts and fritters; also on North Rock Road.",
+          "note": "Shops on West 21st Street and North Rock Road.",
           "address": "10051 W 21st St N Ste 103, Wichita, KS 67205",
           "url": "https://www.lamars.com/locations/kansas/wichita"
         },
         {
           "name": "Parlor Doughnuts",
-          "note": "Layered doughnuts and coffee in the old Hurts Donut building.",
+          "note": "Layered doughnuts and coffee on West 21st Street.",
           "address": "7010 W 21st St N, Wichita, KS 67205",
           "url": "https://www.parlordoughnuts.com/shops/wichita-ks"
         },
         {
           "name": "Sugar Shak Daylight Donuts",
-          "note": "Classic donuts, plus biscuits and gravy and sausage rolls.",
+          "note": "Daylight Donuts shop on North Tyler.",
           "address": "2121 N Tyler Rd Ste 113, Wichita, KS 67212",
           "url": "https://www.facebook.com/sugarshakdaylightdonuts/",
           "link_label": "Facebook"
@@ -65,20 +67,20 @@
       "items": [
         {
           "name": "Prairie Donuts",
-          "note": "Known for apple fritters; go early before favorites sell out.",
+          "note": "Donut shop on South Rock Road.",
           "address": "1652 S Rock Rd, Wichita, KS 67207",
           "url": "https://www.facebook.com/p/Prairie-Donuts-100067097790757/",
           "link_label": "Facebook"
         },
         {
           "name": "Winchell's Donut House",
-          "note": "Old-school donut house for bear claws, eclairs and apple fritters.",
+          "note": "Donut shop on West Pawnee.",
           "address": "1205 W Pawnee St, Wichita, KS 67213",
           "url": "https://winchells.com/"
         },
         {
           "name": "Derby Donut",
-          "note": "Locally owned, with sausage rolls and breakfast pockets alongside the donuts.",
+          "note": "Derby's own donut shop.",
           "address": "1710 E Madison Ave Ste 300, Derby, KS 67037",
           "url": "https://www.facebook.com/DerbyDonut",
           "link_label": "Facebook"

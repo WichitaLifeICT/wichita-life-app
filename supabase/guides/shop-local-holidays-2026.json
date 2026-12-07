@@ -3,7 +3,10 @@
   "title": "Shop Local Wichita: Holiday Gift Guide 2026",
   "summary": "Local Wichita shops and makers for this year's Christmas list, from Wichita gear and handmade goods to books, clothing and jewelry.",
   "image_url": "https://wichitalifeict.com/wp-content/uploads/2022/12/2022-Wichita-Shop-Local-Holiday-Guide.png",
-  "old_slugs": ["shop-local-wichita-holiday-shopping-guide-2022", "christmas-gifts-wichita"],
+  "old_slugs": [
+    "shop-local-wichita-holiday-shopping-guide-2022",
+    "christmas-gifts-wichita"
+  ],
   "sections": [
     {
       "title": "Wichita gear and local makers",
@@ -39,7 +42,7 @@
         },
         {
           "name": "Lucinda's",
-          "note": "Gifts, clothing, jewelry and home accessories in Old Town Square.",
+          "note": "Gift shop in Old Town Square.",
           "address": "329 N Mead St, Wichita, KS 67202",
           "url": "https://lucindas.net"
         }
@@ -62,7 +65,7 @@
         },
         {
           "name": "Fartleks",
-          "note": "Running shoes, gear and accessories for the runner on your list, plus a smoothie bar.",
+          "note": "Running store in Delano.",
           "address": "535 W Douglas Ave #130, Wichita, KS 67213",
           "url": "https://www.fartleksict.com"
         }
@@ -79,7 +82,7 @@
         },
         {
           "name": "The Burrow",
-          "note": "Collectibles, games, shirts and mugs for sci-fi, fantasy and anime fans.",
+          "note": "Collectibles and games on South Rock Road.",
           "address": "180 S Rock Rd #200, Wichita, KS 67207",
           "url": "https://www.facebook.com/theburrowstore/",
           "link_label": "Facebook"

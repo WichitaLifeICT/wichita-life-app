@@ -7,7 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { PostHogProvider, PostHogSurveyProvider } from 'posthog-react-native';
 import { useEffect, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { CrashScreen } from '@/components/crash-screen';
 import { GetAppBar } from '@/components/get-app-bar';
@@ -43,6 +43,8 @@ function ScreenTracker() {
   const { id } = useGlobalSearchParams<{ id?: string }>();
   useEffect(() => {
     posthog?.screen(pathname, id ? { id } : undefined);
+    // Web: back to the plain title; guide and event pages set their own (useWebTitle).
+    if (Platform.OS === 'web') document.title = 'Wichita Life';
   }, [pathname, id]);
   return null;
 }

@@ -35,7 +35,8 @@
         });
         setTimeout(function () {
           var root = document.getElementById('root');
-          if (!root || root.children.length) return;
+          // Pages arrive with their content already in #root (netlify/edge-functions/seo.ts); the app replaces it.
+          if (!root || (root.children.length && !root.querySelector('[data-prerender]'))) return;
           var ios = /OS (\d+)_(\d+)/.exec(navigator.userAgent);
           var old = ios && Number(ios[1]) < 14;
           document.body.style.overflow = 'auto';

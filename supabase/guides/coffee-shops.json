@@ -3,7 +3,10 @@
   "title": "Local Coffee Shops in Wichita",
   "summary": "Wichita's own coffee shops, from Delano cafés to East Douglas roasters. No national chains here, just local spots worth a stop.",
   "image_url": "https://wichitalifeict.com/wp-content/uploads/2020/10/Best-Coffee-Shops-in-Wichita.png",
-  "old_slugs": ["18-best-coffee-shops-in-wichita", "wichitas-favorite-coffee-shops"],
+  "old_slugs": [
+    "18-best-coffee-shops-in-wichita",
+    "wichitas-favorite-coffee-shops"
+  ],
   "sections": [
     {
       "title": "Downtown, Delano and Riverside",
@@ -29,7 +32,7 @@
         },
         {
           "name": "Riverside Bohemian",
-          "note": "The old R Coffee House spot in Riverside, now pouring coffee next to house-made scones and pie.",
+          "note": "Coffee shop in Riverside, in the old R Coffee House spot.",
           "address": "1144 N Bitting Ave, Wichita, KS 67203",
           "url": "https://www.facebook.com/p/Riverside-Bohemian-Wichita-61578763796198/",
           "link_label": "Facebook"
@@ -54,12 +57,12 @@
         },
         {
           "name": "Il Primo Espresso Caffe",
-          "note": "Longtime local favorite for espresso and breakfast croissants.",
+          "note": "Espresso bar on East Central.",
           "address": "6422 E Central Ave, Wichita, KS 67206"
         },
         {
           "name": "Java Villa Café",
-          "note": "Neighborhood shop known for scratch-made scones and homemade pie.",
+          "note": "Neighborhood coffee shop on East Harry.",
           "address": "7812 E Harry St, Wichita, KS 67207",
           "url": "https://www.facebook.com/javavillacafe/",
           "link_label": "Facebook"

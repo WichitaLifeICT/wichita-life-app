@@ -3,7 +3,9 @@
   "title": "Local Bookstores in Wichita",
   "summary": "Wichita's independent and used bookstores, from Delano to College Hill, for anyone who would rather browse a real shelf than scroll.",
   "image_url": "https://wichitalifeict.com/wp-content/uploads/2020/11/Local-Wichita-Bookstores.png",
-  "old_slugs": ["local-wichita-bookstores"],
+  "old_slugs": [
+    "local-wichita-bookstores"
+  ],
   "sections": [
     {
       "title": "New books",
@@ -23,7 +25,7 @@
         },
         {
           "name": "Left on Read",
-          "note": "Books by Black authors and other authors of color, inside the Revolutsia shipping-container center.",
+          "note": "Books by Black authors and other authors of color, at Revolutsia on East Central.",
           "address": "2721 E Central Ave, Suite 121, Wichita, KS 67214",
           "url": "https://www.leftonreadict.com/"
         }
