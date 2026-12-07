@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
 import { Button, Card, T } from '@/components/ui';
+import { LinkedText } from '@/components/linked-text';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -64,7 +65,7 @@ export function MeetupCard({
         <T variant="small">
           {shortDay(m.starts_at)} · {timeLabel(m.starts_at)} · {m.area}
         </T>
-        {m.description ? <T variant="small">{m.description}</T> : null}
+        {m.description ? <LinkedText variant="small">{m.description}</LinkedText> : null}
         <View style={styles.between}>
           <T variant="small" style={{ flex: 1 }}>
             Sign up on {url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]}
@@ -96,7 +97,7 @@ export function MeetupCard({
       <T variant="small">
         {shortDay(m.starts_at)} · {timeLabel(m.starts_at)} · {m.area}
       </T>
-      {m.description ? <T variant="small">{m.description}</T> : null}
+      {m.description ? <LinkedText variant="small">{m.description}</LinkedText> : null}
       <View style={{ flexDirection: 'row' }}>
         <AddToPlanButton kind="meetup" id={m.id} title={m.title} />
       </View>

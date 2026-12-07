@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AdminPage } from '@/components/admin-page';
+import { LinkedText } from '@/components/linked-text';
 import { Button, Card, Chip, ChipRow, Field, LoadState, T, Tag } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
@@ -100,7 +101,7 @@ function FeedbackCard({
         </T>
       </View>
       {/* Press and hold to copy (selectable text works without a new app build). */}
-      <T selectable>{f.message}</T>
+      <LinkedText selectable>{f.message}</LinkedText>
       {f.reply_email ? (
         <T variant="small" selectable>
           {f.reply_email}
@@ -113,9 +114,9 @@ function FeedbackCard({
           <T variant="small" color={Brand.navy}>
             You replied in the app · {relativeTime(r.created_at)}
           </T>
-          <T selectable color={Brand.navy}>
+          <LinkedText selectable color={Brand.navy}>
             {r.body}
-          </T>
+          </LinkedText>
         </View>
       ))}
       {f.can_reply ? (

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CATEGORY_LABEL, commentCount, LikeButton } from '@/components/thread-card';
 import { BackBar, Button, Card, Field, LoadState, Screen, T } from '@/components/ui';
+import { LinkedText } from '@/components/linked-text';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -93,7 +94,7 @@ export default function ThreadScreen() {
                 <T variant="heading" style={{ fontSize: 24, lineHeight: 30 }}>
                   {t.title}
                 </T>
-                {t.body ? <T>{t.body}</T> : null}
+                {t.body ? <LinkedText>{t.body}</LinkedText> : null}
                 {t.status === 'pending' ? (
                   <T variant="small" color={Brand.redText}>
                     In review: only you can see this until the Wichita Life team approves it.
@@ -183,7 +184,7 @@ export default function ThreadScreen() {
                         </Pressable>
                       ) : null}
                     </View>
-                    <T>{r.body}</T>
+                    <LinkedText>{r.body}</LinkedText>
                     {menuFor === r.id ? (
                       <View
                         style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>

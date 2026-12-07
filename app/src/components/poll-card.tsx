@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Field, Sticker, T } from '@/components/ui';
+import { LinkedText } from '@/components/linked-text';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -87,9 +88,9 @@ export function PollCard({
         {poll.question}
       </T>
       {poll.description ? (
-        <T variant="small" color={Brand.navy}>
+        <LinkedText variant="small" color={Brand.navy}>
           {poll.description}
-        </T>
+        </LinkedText>
       ) : null}
       <T variant="small" color={Brand.navy}>
         {poll.daily

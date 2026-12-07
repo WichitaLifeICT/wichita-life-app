@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { Button, Sticker, T } from '@/components/ui';
+import { LinkedText } from '@/components/linked-text';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTrack } from '@/lib/analytics';
 import { openLink } from '@/lib/links';
@@ -58,7 +59,7 @@ export function AnnouncementCard({ announcement: a }: { announcement: Announceme
           </T>
         </Pressable>
       </View>
-      {a.body ? <T color={Brand.navy}>{a.body}</T> : null}
+      {a.body ? <LinkedText color={Brand.navy}>{a.body}</LinkedText> : null}
       {a.cta_url ? (
         <View style={{ flexDirection: 'row' }}>
           <Button tone="navy" label={a.cta_label || 'Learn more'} onPress={go} />

@@ -7,6 +7,7 @@ import { FriendsCard } from '@/components/friends-card';
 import { loadMyMeetups, MeetupCard } from '@/components/meetup-card';
 import { BOARD_RULES, ThreadCard } from '@/components/thread-card';
 import { AppHeader, Button, Chip, ChipRow, LoadState, PressableCard, Screen, SectionHeader, Sticker, T } from '@/components/ui';
+import { LinkedText } from '@/components/linked-text';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -217,7 +218,7 @@ export default function MeetScreen() {
                   {CLUB_LABEL[c.category]}
                   {c.schedule ? ` · ${c.schedule}` : ''}
                 </T>
-                {c.description ? <T variant="small">{c.description}</T> : null}
+                {c.description ? <LinkedText variant="small">{c.description}</LinkedText> : null}
                 {d && nextLabel(c, d.todayKey) ? (
                   <T variant="small" color={theme.link} style={{ fontFamily: Fonts.display }}>
                     📅 Next: {nextLabel(c, d.todayKey)}
