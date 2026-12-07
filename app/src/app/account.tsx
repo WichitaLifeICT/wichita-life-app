@@ -302,6 +302,7 @@ export default function Account() {
                 { icon: '🗓️', label: 'My plans', onPress: () => router.push('/plans') },
                 { icon: '👋', label: 'Friends', onPress: () => router.push('/friends') },
                 { icon: '💬', label: 'Send feedback', onPress: () => router.push({ pathname: '/feedback', params: { from: 'account' } }) },
+                { icon: '📬', label: 'Your feedback & replies', onPress: () => router.push('/my-feedback') },
                 { icon: '🛍️', label: 'Wichita Life shop', onPress: openShop },
                 ...(profile && profile.role !== 'member'
                   ? [{ icon: '🛠️', label: 'Staff tools', onPress: () => router.push('/admin') }]

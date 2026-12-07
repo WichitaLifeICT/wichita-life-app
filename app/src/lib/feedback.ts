@@ -21,6 +21,17 @@ export async function sendFeedback(input: { kind: FeedbackKind; message: string;
   if (error) throw new Error(error.message);
 }
 
+export type FeedbackReply = { id: string; body: string; created_at: string };
+export type MyFeedback = { id: string; kind: FeedbackKind; message: string; created_at: string; replies: FeedbackReply[] };
+
+/** Your own feedback and Wichita Life's replies to it, newest conversation first (signed-in members). */
+export async function getMyFeedback(): Promise<MyFeedback[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc('my_feedback');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as MyFeedback[];
+}
+
 /** A Spotlight nomination goes to the same staff inbox as feedback, tagged as a nomination. */
 export function nominateSpotlight(input: { who: string; why: string; link?: string; contactEmail?: string }) {
   const lines = [`Nominee: ${input.who.trim()}`];

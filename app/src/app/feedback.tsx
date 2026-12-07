@@ -67,7 +67,11 @@ export default function Feedback() {
               <T variant="cardTitle">Thank you!</T>
               <T variant="small">
                 The Wichita Life team reads every note.{' '}
-                {session || email ? 'If we have a question, we’ll get back to you.' : ''}
+                {session
+                  ? 'If we reply, you’ll get a notification, and our reply shows under Your feedback & replies on your Account page.'
+                  : email
+                    ? 'If we have a question, we’ll get back to you.'
+                    : ''}
               </T>
               <Button tone="red" label="Back to the app" onPress={() => router.back()} />
             </Card>

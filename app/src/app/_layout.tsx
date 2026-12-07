@@ -136,6 +136,7 @@ export default function RootLayout() {
               <Stack.Screen name="guide/[slug]" />
               <Stack.Screen name="near-me" />
               <Stack.Screen name="shop" options={{ animation: 'none' }} />
+              <Stack.Screen name="my-feedback" />
               <Stack.Screen name="report/[code]" />
               <Stack.Screen name="plans/index" />
               <Stack.Screen name="plans/[id]" />

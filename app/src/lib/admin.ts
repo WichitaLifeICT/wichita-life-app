@@ -358,10 +358,33 @@ export type FeedbackItem = {
   created_at: string;
   sender_name: string;
   reply_email: string | null;
+  /** Sent by a signed-in member, so a reply can go to them in the app (with a notification). */
+  can_reply: boolean;
+  /** Replies sent in the app, oldest first. */
+  replies: { id: string; body: string; created_at: string }[];
 };
 
 export async function getFeedback(status: FeedbackStatus | 'all'): Promise<FeedbackItem[]> {
-  return check(await db().rpc('feedback_inbox', { want_status: status }));
+  const items = check(await db().rpc('feedback_inbox', { want_status: status })) as Omit<FeedbackItem, 'can_reply' | 'replies'>[];
+  if (!items.length) return [];
+  const ids = items.map((f) => f.id);
+  const members = new Set<string>();
+  const replies = new Map<string, FeedbackItem['replies']>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const batch = ids.slice(i, i + 150);
+    const [owners, sent] = await Promise.all([
+      db().from('feedback').select('id').in('id', batch).not('user_id', 'is', null),
+      db().from('feedback_replies').select('id, feedback_id, body, created_at').in('feedback_id', batch).order('created_at'),
+    ]);
+    for (const f of check(owners)) members.add(f.id);
+    for (const r of check(sent)) replies.set(r.feedback_id, [...(replies.get(r.feedback_id) ?? []), r]);
+  }
+  return items.map((f) => ({ ...f, can_reply: members.has(f.id), replies: replies.get(f.id) ?? [] }));
+}
+
+/** Reply in the app: the member gets a notification and sees it under Account → Your feedback & replies. */
+export async function addFeedbackReply(feedbackId: string, body: string) {
+  check(await db().from('feedback_replies').insert({ feedback_id: feedbackId, body: body.trim() }));
 }
 
 export async function setFeedbackStatus(id: string, status: FeedbackStatus) {

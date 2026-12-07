@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AdminPage } from '@/components/admin-page';
-import { Button, Card, Chip, ChipRow, LoadState, T, Tag } from '@/components/ui';
+import { Button, Card, Chip, ChipRow, Field, LoadState, T, Tag } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
-import { getFeedback, setFeedbackStatus, type FeedbackItem, type FeedbackStatus } from '@/lib/admin';
+import { addFeedbackReply, getFeedback, setFeedbackStatus, type FeedbackItem, type FeedbackStatus } from '@/lib/admin';
 import { relativeTime } from '@/lib/format';
 import { openLink } from '@/lib/links';
 
@@ -56,29 +56,101 @@ export default function AdminFeedback() {
         empty={q.data && !q.data.length ? (tab === 'new' ? 'No new feedback. Nice.' : 'Nothing here.') : undefined}
       />
       {q.data?.map((f) => (
-        <Card key={f.id} style={{ gap: Spacing.two }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
-            <Tag label={KIND[f.kind].label} tone={KIND[f.kind].tone} />
-            <T variant="small" selectable>
-              {f.sender_name} · {relativeTime(f.created_at)}
-              {f.screen ? ` · from ${f.screen}` : ''}
-              {f.platform ? ` · ${f.platform}` : ''}
-            </T>
-          </View>
-          {/* Press and hold to copy (selectable text works without a new app build). */}
-          <T selectable>{f.message}</T>
-          {f.reply_email ? (
-            <T variant="small" selectable>
-              {f.reply_email}
-            </T>
-          ) : null}
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-            {f.reply_email ? <Button small tone="navy" label="Reply by email" onPress={() => openLink(replyLink(f))} /> : null}
-            {f.status !== 'read' ? <Button small tone="ghost" label="Mark read" onPress={() => move(f.id, 'read')} /> : null}
-            {f.status !== 'done' ? <Button small tone="done" label="Done" onPress={() => move(f.id, 'done')} /> : null}
-          </View>
-        </Card>
+        <FeedbackCard key={f.id} f={f} onMove={move} onReplied={q.refresh} />
       ))}
     </AdminPage>
+  );
+}
+
+function FeedbackCard({
+  f,
+  onMove,
+  onReplied,
+}: {
+  f: FeedbackItem;
+  onMove: (id: string, status: FeedbackStatus) => void;
+  onReplied: () => void;
+}) {
+  const [reply, setReply] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const send = async () => {
+    setSending(true);
+    setError(undefined);
+    try {
+      await addFeedbackReply(f.id, reply);
+      setReply('');
+      onReplied();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <Card style={{ gap: Spacing.two }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' }}>
+        <Tag label={KIND[f.kind].label} tone={KIND[f.kind].tone} />
+        <T variant="small" selectable>
+          {f.sender_name} · {relativeTime(f.created_at)}
+          {f.screen ? ` · from ${f.screen}` : ''}
+          {f.platform ? ` · ${f.platform}` : ''}
+        </T>
+      </View>
+      {/* Press and hold to copy (selectable text works without a new app build). */}
+      <T selectable>{f.message}</T>
+      {f.reply_email ? (
+        <T variant="small" selectable>
+          {f.reply_email}
+        </T>
+      ) : null}
+      {f.replies.map((r) => (
+        <View
+          key={r.id}
+          style={{ backgroundColor: Brand.skyBlue, borderRadius: 12, padding: Spacing.two + 2, gap: 4, marginLeft: Spacing.three }}>
+          <T variant="small" color={Brand.navy}>
+            You replied in the app · {relativeTime(r.created_at)}
+          </T>
+          <T selectable color={Brand.navy}>
+            {r.body}
+          </T>
+        </View>
+      ))}
+      {f.can_reply ? (
+        <View style={{ gap: Spacing.one }}>
+          <Field
+            label="Reply in the app"
+            value={reply}
+            onChangeText={setReply}
+            placeholder="Thanks for the note! …"
+            multiline
+            maxLength={2000}
+            style={{ minHeight: 80, textAlignVertical: 'top' }}
+          />
+          <T variant="small">They get a notification, and your reply shows under Account → Your feedback & replies.</T>
+          {error ? (
+            <T variant="small" color={Brand.redText}>
+              {error}
+            </T>
+          ) : null}
+        </View>
+      ) : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+        {f.can_reply ? (
+          <Button
+            small
+            tone="red"
+            label={sending ? 'Sending…' : 'Send reply'}
+            disabled={sending || !reply.trim()}
+            onPress={send}
+          />
+        ) : null}
+        {f.reply_email ? <Button small tone="navy" label="Reply by email" onPress={() => openLink(replyLink(f))} /> : null}
+        {f.status !== 'read' ? <Button small tone="ghost" label="Mark read" onPress={() => onMove(f.id, 'read')} /> : null}
+        {f.status !== 'done' ? <Button small tone="done" label="Done" onPress={() => onMove(f.id, 'done')} /> : null}
+      </View>
+    </Card>
   );
 }

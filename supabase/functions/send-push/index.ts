@@ -6,6 +6,8 @@
 // Or { "entrants": "<giveaway id>" } to tell everyone who entered that giveaway to check who won (once per draw).
 // "giveaways" is Giveaways & deals: members opt in, and it can go out once a week.
 // "all" is Everyone with the app: every member with any topic on (staff only, each phone once).
+// Or { "reply": "<feedback reply id>" }, from the database when staff reply to feedback in the app
+// (private.notify, held overnight): tells the member who sent that feedback.
 
 import { adminClient, cors, isCronRequest, json } from '../_shared/admin.ts';
 import { sendToGroup, sendToMembers, sendToTopic, TOPICS, type Topic } from '../_shared/push.ts';
@@ -25,10 +27,11 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   if (!(await isCronRequest(req)) && !(await isStaff(req))) return json({ error: 'Forbidden' }, 403);
 
-  const { topic, title, body, data, interests, group, entrants } = (await req.json()) as {
+  const { topic, title, body, data, interests, group, entrants, reply } = (await req.json()) as {
     topic?: Topic | 'all';
     group?: string;
     entrants?: string;
+    reply?: string;
     title: string;
     body: string;
     data?: Record<string, unknown>;
@@ -37,6 +40,10 @@ Deno.serve(async (req) => {
   const db = adminClient();
   if (entrants) {
     const result = await tellEntrants(db, entrants);
+    return json(result, 'error' in result ? 400 : 200);
+  }
+  if (reply) {
+    const result = await tellReply(db, reply);
     return json(result, 'error' in result ? 400 : 200);
   }
   if (!title || !body) return json({ error: 'title and body are required' }, 400);
@@ -104,6 +111,32 @@ async function tellEntrants(
     });
     if (sent > 0) await db.from('giveaways').update({ entrants_notified_at: now }).eq('id', giveawayId);
     return { sent };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+/**
+ * "Wichita Life replied to your feedback", with the start of the reply; tapping it opens Your feedback, where
+ * the whole reply is. It's an answer to something they sent, so it doesn't depend on a notification topic.
+ */
+async function tellReply(db: ReturnType<typeof adminClient>, replyId: string): Promise<{ error: string } | { sent: number }> {
+  const { data: r, error } = await db
+    .from('feedback_replies')
+    .select('body, feedback:feedback!inner(user_id)')
+    .eq('id', replyId)
+    .maybeSingle();
+  if (error) return { error: error.message };
+  const feedback = (Array.isArray(r?.feedback) ? r.feedback[0] : r?.feedback) as { user_id: string | null } | undefined;
+  if (!r || !feedback?.user_id) return { error: 'No member to tell.' };
+  const text = (r.body as string).replace(/\s+/g, ' ').trim();
+  const message = {
+    title: 'Wichita Life replied to your feedback',
+    body: text.length > 150 ? `${text.slice(0, 147)}…` : text,
+    data: { topic: 'feedback', path: '/my-feedback' },
+  };
+  try {
+    return await sendToMembers(db, new Map([[feedback.user_id, message]]), { job: 'feedback_reply' });
   } catch (e) {
     return { error: (e as Error).message };
   }

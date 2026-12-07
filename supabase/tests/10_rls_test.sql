@@ -305,6 +305,61 @@ do $$ begin
 end $$;
 reset role;
 
+-- Feedback replies: staff answer members in the app (they get a push); members read only their own
+delete from net.requests;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ declare mine uuid := (select id from public.my_feedback() limit 1); begin
+  if mine is null or (select message from public.my_feedback() limit 1) <> 'Map is blank' then raise exception 'member cannot see own feedback'; end if;
+  begin
+    insert into public.feedback_replies (feedback_id, body) values (mine, 'Replying to myself');
+    raise exception 'member wrote a staff reply';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '55555555-5555-5555-5555-555555555555', false);
+insert into public.feedback_replies (feedback_id, body)
+  select id, 'Thanks Ana! Fixed in today''s update.' from public.feedback where message = 'Map is blank';
+do $$ begin
+  begin
+    insert into public.feedback_replies (feedback_id, body)
+      select id, 'Hello guest' from public.feedback where message = 'Add a live music tab please';
+    raise exception 'replied in the app to a guest (no account to tell)';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.feedback_replies (feedback_id, body, author_id)
+      select id, 'Signed as Ana', '11111111-1111-1111-1111-111111111111' from public.feedback where message = 'Map is blank';
+    raise exception 'staff reply signed as someone else';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.feedback_replies) <> 1 then raise exception 'staff cannot read replies'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select jsonb_array_length(replies) from public.my_feedback() where message = 'Map is blank') <> 1
+    then raise exception 'member cannot read the reply'; end if;
+  if (select replies -> 0 ->> 'body' from public.my_feedback() where message = 'Map is blank') <> 'Thanks Ana! Fixed in today''s update.'
+    then raise exception 'reply text wrong'; end if;
+  if exists (select 1 from public.feedback_replies) then raise exception 'member read the replies table directly'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if exists (select 1 from public.my_feedback() where message = 'Map is blank') then raise exception 'saw someone else''s feedback'; end if;
+end $$;
+reset role;
+do $$ begin
+  if not exists (select 1 from public.test_sent_pushes where body ->> 'job' = 'feedback_reply'
+                 and body ->> 'reply' = (select id::text from public.feedback_replies limit 1))
+    then raise exception 'reply did not notify the member'; end if;
+  if exists (select 1 from net.requests where body ->> 'job' = 'feedback_reply' and url not like '%/send-push')
+    then raise exception 'feedback reply push not sent by send-push'; end if;
+end $$;
+-- Held overnight like friend pushes: posted to send-push when the queue flushes at 8am.
+delete from net.requests;
+insert into private.push_queue (job, payload) values ('feedback_reply', '{"reply":"r-test"}');
+do $$ begin
+  perform private.flush_push_queue('2026-11-10 14:05+00');
+  if not exists (select 1 from net.requests where url like '%/send-push' and body ->> 'reply' = 'r-test') then raise exception 'held feedback reply not sent'; end if;
+end $$;
+
 -- Polls: vote once (changeable while open), results only after voting, suggestions wait for staff
 insert into public.polls (id, question, ends_at) values ('cccccccc-0000-0000-0000-000000000001', 'Best coffee?', now() + interval '7 days');
 insert into public.polls (id, question, starts_at, ends_at) values ('cccccccc-0000-0000-0000-000000000002', 'Best tacos?', now() - interval '9 days', now() - interval '2 days');
