@@ -701,14 +701,19 @@ end $$;
 -- Hand-corrected event fields survive a calendar sync
 insert into public.events (id, source, source_id, title, starts_at, all_day, url, synced_at)
   values ('eeeeeeee-0000-0000-0000-0000000000f1', 'wichitalife_events', 'lock-test', 'Tosca', '2026-10-30 05:00+00', true, 'https://x', now() - interval '1 hour');
-update public.events set starts_at = '2026-10-31 00:00+00', all_day = false, locked_fields = '{starts_at,all_day}'
+update public.events set starts_at = '2026-10-31 00:00+00', all_day = false, time_tbd = false,
+    url = 'https://venue.example/tosca', locked_fields = '{starts_at,all_day,time_tbd,url}'
   where id = 'eeeeeeee-0000-0000-0000-0000000000f1';
-update public.events set starts_at = '2026-10-30 05:00+00', all_day = true, title = 'Tosca!', synced_at = now()
+update public.events set starts_at = '2026-10-30 05:00+00', all_day = true, time_tbd = true, url = 'https://x',
+    title = 'Tosca!', synced_at = now()
   where id = 'eeeeeeee-0000-0000-0000-0000000000f1';
 do $$ begin
   if (select starts_at from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1') <> '2026-10-31 00:00+00'
     then raise exception 'sync overwrote a locked start time'; end if;
   if (select all_day from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1') then raise exception 'sync overwrote locked all_day'; end if;
+  if (select time_tbd from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1') then raise exception 'sync overwrote locked time_tbd'; end if;
+  if (select url from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1') <> 'https://venue.example/tosca'
+    then raise exception 'sync overwrote a locked link'; end if;
   if (select title from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1') <> 'Tosca!' then raise exception 'unlocked field not synced'; end if;
 end $$;
 delete from public.events where id = 'eeeeeeee-0000-0000-0000-0000000000f1';
