@@ -31,6 +31,8 @@ export async function getGuides(): Promise<Guide[]> {
   const { data, error } = await db()
     .from('guides')
     .select('id, slug, title, summary, image_url, url, position, updated_at, source')
+    // The app's own guides only; the website's guides stay on wichitalifeict.com.
+    .eq('source', 'app')
     .eq('active', true)
     .eq('archived', false)
     .order('position');

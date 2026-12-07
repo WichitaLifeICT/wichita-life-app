@@ -164,8 +164,8 @@ export default function ExploreScreen() {
           <View style={{ gap: Spacing.two }}>
             <SectionHeader
               title="Local guides"
-              action="All guides ↗"
-              onAction={() => openLink('https://wichitalifeict.com/guides')}
+              action="All guides"
+              onAction={() => router.push('/guides')}
             />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.guideRow}>
               {q.data.guides.slice(0, GUIDES_SHOWN).map((g) => (
@@ -185,11 +185,11 @@ export default function ExploreScreen() {
                   style={[styles.guideCard, styles.moreCard]}
                   accessibilityRole="link"
                   accessibilityLabel="More local guides"
-                  onPress={() => openLink('https://wichitalifeict.com/guides')}>
+                  onPress={() => router.push('/guides')}>
                   <T variant="cardTitle" color={theme.link}>
-                    More guides ↗
+                    More guides
                   </T>
-                  <T variant="small">{q.data.guides.length - GUIDES_SHOWN} more on wichitalifeict.com</T>
+                  <T variant="small">{q.data.guides.length - GUIDES_SHOWN} more</T>
                 </PressableCard>
               ) : null}
             </ScrollView>

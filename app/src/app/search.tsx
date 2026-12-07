@@ -61,6 +61,9 @@ export default function Search() {
     if (h.kind === 'weekly') return router.push({ pathname: '/special/[id]', params: { id: h.id } });
     if (h.kind === 'place') return h.url ? openLink(h.url) : openDirections({ title: h.title, venue: h.title, address: h.detail || null });
     if (h.kind === 'story') return openStory({ id: h.id });
+    // The app's own guides open on their screen in the app.
+    const guide = h.kind === 'guide' ? /^https:\/\/app\.wichitalifeict\.com\/guide\/([a-z0-9-]+)/.exec(h.url ?? '') : null;
+    if (guide) return router.push({ pathname: '/guide/[slug]', params: { slug: guide[1] } });
     if (h.url) openLink(h.url);
   };
 

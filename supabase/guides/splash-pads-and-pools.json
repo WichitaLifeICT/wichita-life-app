@@ -1,0 +1,74 @@
+{
+  "slug": "splash-pads-and-pools",
+  "title": "Splash Pads and Pools in Wichita",
+  "summary": "Where to cool off with the kids: the City of Wichita's free splash pads, its six public pools and a couple of options nearby. Pools and splash pads are open in summer and closed the rest of the year.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2021/06/Wichita-Pools.jpg",
+  "old_slugs": ["wichita-splash-pads-and-pools"],
+  "sections": [
+    {
+      "title": "Splash pads: downtown and north",
+      "intro": "City splash pads are free and open every day in summer, roughly May through September. No pets, and check the Wichita Park & Recreation app for closures before you go.",
+      "items": [
+        { "name": "Old Town Square", "note": "A downtown splash pad, handy before or after lunch in Old Town.", "address": "301 N Mead, Wichita, KS 67202",
+          "url": "https://www.wichita.gov/Facilities/Facility/Details/Old-Town-Plaza-40" },
+        { "name": "Central Riverside Park", "note": "The Celebration Plaza splash pad, open since 2004.", "address": "720 Nims, Wichita, KS 67203",
+          "url": "https://www.wichita.gov/Facilities/Facility/Details/Riverside-Central-Park-43" },
+        { "name": "Evergreen Park", "note": "Shares the park with a recreation center, library and playground.", "address": "2700 N Woodland Ave, Wichita, KS 67204",
+          "url": "https://www.wichita.gov/Facilities/Facility/Details/Evergreen-Park-36" },
+        { "name": "Fairmount Park", "note": "Near Wichita State, with a playground and restrooms by the fountains.", "address": "1647 N Yale, Wichita, KS 67218",
+          "url": "https://www.wichita.gov/facilities/facility/details/Fairmount-Park-37" }
+      ]
+    },
+    {
+      "title": "Splash pads: east side",
+      "items": [
+        { "name": "Edgemoor Park", "note": "Replaced the park's old pool and sits near a skate park and pickleball courts.", "address": "5815 E 9th St N, Wichita, KS 67208",
+          "url": "https://www.wichita.gov/facilities/facility/details/Edgemoor-Park-20" },
+        { "name": "Boston Park", "note": "Opened in 2021, with a playground and recreation center on site.", "address": "6655 E Zimmerly St, Wichita, KS",
+          "url": "https://www.wichita.gov/facilities/facility/details/Boston-Park-34" },
+        { "name": "W.B. Harrison Park", "note": "The city's newest splash pad, added in 2023.", "address": "1300 S Webb Rd, Wichita, KS 67207",
+          "url": "https://www.wichita.gov/facilities/facility/details/WB-Harrison-Park-14" }
+      ]
+    },
+    {
+      "title": "Splash pads: south and west",
+      "items": [
+        { "name": "Linwood Park South", "note": "Has its own parking lot right by the splash pad, plus a playground and StoryWalk.", "address": "1901 S Kansas, Wichita, KS 67211",
+          "url": "https://www.wichita.gov/Facilities/Facility/Details/Linwood-Park-South-39" },
+        { "name": "Osage Park", "note": "Pair it with the playground or the new outdoor fitness court.", "address": "2121 W 31st St S, Wichita, KS 67217",
+          "url": "https://www.wichita.gov/facilities/facility/details/Osage-Park-41" },
+        { "name": "Planeview Park", "address": "2819 Fees, Wichita, KS 67210",
+          "url": "https://www.wichita.gov/facilities/facility/details/Planeview-Park-42" },
+        { "name": "Buffalo Park", "note": "The west side's splash pad.", "address": "10201 Hardtner, Wichita, KS 67235",
+          "url": "https://www.wichita.gov/facilities/facility/details/Buffalo-Park-35" }
+      ]
+    },
+    {
+      "title": "City pools",
+      "intro": "The city's six outdoor pools open for the summer around Memorial Day. Lately they have run on a rotating schedule, so check the city's pool page for which ones are open that day.",
+      "items": [
+        { "name": "Aley Pool", "note": "Diving boards and a two-flume waterslide; the city swim team's meets are here.", "address": "1800 S Seneca St, Wichita, KS 67213",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" },
+        { "name": "College Hill Pool", "address": "304 S Circle Dr, Wichita, KS 67218",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" },
+        { "name": "Harvest Pool", "note": "The far west side's city pool.", "address": "9500 W Provincial Ln, Wichita, KS 67212",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" },
+        { "name": "McAfee Pool", "note": "A historic pool in McAdams Park, listed on the National Register of Historic Places.", "address": "1240 E 14th St N, Wichita, KS 67214",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" },
+        { "name": "Minisa Pool", "note": "In Minisa Park near the Little Arkansas River.", "address": "1350 N Jeanette, Wichita, KS 67203",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" },
+        { "name": "Orchard Pool", "address": "1062 N Clara, Wichita, KS 67212",
+          "url": "https://www.wichita.gov/611/Swimming-Pools" }
+      ]
+    },
+    {
+      "title": "Nearby and membership pools",
+      "items": [
+        { "name": "13th Street Sports Park (Andover)", "note": "Andover's city splash pad, opened in 2024 at its sports complex.",
+          "url": "https://www.andoverks.gov/835/13th-Street-Sports-Park" },
+        { "name": "Greater Wichita YMCA", "note": "Several locations have indoor pools and summer family water parks; check the Y for membership and guest options.",
+          "url": "https://ymcawichita.org" }
+      ]
+    }
+  ]
+}

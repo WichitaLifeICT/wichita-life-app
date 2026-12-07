@@ -1,0 +1,246 @@
+{
+  "slug": "live-music",
+  "title": "Live Music in Wichita",
+  "summary": "Where to hear live music around Wichita, from arena shows and ballrooms to blues bars and brewery patios. Each link goes to the venue's own calendar or page, where lineups are posted first.",
+  "image_url": "https://wichitalifeict.com/brand/wl-logo.png",
+  "old_slugs": ["live-music-in-wichita"],
+  "sections": [
+    {
+      "title": "Big stages and concert venues",
+      "intro": "Touring acts, ticketed shows and the big nights out.",
+      "items": [
+        {
+          "name": "The Cotillion",
+          "note": "Wichita's classic ballroom for touring rock, country and tribute shows.",
+          "url": "https://thecotillion.com/events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Orpheum Theatre",
+          "note": "Restored historic theater downtown that books concerts and comedy.",
+          "address": "200 N Broadway St, Wichita, KS 67202",
+          "url": "https://wichitaorpheum.com/events/concerts",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Century II",
+          "note": "The blue dome downtown, used for big concerts and touring productions.",
+          "address": "225 W Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.century2.com/events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Heartland Credit Union Arena",
+          "note": "Park City's arena, once known as Hartman Arena, for concerts and big events.",
+          "url": "https://www.heartlandcreditunionarena.com/events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Kansas Star Casino",
+          "note": "Arena headliners plus smaller casino shows in Mulvane.",
+          "url": "https://kansasstar.boydgaming.com/entertain/entertainment-calendar",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "WAVE",
+          "note": "Old Town venue with indoor and outdoor stages for touring and local acts.",
+          "url": "https://waveict.com/calendar/",
+          "link_label": "Calendar"
+        }
+      ]
+    },
+    {
+      "title": "Rock clubs and late-night stages",
+      "intro": "Smaller rooms for local bands and touring acts. Several of these post shows only on Facebook, so check there before you head out.",
+      "items": [
+        {
+          "name": "John Barleycorn's",
+          "note": "Pub with a steady run of ticketed shows.",
+          "url": "https://barleycornswichita.com/events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Brickyard",
+          "note": "Old Town patio and stage.",
+          "url": "https://publicbrickyard.com/oldtownwichitalivemusic/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Ninth Floor",
+          "note": "Club with a full calendar of shows.",
+          "url": "https://ninthfloorwichita.com/events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Kirby's Beer Store",
+          "note": "Tiny dive near WSU with a long history of local and touring bands.",
+          "url": "https://kirbysbeerstore.com/events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "The Red Shed Music Venue",
+          "note": "Music venue that posts its lineup on Facebook.",
+          "url": "https://www.facebook.com/redshedmusicvenue/events/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "The JukeBox",
+          "note": "Check Facebook for who's playing.",
+          "url": "https://www.facebook.com/JukeBox.ict",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "The Furnace",
+          "note": "Check Facebook for who's playing.",
+          "url": "https://www.facebook.com/61566573374682",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Tribal Roots Warehouse",
+          "note": "Warehouse space that hosts shows and events.",
+          "url": "https://www.facebook.com/TribalRootsCollective",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Wichita Union Stockyards",
+          "note": "Event space that hosts shows.",
+          "url": "https://www.facebook.com/wichitaunionstockyards/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "Country and dance halls",
+      "items": [
+        {
+          "name": "Gilley's",
+          "note": "Country bar and dance hall with live bands on the calendar most weeks.",
+          "address": "1500 E 77th St N, Park City, KS 67147",
+          "url": "https://playgilleys.com/events-calendar/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Sheets Creek Saloon",
+          "note": "Saloon with live music.",
+          "url": "https://sheetscreek.com/"
+        }
+      ]
+    },
+    {
+      "title": "Jazz, blues and listening rooms",
+      "intro": "Smaller rooms for jazz, blues and acoustic sets.",
+      "items": [
+        {
+          "name": "Walker's Jazz Lounge",
+          "note": "Small jazz room inside Somewhere Works.",
+          "url": "https://tickets.walkersjazzlounge.com/",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "Mort's Martini & Cigar Bar",
+          "note": "Old Town martini bar with frequent live music; lineups mostly go up on social media.",
+          "url": "https://mortswichita.com/wichita-mort-s-martini-and-cigar-bar-events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Dockum",
+          "note": "Downtown speakeasy with live music nights.",
+          "url": "https://www.facebook.com/DockumWichita/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Artichoke Sandwichbar",
+          "note": "Sandwich shop and longtime home for blues and roots music, with two locations.",
+          "url": "https://artichokesandwichbar.com/#music",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Shamrock Lounge",
+          "note": "Blues bar that posts its shows on Facebook.",
+          "url": "https://www.facebook.com/ShamrockLoungeICT/events/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Jerry's Bar & Grill",
+          "note": "Blues and local bands.",
+          "url": "https://www.facebook.com/JerrysBarandGrill/events/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Rusty Nail",
+          "note": "Bar with regular live music.",
+          "url": "https://www.therustynailict.com/events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Wichita Blues Society",
+          "note": "Not a venue, but its calendar tracks blues shows all over town.",
+          "url": "https://wichitablues.org/event-calendar",
+          "link_label": "Calendar"
+        }
+      ]
+    },
+    {
+      "title": "Breweries, patios and neighborhood bars",
+      "intro": "Lower-key shows, many with no cover. Check the calendar before you go.",
+      "items": [
+        {
+          "name": "Wichita Brewing Co.",
+          "note": "Brewery stage in Delano with regular live music.",
+          "url": "https://www.wichitabrew.com/events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "The Monarch",
+          "note": "Delano bar with a live music lineup.",
+          "url": "https://monarchwichita.com/live-music/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Hopping Gnome Brewing",
+          "note": "Brewery with live music mixed into its events calendar.",
+          "url": "https://www.hoppinggnome.com/events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Central Standard Brewing",
+          "note": "Brewery with live music now and then.",
+          "url": "https://www.centralstandardbrewing.com/"
+        },
+        {
+          "name": "Candle Club",
+          "note": "East-side club with a full schedule of live music.",
+          "address": "6135 E 13th St N, Wichita, KS 67208",
+          "url": "https://candleclubwichita.com/live-entertainment-and-events",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Pumphouse",
+          "note": "Old Town bar with live music.",
+          "url": "https://www.pumphousewichita.com/"
+        },
+        {
+          "name": "O'Larney's Pub & Rooftop",
+          "note": "Irish pub with a rooftop and live music.",
+          "url": "https://olarneys.com/"
+        },
+        {
+          "name": "Halagains",
+          "note": "Bar with live music.",
+          "url": "https://halagains.com/"
+        },
+        {
+          "name": "Douglas Social",
+          "note": "Bar with live music; check Instagram for who's playing.",
+          "url": "https://www.instagram.com/douglassocial",
+          "link_label": "Instagram"
+        },
+        {
+          "name": "Greater Grounds Coffee",
+          "note": "Coffee shop with occasional live music.",
+          "url": "https://greatergroundscoffee.com/"
+        }
+      ]
+    }
+  ]
+}

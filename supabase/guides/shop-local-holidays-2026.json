@@ -1,0 +1,90 @@
+{
+  "slug": "shop-local-holidays-2026",
+  "title": "Shop Local Wichita: Holiday Gift Guide 2026",
+  "summary": "Local Wichita shops and makers for this year's Christmas list, from Wichita gear and handmade goods to books, clothing and jewelry.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2022/12/2022-Wichita-Shop-Local-Holiday-Guide.png",
+  "old_slugs": ["shop-local-wichita-holiday-shopping-guide-2022", "christmas-gifts-wichita"],
+  "sections": [
+    {
+      "title": "Wichita gear and local makers",
+      "intro": "Gifts made here, or made about here.",
+      "items": [
+        {
+          "name": "Wichita Life Shop",
+          "note": "Wichita cityscape puzzles and Wichita Life merch.",
+          "url": "https://wichitalifeshop.myshopify.com"
+        },
+        {
+          "name": "Clifton Collective",
+          "note": "Midwest makers under one roof in Clifton Square, with kids' and baby goods from Mini Co.",
+          "address": "3700 E Douglas Ave #50, Wichita, KS 67208",
+          "url": "https://cliftoncollective.com"
+        },
+        {
+          "name": "The Workroom",
+          "note": "Home decor and gifts in downtown's Eaton Place, plus local makers' booths in the Ballroom Collective.",
+          "address": "523 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.theworkroomict.com"
+        }
+      ]
+    },
+    {
+      "title": "Home and gifts",
+      "items": [
+        {
+          "name": "Bungalow 26",
+          "note": "Candles, bath and body goods, jewelry and home decor, many made in house.",
+          "address": "613 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://bungalow26.com"
+        },
+        {
+          "name": "Lucinda's",
+          "note": "Gifts, clothing, jewelry and home accessories in Old Town Square.",
+          "address": "329 N Mead St, Wichita, KS 67202",
+          "url": "https://lucindas.net"
+        }
+      ]
+    },
+    {
+      "title": "Clothing and jewelry",
+      "items": [
+        {
+          "name": "Standard Issue Company",
+          "note": "Men's clothing and local goods, with a barbershop inside.",
+          "address": "924 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.getstandardissue.com"
+        },
+        {
+          "name": "Carolyn Sayre's Fine Jewelry",
+          "note": "Fine jewelry, custom design and repairs at Douglas and Oliver.",
+          "address": "4730 E Douglas Ave, Wichita, KS 67208",
+          "url": "https://carolyn-sayre.squarespace.com"
+        },
+        {
+          "name": "Fartleks",
+          "note": "Running shoes, gear and accessories for the runner on your list, plus a smoothie bar.",
+          "address": "535 W Douglas Ave #130, Wichita, KS 67213",
+          "url": "https://www.fartleksict.com"
+        }
+      ]
+    },
+    {
+      "title": "Books and games",
+      "items": [
+        {
+          "name": "Watermark Books",
+          "note": "Independent bookstore and cafe in the Lincoln Heights shops.",
+          "address": "4701 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://www.watermarkbooks.com"
+        },
+        {
+          "name": "The Burrow",
+          "note": "Collectibles, games, shirts and mugs for sci-fi, fantasy and anime fans.",
+          "address": "180 S Rock Rd #200, Wichita, KS 67207",
+          "url": "https://www.facebook.com/theburrowstore/",
+          "link_label": "Facebook"
+        }
+      ]
+    }
+  ]
+}

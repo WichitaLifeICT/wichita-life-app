@@ -1,0 +1,68 @@
+{
+  "slug": "bookstores",
+  "title": "Local Bookstores in Wichita",
+  "summary": "Wichita's independent and used bookstores, from Delano to College Hill, for anyone who would rather browse a real shelf than scroll.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2020/11/Local-Wichita-Bookstores.png",
+  "old_slugs": ["local-wichita-bookstores"],
+  "sections": [
+    {
+      "title": "New books",
+      "intro": "Independent shops stocking new releases, with room to sit and stay a while.",
+      "items": [
+        {
+          "name": "Watermark Books & Cafe",
+          "note": "Wichita's independent bookstore since 1977, with a cafe and a full calendar of author events.",
+          "address": "4701 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://www.watermarkbooks.com/"
+        },
+        {
+          "name": "Final Draft",
+          "note": "Bookstore, coffee shop and bar in one, pouring local coffee, beer and Wichita-made spirits.",
+          "address": "1029 W Douglas Ave, Suite 101, Wichita, KS 67213",
+          "url": "https://www.finaldraftbookstore.com/"
+        },
+        {
+          "name": "Left on Read",
+          "note": "Books by Black authors and other authors of color, inside the Revolutsia shipping-container center.",
+          "address": "2721 E Central Ave, Suite 121, Wichita, KS 67214",
+          "url": "https://www.leftonreadict.com/"
+        }
+      ]
+    },
+    {
+      "title": "Used and rare books",
+      "intro": "Good places to dig for a bargain or an out-of-print find.",
+      "items": [
+        {
+          "name": "Al's Old & New Book Store",
+          "note": "Used, out-of-print and rare books on the corner of Douglas and Millwood in Delano.",
+          "address": "1700 W Douglas Ave, Wichita, KS 67203",
+          "url": "https://www.alsoldbooks.com/"
+        },
+        {
+          "name": "Book-A-Holic",
+          "note": "Mostly used books with some new ones; also at Plaza West and Tyler Crossing.",
+          "address": "924 S Oliver St, Wichita, KS 67218",
+          "url": "https://shopbookaholic.com/"
+        }
+      ]
+    },
+    {
+      "title": "Classics and faith",
+      "items": [
+        {
+          "name": "Eighth Day Books",
+          "note": "Classics, literature and theology, shelved in a 1915 house on East Douglas.",
+          "address": "2838 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.eighthdaybooks.com/"
+        },
+        {
+          "name": "Holy Trinity Catholic Books and Gifts",
+          "note": "Family-owned Catholic shop for Bibles, prayer books, rosaries and statues.",
+          "address": "626 N Winterset St, Wichita, KS 67212",
+          "url": "https://www.holytrinityict.com/"
+        }
+      ]
+    }
+  ]
+}

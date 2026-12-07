@@ -1,0 +1,63 @@
+{
+  "slug": "street-addresses",
+  "title": "How Wichita Addresses Work",
+  "summary": "A quick explainer on reading a Wichita address, from the Douglas and Main dividing lines to the N, S, E and W on every street sign. Handy for newcomers, visitors and anyone who has ended up on the wrong side of town.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2023/05/Wichita-Address-Direction.png",
+  "old_slugs": ["wichita-directions-in-address"],
+  "sections": [
+    {
+      "title": "The two dividing lines",
+      "intro": "Wichita's address grid starts downtown, where Douglas Avenue and Main Street cross. Every address is counted out from one of those two streets.",
+      "items": [
+        {
+          "name": "Douglas Avenue splits north from south",
+          "note": "Douglas runs east and west through downtown, so an address on a north-south street is either north or south of it."
+        },
+        {
+          "name": "Main Street splits east from west",
+          "note": "Main runs north and south through downtown, so an address on an east-west street is either east or west of it."
+        }
+      ]
+    },
+    {
+      "title": "Reading an address",
+      "intro": "The letter in front of the street name tells you which side of the line you're on, and the number tells you how far out.",
+      "items": [
+        {
+          "name": "The letter before the street name is the side of town",
+          "note": "200 N Broadway is north of Douglas, and 801 E Douglas is east of Main."
+        },
+        {
+          "name": "Numbers climb as you move away from the line",
+          "note": "Low numbers sit close to Douglas or Main, and they get bigger the farther out you go."
+        },
+        {
+          "name": "The same number can show up twice",
+          "note": "500 N Market St and 500 S Market St are on the same street but on opposite sides of Douglas, so always check the letter."
+        }
+      ]
+    },
+    {
+      "title": "Numbered streets",
+      "intro": "Many east-west streets have numbers for names, and they carry their own direction at the end.",
+      "items": [
+        {
+          "name": "North or South after the name is part of the street",
+          "note": "13th St N and 21st St N are north of Douglas, while 31st St S and 47th St S are south of it."
+        },
+        {
+          "name": "One address can have two letters",
+          "note": "7200 W 13th St N means the 7200 block west of Main, on 13th Street North."
+        },
+        {
+          "name": "The street number hints at the block",
+          "note": "Numbered streets roughly line up with the address blocks they cross, so 2100 N Broadway is near 21st Street North."
+        },
+        {
+          "name": "The grid keeps going past the city limits",
+          "note": "Out in Sedgwick County, many mile roads simply carry numbers, like 119th St W and 127th St E, and the same N, S, E and W logic still works."
+        }
+      ]
+    }
+  ]
+}

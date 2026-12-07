@@ -1,0 +1,79 @@
+{
+  "slug": "coworking",
+  "title": "Coworking Spaces in Wichita",
+  "summary": "Where to rent a desk, a private office or a meeting room in Wichita, for freelancers, remote workers and small businesses that need more than a kitchen table.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2021/08/Co-working-spaces.png",
+  "old_slugs": ["wichita-coworking-spaces"],
+  "sections": [
+    {
+      "title": "Downtown and Old Town",
+      "intro": "Walkable to lunch spots, coffee and the rest of downtown.",
+      "items": [
+        {
+          "name": "The Commerce Club",
+          "note": "Shared workspace on the first two floors of The National, with private offices, conference rooms and a podcast studio.",
+          "address": "150 N Main St, Wichita, KS 67202",
+          "url": "https://commerceclubwichita.com/"
+        },
+        {
+          "name": "Groover Labs",
+          "note": "Nonprofit coworking space and makerspace with day passes, desks, offices and a prototyping lab.",
+          "address": "334 N St Francis St, Wichita, KS 67202",
+          "url": "https://www.grooverlabs.org/"
+        },
+        {
+          "name": "The Labor Party",
+          "note": "Longtime Old Town coworking space aimed at designers, developers and other creative workers.",
+          "address": "216 N Mosley St, Wichita, KS 67202",
+          "url": "https://www.labor-party.com/"
+        },
+        {
+          "name": "Regus Grand Hotel at Union Station",
+          "note": "Day passes, dedicated desks, private offices and meeting rooms, booked through Regus.",
+          "address": "801 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.regus.com/en-us/united-states/kansas/wichita/grand-hotel-at-union-station-2688"
+        },
+        {
+          "name": "FireWorx",
+          "note": "Private offices and coworking in historic Fire Station No. 2, with the shared space in the old engine bays.",
+          "address": "500 S Topeka St, Wichita, KS 67202",
+          "url": "https://fireworxwichita.com/"
+        }
+      ]
+    },
+    {
+      "title": "East Wichita",
+      "items": [
+        {
+          "name": "Office Park Plaza",
+          "note": "Furnished offices and coworking in a historic building at Douglas and Pershing.",
+          "address": "4601 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://officeparkplaza.com/"
+        },
+        {
+          "name": "Strategic Workspace",
+          "note": "Coworking memberships, private offices and conference rooms you can rent by the meeting.",
+          "address": "5025 E Kellogg Dr, Wichita, KS 67218",
+          "url": "https://strategicworkspace.com/"
+        },
+        {
+          "name": "Omni Business Center",
+          "note": "Long-running office center with traditional offices, a coworking lounge and meeting space.",
+          "address": "111 S Whittier St, Wichita, KS 67207",
+          "url": "https://omnibizcenter.com/"
+        }
+      ]
+    },
+    {
+      "title": "West Wichita",
+      "items": [
+        {
+          "name": "Elevate Coworking",
+          "note": "Private offices and shared workspace; also on West Maple and West Taft, plus a Derby location.",
+          "address": "7200 W 13th St N, Wichita, KS 67212",
+          "url": "https://elevatecoworkingict.com/"
+        }
+      ]
+    }
+  ]
+}

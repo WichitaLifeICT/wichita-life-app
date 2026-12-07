@@ -1,0 +1,87 @@
+{
+  "slug": "coffee-shops",
+  "title": "Local Coffee Shops in Wichita",
+  "summary": "Wichita's own coffee shops, from Delano cafés to East Douglas roasters. No national chains here, just local spots worth a stop.",
+  "image_url": "https://wichitalifeict.com/wp-content/uploads/2020/10/Best-Coffee-Shops-in-Wichita.png",
+  "old_slugs": ["18-best-coffee-shops-in-wichita", "wichitas-favorite-coffee-shops"],
+  "sections": [
+    {
+      "title": "Downtown, Delano and Riverside",
+      "intro": "Walkable shops close to the river, good for a morning meeting or a slow afternoon.",
+      "items": [
+        {
+          "name": "Greater Grounds Coffee & Co.",
+          "note": "East Douglas shop that roasts its own coffee and hosts live music.",
+          "address": "922 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://greatergroundscoffee.com/"
+        },
+        {
+          "name": "Milkfloat",
+          "note": "Small-batch bakery in Delano with craft coffee, cookies and cake.",
+          "address": "535 W Douglas Ave, Ste 140, Wichita, KS 67213",
+          "url": "https://www.milkfloat.com/"
+        },
+        {
+          "name": "Pennant Coffee",
+          "note": "Delano café by day that turns into a cocktail and pizza spot at night.",
+          "address": "930 W Douglas Ave, Wichita, KS 67203",
+          "url": "https://pennant.coffee/"
+        },
+        {
+          "name": "Riverside Bohemian",
+          "note": "The old R Coffee House spot in Riverside, now pouring coffee next to house-made scones and pie.",
+          "address": "1144 N Bitting Ave, Wichita, KS 67203",
+          "url": "https://www.facebook.com/p/Riverside-Bohemian-Wichita-61578763796198/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "East Wichita",
+      "intro": "From College Hill out to Rock Road.",
+      "items": [
+        {
+          "name": "Reverie Coffee Roasters",
+          "note": "Roasts its own beans and shares the building with Founders Bakery.",
+          "address": "2202 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://reverieroasters.com/"
+        },
+        {
+          "name": "Fairmount Coffee Co.",
+          "note": "Nonprofit coffeehouse just south of Wichita State, with breakfast, paninis and live music.",
+          "address": "3815 E 17th St N, Wichita, KS 67208",
+          "url": "https://www.fairmountcoffee.com/"
+        },
+        {
+          "name": "Il Primo Espresso Caffe",
+          "note": "Longtime local favorite for espresso and breakfast croissants.",
+          "address": "6422 E Central Ave, Wichita, KS 67206"
+        },
+        {
+          "name": "Java Villa Café",
+          "note": "Neighborhood shop known for scratch-made scones and homemade pie.",
+          "address": "7812 E Harry St, Wichita, KS 67207",
+          "url": "https://www.facebook.com/javavillacafe/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "West Side and Maize",
+      "items": [
+        {
+          "name": "Want Bierock Co. & Coffee House",
+          "note": "Get a bierock with your latte, and use the drive-thru if you're in a hurry.",
+          "address": "2615 W 13th St N, Wichita, KS 67203",
+          "url": "https://www.wantbierock.com/"
+        },
+        {
+          "name": "MOXI Junction",
+          "note": "Maize coffeehouse that trains and employs young adults with disabilities, with pastries baked each morning.",
+          "address": "319 S Park Ave, Maize, KS 67101",
+          "url": "https://www.moxijunction.com/"
+        }
+      ]
+    }
+  ]
+}
