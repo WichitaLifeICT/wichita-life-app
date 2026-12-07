@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 
 import { errorMessage } from '@/lib/format';
@@ -9,12 +9,11 @@ import { useQuery } from '@/hooks/use-query';
 import { getAdminGroups, groupPushAudience, pushAudience, sendGroupPush, sendPush, type PushTopic } from '@/lib/admin';
 import { INTERESTS } from '@/lib/interests';
 
-const TOPICS: { id: PushTopic; label: string; sub: string }[] = [
-  {
-    id: 'all',
-    label: 'All',
-    sub: 'Everyone with the app and notifications on (anyone who turned every topic off is left out). Use it sparingly, and use Giveaways & deals for promotions.',
-  },
+type Topic = Exclude<PushTopic, 'all'>;
+// Everyone: every member with any topic on. By topic: one topic (and, optionally, interests). Or a group.
+type Mode = 'all' | 'topic' | 'group';
+
+const TOPICS: { id: Topic; label: string; sub: string }[] = [
   { id: 'daily', label: 'Today in Wichita', sub: 'Members who opted in to the 8am push' },
   { id: 'weekend', label: 'Your weekend', sub: 'Members with the Thursday weekend push on' },
   {
@@ -26,7 +25,8 @@ const TOPICS: { id: PushTopic; label: string; sub: string }[] = [
 ];
 
 export default function AdminPush() {
-  const [topic, setTopic] = useState<PushTopic>('daily');
+  const [mode, setMode] = useState<Mode>('all');
+  const [topic, setTopic] = useState<Topic>('daily');
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [confirm, setConfirm] = useState(false);
@@ -34,22 +34,29 @@ export default function AdminPush() {
   const [result, setResult] = useState<string>();
   // Empty = everyone with the topic on; otherwise only members who picked one of these interests.
   const [audience, setAudience] = useState<string[]>([]);
-  const [reach, setReach] = useState<number>();
-  // Set = send to this Wichita Life group's members instead of a topic.
+  // The Wichita Life group to send to (Members of a group).
   const [groupId, setGroupId] = useState<string>();
   const groups = useQuery(getAdminGroups);
-  const group = groups.data?.find((g) => g.id === groupId);
+  const group = mode === 'group' ? groups.data?.find((g) => g.id === groupId) : undefined;
+  const sendTopic: PushTopic = mode === 'all' ? 'all' : topic;
+  const interests = useMemo(() => (mode === 'topic' ? audience : []), [mode, audience]);
 
+  // How many phones the current choice reaches, kept with what it was counted for so an old count never shows.
+  const reachKey = mode === 'group' ? `group:${groupId ?? ''}` : `${sendTopic}:${interests.join(',')}`;
+  const [reach, setReach] = useState<{ key: string; n: number }>();
   useEffect(() => {
+    if (mode === 'group' && !groupId) return;
     let live = true;
-    (groupId ? groupPushAudience(groupId) : pushAudience(topic, audience)).then(
-      (n) => live && setReach(n),
-      () => live && setReach(undefined),
+    (mode === 'group' && groupId ? groupPushAudience(groupId) : pushAudience(sendTopic, interests)).then(
+      (n) => live && setReach({ key: reachKey, n }),
+      () => {},
     );
     return () => {
       live = false;
     };
-  }, [topic, audience, groupId]);
+  }, [mode, sendTopic, interests, groupId, reachKey]);
+  const reachLine =
+    reach?.key === reachKey ? `Reaches about ${reach.n} phone${reach.n === 1 ? '' : 's'}.` : '';
 
   const send = async () => {
     if (sending) return;
@@ -57,9 +64,11 @@ export default function AdminPush() {
     setConfirm(false);
     setSending(true);
     try {
+      // Members of a group never falls back to a topic send (the button is off until a group is picked).
+      if (mode === 'group' && !group) return;
       const r = group
         ? await sendGroupPush(group.id, title.trim(), body.trim(), { path: `/group/${group.slug}` })
-        : await sendPush(topic, title.trim(), body.trim(), audience);
+        : await sendPush(sendTopic, title.trim(), body.trim(), interests);
       setResult(`Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}.`);
       setTitle('');
       setBody('');
@@ -73,18 +82,27 @@ export default function AdminPush() {
   return (
     <AdminPage title="Send a push">
       <T variant="small">
-        Goes to everyone with the phone app who turned this topic on. Sends once: the button locks while it’s sending.
+        Goes to phones with the app and notifications on. Sends once: the button locks while it’s sending.
       </T>
       <Card style={{ gap: Spacing.three }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-          <Chip label="By topic" active={!groupId} onPress={() => setGroupId(undefined)} />
+          <Chip label="Everyone" active={mode === 'all'} onPress={() => setMode('all')} />
+          <Chip label="By topic" active={mode === 'topic'} onPress={() => setMode('topic')} />
           <Chip
             label="Members of a group"
-            active={!!groupId}
-            onPress={() => setGroupId(groupId ?? groups.data?.find((g) => !g.pending)?.id)}
+            active={mode === 'group'}
+            onPress={() => {
+              setMode('group');
+              setGroupId((id) => id ?? groups.data?.find((g) => !g.pending)?.id);
+            }}
           />
         </View>
-        {groupId ? (
+        {mode === 'all' ? (
+          <T variant="small">
+            Everyone with the app (anyone who turned every notification topic off is left out). Use it sparingly, and use
+            Giveaways & deals under By topic for promotions. {reachLine}
+          </T>
+        ) : mode === 'group' ? (
           <>
             <T variant="label">Which group</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
@@ -95,8 +113,7 @@ export default function AdminPush() {
                 ))}
             </View>
             <T variant="small">
-              Everyone who joined {group?.name ?? 'the group'}. Tapping it opens the group’s page.{' '}
-              {reach === undefined ? '' : `Reaches about ${reach} phone${reach === 1 ? '' : 's'}.`}
+              Everyone who joined {group?.name ?? 'the group'}. Tapping it opens the group’s page. {reachLine}
             </T>
           </>
         ) : (
@@ -121,7 +138,7 @@ export default function AdminPush() {
             </View>
             <T variant="small">
               {audience.length ? 'Only members who picked one of these interests. ' : ''}
-              {reach === undefined ? '' : `Reaches about ${reach} phone${reach === 1 ? '' : 's'}.`}
+              {reachLine}
             </T>
           </>
         )}
@@ -138,7 +155,7 @@ export default function AdminPush() {
         <Button
           tone="red"
           label={sending ? 'Sending…' : confirm ? 'Tap again to send now' : 'Send'}
-          disabled={sending || !title.trim() || !body.trim()}
+          disabled={sending || !title.trim() || !body.trim() || (mode === 'group' && !group)}
           onPress={send}
         />
         {result ? <T color={Brand.blue}>{result}</T> : null}
