@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Switch, View } from 'react-native';
+import QRCode from 'react-native-qrcode-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { CalendarSync } from '@/components/calendar-sync';
@@ -15,6 +16,7 @@ import { useTrack } from '@/lib/analytics';
 import { updateNow, versionLabel } from '@/lib/app-updates';
 import { setAppearance, useAppearance, type AppearancePref } from '@/lib/appearance';
 import { deleteAccount, signOut, useAuth } from '@/lib/auth';
+import { friendLink, shareFriendLink } from '@/lib/friends';
 import { INTERESTS } from '@/lib/interests';
 import { openLink } from '@/lib/links';
 import {
@@ -129,6 +131,7 @@ export default function Account() {
   const [inviteCode, setInviteCode] = useState('');
   const [inviteResult, setInviteResult] = useState<ReferralResult>();
   const [error, setError] = useState<string>();
+  const [friendNote, setFriendNote] = useState<string>();
 
   const togglePref = (key: keyof NotificationPrefs, value: boolean) => {
     if (!shownPrefs) return;
@@ -225,6 +228,40 @@ export default function Account() {
             <SavedSpotsList empty="Tap ♡ Save on a restaurant or something to do on Explore and it shows up here." />
 
             {profile ? <CalendarSync /> : null}
+
+            {profile?.friend_code ? (
+              <View style={{ gap: Spacing.two }}>
+                <SectionHeader title="Your friend code" />
+                <Card style={{ alignItems: 'center', gap: Spacing.two }}>
+                  <View style={{ padding: Spacing.two, backgroundColor: Brand.white, borderRadius: 12 }}>
+                    <QRCode
+                      value={friendLink(profile.friend_code, profile.referral_code)}
+                      size={180}
+                      color={Brand.navy}
+                      backgroundColor={Brand.white}
+                    />
+                  </View>
+                  <T variant="small" style={{ textAlign: 'center' }}>
+                    Have a friend point their phone camera here to add you as a friend.
+                  </T>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, justifyContent: 'center' }}>
+                    <Button
+                      small
+                      tone="orange"
+                      label="Share my friend link"
+                      onPress={async () => {
+                        track('friend_link_shared', { how: 'link' });
+                        setFriendNote(
+                          (await shareFriendLink(profile.friend_code!, profile.referral_code, profile.display_name)) ?? undefined,
+                        );
+                      }}
+                    />
+                    <Button small tone="ghost" label="See your friends" onPress={() => router.push('/friends')} />
+                  </View>
+                  {friendNote ? <T variant="small">{friendNote}</T> : null}
+                </Card>
+              </View>
+            ) : null}
 
             {profile ? (
               <View style={{ gap: Spacing.two }}>
