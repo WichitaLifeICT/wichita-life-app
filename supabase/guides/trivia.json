@@ -1,0 +1,214 @@
+{
+  "slug": "trivia",
+  "title": "Where to Play Trivia in Wichita",
+  "summary": "Weekly trivia nights around Wichita, Andover, Derby, Park City and Valley Center, sorted by night and start time. Schedules change, so check the venue's page before you round up your team.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2023/05/Wichita-Trivia.png",
+  "old_slugs": [
+    "places-to-play-trivia-in-wichita"
+  ],
+  "sections": [
+    {
+      "title": "Monday",
+      "items": [
+        {
+          "name": "Chicken N Pickle",
+          "note": "Mondays at 7 p.m. with Challenge Trivia, between games of pickleball and cornhole.",
+          "address": "1240 N Greenwich Rd, Wichita, KS 67206",
+          "url": "https://chickennpickle.com/wichita-events/",
+          "link_label": "Events"
+        },
+        {
+          "name": "Barks & Brews",
+          "note": "Mondays at 7:30 p.m. with 316 Trivia at the dog park and bar.",
+          "address": "1312 E English St, Wichita, KS 67211"
+        }
+      ]
+    },
+    {
+      "title": "Tuesday",
+      "items": [
+        {
+          "name": "Candle Club",
+          "note": "Tuesdays at 6:30 p.m. with Challenge Trivia at the east-side club.",
+          "address": "6135 E 13th St N, Wichita, KS 67208",
+          "url": "https://www.candleclubwichita.com/calendar-of-events/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Jumbo's Beef & Brew",
+          "note": "Tuesdays at 6:30 p.m. with Challenge Trivia on North Woodlawn.",
+          "address": "3750 N Woodlawn Blvd #102, Wichita, KS 67220",
+          "url": "https://challengeentertainment.com/show/jumbos-beef-brew-wichita-live-trivia/",
+          "link_label": "Schedule"
+        },
+        {
+          "name": "Gilley's Gambling Hall",
+          "note": "Tuesdays at 7 p.m. at the Park City bar and dance hall.",
+          "address": "1500 E 77th St N, Park City, KS 67147",
+          "url": "https://playgilleys.com/events-calendar/",
+          "link_label": "Calendar"
+        },
+        {
+          "name": "Quincy's Bar & Grill",
+          "note": "Tuesdays at 7 p.m. with DJ Trivia.",
+          "address": "2047 N West St, Wichita, KS 67203"
+        },
+        {
+          "name": "The Rusty Nail",
+          "note": "Tuesdays at 7:30 p.m. with 316 Trivia.",
+          "address": "1155 S Washington Ave, Wichita, KS 67211",
+          "url": "https://www.therustynailict.com/events",
+          "link_label": "Events"
+        },
+        {
+          "name": "Tor Brewing",
+          "note": "Tuesdays at 7:30 p.m. with 316 Trivia at the Commerce Street brewery.",
+          "address": "222 S Commerce St, Wichita, KS 67202"
+        },
+        {
+          "name": "Old Chicago (West Wichita)",
+          "note": "Tuesdays at 9 p.m. with Challenge Trivia, the latest start of the week.",
+          "address": "2240 N Tyler Rd, Wichita, KS 67205",
+          "url": "https://challengeentertainment.com/kansas-game-nights/",
+          "link_label": "Schedule"
+        }
+      ]
+    },
+    {
+      "title": "Wednesday",
+      "intro": "The most games of any night here, starting at 6 p.m.",
+      "items": [
+        {
+          "name": "Point Nine Trailside Eatery",
+          "note": "Wednesdays at 6 p.m. in Andover.",
+          "address": "1539 N Andover Rd, Andover, KS 67002",
+          "url": "https://pointninetrailside.com/trivia-night-every-wednesday-at-point-nine/"
+        },
+        {
+          "name": "The Leprechaun's Lab",
+          "note": "Wednesdays at 6 p.m. at the downtown brewery on East Douglas.",
+          "address": "630 E Douglas Ave Ste 150, Wichita, KS 67202"
+        },
+        {
+          "name": "The Brass Taproom at Side Pockets",
+          "note": "Wednesdays at 6:30 p.m. with DJ Trivia.",
+          "address": "614 S Tyler Rd, Wichita, KS 67209",
+          "url": "https://www.thebrasstaproom.com/events",
+          "link_label": "Events"
+        },
+        {
+          "name": "Headshots Arcade Bar & Grill",
+          "note": "Wednesdays at 7 p.m. with Geeks Who Drink at the arcade bar.",
+          "address": "2120 N Woodlawn Blvd Ste 324, Wichita, KS 67208",
+          "url": "https://www.geekswhodrink.com/venues/2458600651/",
+          "link_label": "Schedule"
+        },
+        {
+          "name": "Pumphouse",
+          "note": "Wednesdays at 7 p.m. with Challenge Trivia in Old Town.",
+          "address": "825 E 2nd St N, Wichita, KS 67202",
+          "url": "https://www.pumphousewichita.com/event/Wednesday-trivia/",
+          "link_label": "Events"
+        },
+        {
+          "name": "The Hive Sports Bar & Grill",
+          "note": "Wednesdays at 7 p.m. with Challenge Trivia in Valley Center.",
+          "address": "231 E Main St, Valley Center, KS 67147",
+          "url": "https://hivebarvalleycenter.com/"
+        },
+        {
+          "name": "Wichita Brewing Company West",
+          "note": "Wednesdays at 7 p.m. at the west-side brewery.",
+          "address": "8815 W 13th St N, Wichita, KS 67212",
+          "url": "https://www.wichitabrew.com/events/trivia/",
+          "link_label": "Events"
+        },
+        {
+          "name": "Itzcali Tequila & Tapas",
+          "note": "Wednesdays with Challenge Trivia on East Central; check the schedule for the start time.",
+          "address": "2819 E Central Ave, Wichita, KS",
+          "url": "https://challengeentertainment.com/kansas-game-nights/",
+          "link_label": "Schedule"
+        }
+      ]
+    },
+    {
+      "title": "Thursday",
+      "items": [
+        {
+          "name": "54 Craft & Co.",
+          "note": "Thursdays at 7 p.m. with DJ Trivia, inside the Holiday Inn Wichita East.",
+          "address": "549 S Rock Rd, Wichita, KS 67207",
+          "url": "https://www.54craftandco.com/dj-trivia",
+          "link_label": "Events"
+        },
+        {
+          "name": "White Crow Cider Company",
+          "note": "Thursdays at 7 p.m. in the cidery's warehouse taproom; it fills up, so get there early.",
+          "address": "1236 E Waterman St, Wichita, KS 67211",
+          "url": "https://whitecrowcider.com/events",
+          "link_label": "Events"
+        },
+        {
+          "name": "Little Busters Sports Bar & Grill",
+          "note": "Thursdays at 7 p.m. with Challenge Trivia in Derby.",
+          "address": "457 N Baltimore Ave, Derby, KS 67037",
+          "url": "https://www.littlebustersderby.com/events/trivia",
+          "link_label": "Events"
+        },
+        {
+          "name": "Hopping Gnome Brewing Co.",
+          "note": "Thursdays at 7:30 p.m. for 316 Trivia's The More You Gnome night.",
+          "address": "1719 E Victor St, Wichita, KS 67214",
+          "url": "https://www.hoppinggnome.com/events",
+          "link_label": "Events"
+        },
+        {
+          "name": "Jerry's Bar & Grill",
+          "note": "Thursdays at 7:30 p.m. with Challenge Trivia on the west side.",
+          "address": "630 N Robin Rd, Wichita, KS 67212",
+          "url": "https://www.facebook.com/JerrysBarandGrill/events/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Spaulding's Food & Drink",
+          "note": "Thursday trivia in Andover; check the website for this week's start time.",
+          "address": "127 W Central Ave Ste 1300, Andover, KS 67002",
+          "url": "https://www.spauldingsfoodanddrink.com/"
+        }
+      ]
+    },
+    {
+      "title": "Sunday",
+      "items": [
+        {
+          "name": "Shamrock Lounge",
+          "note": "Sundays at 7:30 p.m. with Challenge Trivia at the West Douglas blues bar.",
+          "address": "1724 W Douglas Ave, Wichita, KS 67203",
+          "url": "https://challengeentertainment.com/show/the-shamrock-lounge-wichita-live-trivia/",
+          "link_label": "Schedule"
+        }
+      ]
+    },
+    {
+      "title": "More game nights",
+      "intro": "Music bingo and survey-style games from the same trivia hosts.",
+      "items": [
+        {
+          "name": "Chicken N Pickle: Singo",
+          "note": "Music bingo on Tuesdays, where you mark off song titles instead of numbers.",
+          "address": "1240 N Greenwich Rd, Wichita, KS 67206",
+          "url": "https://challengeentertainment.com/kansas-game-nights/",
+          "link_label": "Schedule"
+        },
+        {
+          "name": "Little Busters: Pub Poll",
+          "note": "Tuesdays in Derby, where teams guess the most popular survey answers.",
+          "address": "457 N Baltimore Ave, Derby, KS 67037",
+          "url": "https://challengeentertainment.com/kansas-game-nights/",
+          "link_label": "Schedule"
+        }
+      ]
+    }
+  ]
+}

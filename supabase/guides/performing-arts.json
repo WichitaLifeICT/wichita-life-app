@@ -1,0 +1,149 @@
+{
+  "slug": "performing-arts",
+  "title": "Performing Arts in Wichita",
+  "summary": "Where to see theater, symphony, opera, ballet, comedy and improv around Wichita, from the big downtown halls to small neighborhood stages. Check each group's own site for its current season and tickets.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2023/05/Performing-Arts-2.png",
+  "old_slugs": [
+    "performing-arts-in-wichita"
+  ],
+  "sections": [
+    {
+      "title": "Main stages",
+      "intro": "The halls where many of the groups below perform, plus a few venues that book their own shows.",
+      "items": [
+        {
+          "name": "Century II",
+          "note": "The round, blue-roofed hall downtown where the symphony, Ballet Wichita, Music Theatre Wichita and the Broadway tours play.",
+          "address": "225 W Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.century2.com/"
+        },
+        {
+          "name": "Orpheum Theatre",
+          "note": "Restored historic theater on Broadway that books concerts, stand-up, classic film nights and holiday shows.",
+          "address": "200 N Broadway St, Wichita, KS 67202",
+          "url": "https://wichitaorpheum.com/"
+        },
+        {
+          "name": "Crown Uptown Theatre",
+          "note": "Historic theater on East Douglas that now hosts concerts, comedy tours and other one-night shows.",
+          "url": "https://www.crownuptown.com/"
+        },
+        {
+          "name": "Fisch Haus",
+          "note": "Art space in the Commerce Street Art District that hosts experimental music and performance, including the yearly KNOB New Music Festival.",
+          "address": "524 S Commerce St, Wichita, KS 67202",
+          "url": "https://fischhaus.com/"
+        }
+      ]
+    },
+    {
+      "title": "Symphony, opera and ballet",
+      "items": [
+        {
+          "name": "Wichita Symphony Orchestra",
+          "note": "The city's orchestra, with classical concerts, pops shows and holiday programs at Century II, plus the Wichita Symphony Chorus and youth orchestras.",
+          "url": "https://wichitasymphony.org/"
+        },
+        {
+          "name": "Wichita Grand Opera",
+          "note": "Stages classic operas and the occasional musical each season, at Century II and other venues around town.",
+          "url": "https://www.wichitagrandopera.org/"
+        },
+        {
+          "name": "Opera Kansas",
+          "note": "Smaller opera company that puts modern spins on lighter operas and does free community performances.",
+          "url": "https://www.operakansas.org/"
+        },
+        {
+          "name": "Ballet Wichita",
+          "note": "Ballet company and school best known for its yearly Nutcracker with a live orchestra, plus a spring program.",
+          "url": "https://www.balletwichita.com/"
+        }
+      ]
+    },
+    {
+      "title": "Theater and musicals",
+      "items": [
+        {
+          "name": "Music Theatre Wichita",
+          "note": "Puts on a summer season of big Broadway musicals at Century II, plus a holiday show.",
+          "url": "https://mtwichita.org/"
+        },
+        {
+          "name": "Broadway in Wichita",
+          "note": "Brings national touring Broadway productions to the Century II Concert Hall each season.",
+          "url": "https://www.americantheatreguild.com/wichita"
+        },
+        {
+          "name": "The Forum Theatre",
+          "note": "Professional nonprofit company doing plays and musicals at the Wilke Center downtown.",
+          "address": "330 N Broadway St, Wichita, KS 67202",
+          "url": "https://www.forumtheatre.org/"
+        },
+        {
+          "name": "Roxy's Downtown",
+          "note": "Small cabaret-style theater downtown with a full season of musicals, plays and comedies.",
+          "address": "412 1/2 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.roxysdowntown.com/"
+        },
+        {
+          "name": "Wichita Community Theatre",
+          "note": "Community theater with a year-round season of plays, from classics to newer comedies.",
+          "address": "258 N Fountain St, Wichita, KS 67208",
+          "url": "https://www.wichitact.org/"
+        },
+        {
+          "name": "Wichita State School of Performing Arts",
+          "note": "WSU's theater, musical theater and dance students put on a full season of shows on campus.",
+          "address": "1845 Fairmount St, Wichita, KS 67260",
+          "url": "https://wichita.edu/spa/currentseason"
+        }
+      ]
+    },
+    {
+      "title": "Melodrama, comedy and improv",
+      "items": [
+        {
+          "name": "Mosley Street Melodrama",
+          "note": "Dinner theater in Old Town where each show is a one-act comedy melodrama followed by a music revue.",
+          "address": "234 N Mosley St, Wichita, KS 67202",
+          "url": "https://www.mosleystreet.com/"
+        },
+        {
+          "name": "Empire House Players at Old Cowtown",
+          "note": "Volunteer troupe that stages old-time melodramas at the museum, with short mini-melodramas included in admission on some weekends.",
+          "address": "1865 W Museum Blvd, Wichita, KS 67203",
+          "url": "https://oldcowtown.org/Pages/EmpireHousePlayers.aspx"
+        },
+        {
+          "name": "Flying Pig Improv",
+          "note": "Improv theater on East Douglas with weekend comedy shows, sketch nights and classes.",
+          "address": "2320 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://flyingpigimprov.com/"
+        },
+        {
+          "name": "Loony Bin Comedy Club",
+          "note": "West-side club with touring stand-up headliners and a weekly open mic.",
+          "address": "8406 W Central Ave, Wichita, KS 67212",
+          "url": "https://wichita.loonybincomedy.com/"
+        }
+      ]
+    },
+    {
+      "title": "For kids and young performers",
+      "items": [
+        {
+          "name": "Wichita Children's Theatre & Dance Center",
+          "note": "Children's theater and dance school with short shows for young audiences and a long-running holiday production of The Best Christmas Pageant Ever.",
+          "url": "https://www.zeffy.com/en-US/organizations/wichita-childrens-theatre-inc",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "The Academy at Music Theatre Wichita",
+          "note": "MTW's youth program, with classes, camps and junior musicals for kids and teens.",
+          "url": "https://mtwichita.org/education/youth-auditions/"
+        }
+      ]
+    }
+  ]
+}

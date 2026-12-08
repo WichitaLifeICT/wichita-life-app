@@ -1,0 +1,159 @@
+{
+  "slug": "pizza",
+  "title": "Best Local Pizza in Wichita",
+  "summary": "Locally owned pizza spots around Wichita, from Neapolitan and New Haven-style pies to brewpub pizza and hometown shops in Andover and Derby. For anyone deciding where to get a pie tonight.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2021/04/ICT-Pizza.jpg",
+  "old_slugs": [
+    "best-pizza-wichita"
+  ],
+  "sections": [
+    {
+      "title": "Downtown, Delano and Riverside",
+      "items": [
+        {
+          "name": "River City Brewing Co.",
+          "note": "Longtime Old Town brewpub with scratch-made dough; the Sicilian is the house favorite.",
+          "address": "150 N Mosley St, Wichita, KS 67202",
+          "url": "https://rivercitybrewingco.com/"
+        },
+        {
+          "name": "Public at the Brickyard",
+          "note": "Old Town restaurant with a short list of 7- and 12-inch pizzas, from margherita to brisket and bleu cheese.",
+          "address": "129 N Rock Island Ave, Wichita, KS 67202",
+          "url": "https://publicbrickyard.com/oldtownwichitarestaurant/"
+        },
+        {
+          "name": "The Depot",
+          "note": "Ziggy's pizza and Walnut River beer under one roof in a restored train depot on East Douglas.",
+          "address": "711 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.toasttab.com/local/order/thedepot",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Picasso's Pizzeria",
+          "note": "New York-style thin crust by the slice, with dough and sauce made fresh daily; also on East Central.",
+          "address": "621 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://www.facebook.com/picassospizzeriadelano/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Wichita Brewing Co. & Pizzeria",
+          "note": "Brick-oven pizza with beer brewed in-house; the Delano pub has a rooftop, and there are also East and West locations.",
+          "address": "901 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://www.wichitabrew.com/"
+        },
+        {
+          "name": "Cool Breeze Pizza",
+          "note": "Small Riverside carryout spot for personal-size pies, with a new pizza added each week.",
+          "address": "828 W 11th St N, Wichita, KS 67203",
+          "url": "https://www.instagram.com/coolbreezeict/",
+          "link_label": "Instagram"
+        }
+      ]
+    },
+    {
+      "title": "East Douglas and College Hill",
+      "items": [
+        {
+          "name": "Piatto Neapolitan Pizzeria",
+          "note": "Neapolitan pies baked fast in a brick oven built in Italy.",
+          "address": "1706 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.toasttab.com/local/order/piattopizzeria",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Tommy's Apizza",
+          "note": "New Haven-style thin-crust apizza, by the whole pie or the slice, across from East High.",
+          "address": "2330 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.toasttab.com/local/order/tommys-apizza-2330-e-douglas-ave",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Ziggy's Pizza",
+          "note": "Neighborhood pub known for square pizza and toasted sandwiches; one of four Ziggy's around town.",
+          "address": "3700 E Douglas Ave Ste 100, Wichita, KS 67208",
+          "url": "https://www.facebook.com/ZiggysPizza/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Il Vicino Wood Oven Pizza",
+          "note": "Wood-oven pizzas, calzones and piadine flatbread sandwiches; also at Bradley Fair on North Rock Road.",
+          "address": "4817 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://ilvicino.com/"
+        }
+      ]
+    },
+    {
+      "title": "Around Wichita",
+      "items": [
+        {
+          "name": "Knolla's Pizza",
+          "note": "Family-run local pizza name; also on South Tyler Road and North Maize Road.",
+          "address": "3817 W 13th St N, Wichita, KS 67203",
+          "url": "https://knollaspizza.com/"
+        },
+        {
+          "name": "Angelo's Italian Restaurant",
+          "note": "Family Italian kitchen dating to 1959, known for its homemade sausage, lasagna and take-and-bake pizza.",
+          "address": "5900 E Central Ave, Wichita, KS 67208",
+          "url": "https://www.facebook.com/p/Angelos-Italian-Restaurant-Wichita-100063546792366/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Oak & Pie",
+          "note": "Wood-fired pizza and a long wine list on the far east side.",
+          "address": "2244 N Greenwich Rd Ste 900, Wichita, KS 67226",
+          "url": "https://www.facebook.com/Oakandpie/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Mulligan's Pub",
+          "note": "Northeast-side sports pub where the house pizza is the main draw.",
+          "address": "8343 E 32nd St N, Wichita, KS 67226",
+          "url": "https://www.facebook.com/mulliganswichita/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Maple Street Pizza Company",
+          "note": "Local pizzeria on the far west side.",
+          "address": "12111 W Maple St Ste 131, Wichita, KS 67235",
+          "url": "https://www.toasttab.com/maple-street-pizza-co-new-12111-west-maple-street-131",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Social Tap Drinkery",
+          "note": "Taproom with wood-fired pizzas; by Wichita State, on North Greenwich and in Andover.",
+          "address": "4510 E 19th St N Ste 101, Wichita, KS 67208",
+          "url": "https://socialtapdrinkery.com/locations/"
+        },
+        {
+          "name": "The Pinnacle Pizza Company",
+          "note": "Arkansas-style pizza with a bready edge and crispy bottom, opened on the east side in 2026."
+        }
+      ]
+    },
+    {
+      "title": "Andover and Derby",
+      "items": [
+        {
+          "name": "Bob & Luigi's Pizzeria",
+          "note": "Andover's hometown pizzeria, in a spot that has served pizza for decades under earlier names like Piccalo's and Big Cheese.",
+          "address": "325 W Central Ave, Andover, KS 67002",
+          "url": "https://bobandluigis.com/"
+        },
+        {
+          "name": "Poplar Restaurant",
+          "note": "Hand-tossed pizza with dough and sauce made in-house, plus fried chicken and wings.",
+          "address": "127 W US Hwy 54, Andover, KS 67002",
+          "url": "https://poplarpizza.com/andover"
+        },
+        {
+          "name": "Pizza John's",
+          "note": "Derby's hometown pizza and hoagie shop since 1969.",
+          "address": "208 S Baltimore Ave, Derby, KS 67037",
+          "url": "https://www.pizzajohnsderby.com/"
+        }
+      ]
+    }
+  ]
+}
