@@ -1,7 +1,7 @@
 {
   "slug": "shop-local-holidays-2026",
   "title": "Shop Local Wichita: Holiday Gift Guide 2026",
-  "summary": "Local Wichita shops and makers for this year's Christmas list, from Wichita gear and handmade goods to books, clothing and jewelry.",
+  "summary": "Local Wichita shops and makers for this year's Christmas list, from Wichita gear and handmade goods to books, clothing, food gifts and plants.",
   "image_url": "https://app.wichitalifeict.com/press/shop-local-2026.jpg",
   "old_slugs": [
     "shop-local-wichita-holiday-shopping-guide-2022",
@@ -18,6 +18,11 @@
           "url": "https://wichitalifeshop.myshopify.com"
         },
         {
+          "name": "Wichita Shirt Co",
+          "note": "Wichita flag, sunflower and Kansas history tees and hoodies, sold online.",
+          "url": "https://wichitashirtco.com"
+        },
+        {
           "name": "Clifton Collective",
           "note": "Midwest makers under one roof in Clifton Square, with kids' and baby goods from Mini Co.",
           "address": "3700 E Douglas Ave #50, Wichita, KS 67208",
@@ -28,6 +33,28 @@
           "note": "Home decor and gifts in downtown's Eaton Place, plus local makers' booths in the Ballroom Collective.",
           "address": "523 E Douglas Ave, Wichita, KS 67202",
           "url": "https://www.theworkroomict.com"
+        },
+        {
+          "name": "Vortex Souvenir",
+          "note": "Prints, zines, stickers and Wichita shirts from independent artists, by the Delano clock tower.",
+          "address": "607 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://vortexsouvenir.com"
+        },
+        {
+          "name": "The Loud Cicada",
+          "note": "Bug, flower and landscape prints, stickers and shirts by Wichita artist Delilah Reed.",
+          "url": "https://www.theloudcicada.com"
+        },
+        {
+          "name": "Karg Art Glass",
+          "note": "Hand-blown glass made on site in Kechi, plus ceramics, metal art and jewelry from other artists.",
+          "address": "111 N Oliver Ave, Kechi, KS 67067",
+          "url": "https://www.kargartglass.com"
+        },
+        {
+          "name": "Haute Handmade Pop Up Market",
+          "note": "Juried markets of local makers through the year; check its site for the next date.",
+          "url": "https://www.hautehandmadepopup.com"
         }
       ]
     },
@@ -42,14 +69,50 @@
         },
         {
           "name": "Lucinda's",
-          "note": "Gift shop in Old Town Square.",
+          "note": "Cheeky gifts, clothing, jewelry and Wichita gear in Old Town Square.",
           "address": "329 N Mead St, Wichita, KS 67202",
           "url": "https://lucindas.net"
+        },
+        {
+          "name": "Lavender Winks",
+          "note": "Quirky gifts and self-care goods in northwest Wichita, many from local makers.",
+          "address": "2110 N Maize Rd #600, Wichita, KS 67212",
+          "url": "https://www.lavenderwinks.com"
+        },
+        {
+          "name": "Nectar Republic",
+          "note": "Soy-beeswax candles, soaps and bath goods made here, with a showroom off North Woodlawn.",
+          "address": "3963 N Woodlawn Ct #1, Wichita, KS 67220",
+          "url": "https://nectarrepublic.com"
+        },
+        {
+          "name": "Love of Character",
+          "note": "Gifts, paper goods and party supplies for all ages.",
+          "address": "302 N Rock Rd Ste C, Wichita, KS 67206",
+          "url": "https://www.loveofcharacter.com"
+        },
+        {
+          "name": "La Vie Bohème",
+          "note": "Apothecary and curiosity shop in Clifton Square with incense, oils, books and local goods.",
+          "address": "3700 E Douglas Ave #50A, Wichita, KS 67208",
+          "url": "https://www.laviebohemeict.com"
+        },
+        {
+          "name": "Traditions Home & Design",
+          "note": "Furniture, lamps and home accents in College Hill.",
+          "address": "3220 E Douglas Ave, Wichita, KS 67208",
+          "url": "https://www.traditionsathome.com"
+        },
+        {
+          "name": "Paramount Marketplace",
+          "note": "Local vendors' booths of antiques, vintage, home decor and gifts; also Paramount Antique Mall on West Kellogg.",
+          "address": "6297 E 13th St N, Wichita, KS 67208",
+          "url": "https://www.paramountantiquemall.com"
         }
       ]
     },
     {
-      "title": "Clothing and jewelry",
+      "title": "Clothing, jewelry and beauty",
       "items": [
         {
           "name": "Standard Issue Company",
@@ -58,21 +121,55 @@
           "url": "https://www.getstandardissue.com"
         },
         {
+          "name": "Lyndon's",
+          "note": "Women's fashion, handbags, shoes and accessories at Bradley Fair.",
+          "address": "2000 N Rock Rd #130, Wichita, KS 67206",
+          "url": "https://lyndonsonline.com"
+        },
+        {
+          "name": "K Lane's & Co.",
+          "note": "Women's clothing, jewelry and accessories on South Tyler Road.",
+          "address": "602 S Tyler Rd, Wichita, KS 67209",
+          "url": "https://shopklanes.com"
+        },
+        {
+          "name": "The Violet Closet",
+          "note": "Upscale women's consignment, vintage finds and gifts in a historic house.",
+          "address": "117 N Chautauqua Ave, Wichita, KS 67214",
+          "url": "https://www.thevioletcloset.com"
+        },
+        {
+          "name": "Confetti Closet",
+          "note": "Online women's boutique with weekly drops and local pickup in Wichita.",
+          "url": "https://shopconfetticloset.com"
+        },
+        {
+          "name": "Yahya Aura",
+          "note": "Online women's boutique with colorful, offbeat pieces and pop-ups around town.",
+          "url": "https://yahyaaura.com"
+        },
+        {
+          "name": "Fartleks",
+          "note": "Running shoes and gear in Delano.",
+          "address": "535 W Douglas Ave #170, Wichita, KS 67213",
+          "url": "https://www.fartleksict.com"
+        },
+        {
           "name": "Carolyn Sayre's Fine Jewelry",
           "note": "Fine jewelry, custom design and repairs at Douglas and Oliver.",
           "address": "4730 E Douglas Ave, Wichita, KS 67208",
           "url": "https://carolyn-sayre.squarespace.com"
         },
         {
-          "name": "Fartleks",
-          "note": "Running store in Delano.",
-          "address": "535 W Douglas Ave #130, Wichita, KS 67213",
-          "url": "https://www.fartleksict.com"
+          "name": "Salon Brands",
+          "note": "Salon hair care, styling tools and beauty products; also on North Tyler Road and South West Street.",
+          "address": "7732 E Central Ave, Wichita, KS 67206",
+          "url": "https://www.salonbrandsbeauty.com"
         }
       ]
     },
     {
-      "title": "Books and games",
+      "title": "Books, toys and games",
       "items": [
         {
           "name": "Watermark Books",
@@ -81,11 +178,93 @@
           "url": "https://www.watermarkbooks.com"
         },
         {
+          "name": "ICT Books",
+          "note": "Bins of used books and movies at bargain prices on South Meridian.",
+          "address": "2243 S Meridian Ave #116, Wichita, KS 67213",
+          "url": "https://ict-books.com"
+        },
+        {
           "name": "The Burrow",
-          "note": "Collectibles and games on South Rock Road.",
+          "note": "Sci-fi, fantasy and anime collectibles, mugs and board games on South Rock Road.",
           "address": "180 S Rock Rd #200, Wichita, KS 67207",
-          "url": "https://www.facebook.com/theburrowstore/",
+          "url": "https://theburrowstore.com"
+        },
+        {
+          "name": "Imagine That Toys",
+          "note": "LEGO, puzzles, plush and science kits near 29th and Rock Road.",
+          "address": "2939 N Rock Rd Ste 150, Wichita, KS 67226",
+          "url": "https://www.facebook.com/ImagineThatToys/",
           "link_label": "Facebook"
+        },
+        {
+          "name": "HobbyTown",
+          "note": "RC cars, drones, model kits, trains and games.",
+          "address": "8131 E Kellogg Dr #13C, Wichita, KS 67207",
+          "url": "https://www.hobbytown.com/wichita-ks/l152"
+        },
+        {
+          "name": "Rock's Dugout",
+          "note": "Sports cards and memorabilia inside Northrock Lanes.",
+          "address": "3232 N Rock Rd, Wichita, KS 67226",
+          "url": "https://www.facebook.com/rocksdugout/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "Food, coffee and drink gifts",
+      "items": [
+        {
+          "name": "Nifty Nut House",
+          "note": "Nuts roasted in house, plus chocolates, candy and dried fruit.",
+          "address": "537 N St Francis Ave, Wichita, KS 67214",
+          "url": "https://www.niftynuthouse.com"
+        },
+        {
+          "name": "The Popcorner",
+          "note": "Gourmet popcorn, fudge and dipped pretzels; also on North Tyler Road.",
+          "address": "11330 E Central Ave #800, Wichita, KS 67206",
+          "url": "https://thepopcornerstore.com"
+        },
+        {
+          "name": "The Spice Merchant",
+          "note": "House-roasted coffee, loose tea and spices in the old Mentholatum building.",
+          "address": "1300 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://spicemerchant.com"
+        },
+        {
+          "name": "Reverie Coffee Roasters",
+          "note": "Bags of locally roasted coffee to take home, with Founders Bakery in the same building.",
+          "address": "2202 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://reverieroasters.com"
+        },
+        {
+          "name": "Viva La Olive",
+          "note": "Olive oils and balsamic vinegars to taste and bottle, plus gift sets.",
+          "address": "300 N Mead St #105, Wichita, KS 67202",
+          "url": "https://vivalaolive.com"
+        }
+      ]
+    },
+    {
+      "title": "Plants and flowers",
+      "items": [
+        {
+          "name": "Free State Flora",
+          "note": "Fresh, dried and faux flower arrangements, with delivery around Wichita.",
+          "address": "2910 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.freestateflora.com"
+        },
+        {
+          "name": "GROW Plant Bar",
+          "note": "Houseplants and a build-your-own planter bar downtown.",
+          "address": "320 S Market St #120, Wichita, KS 67202",
+          "url": "https://growplantbar.com"
+        },
+        {
+          "name": "Renata's Garden",
+          "note": "A plant bus from Potwin selling houseplants and dried flowers at pop-ups; check its schedule.",
+          "url": "https://www.renatasgarden.com"
         }
       ]
     }
