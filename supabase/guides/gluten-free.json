@@ -1,0 +1,89 @@
+{
+  "slug": "gluten-free",
+  "title": "Gluten-Free Eating in Wichita",
+  "summary": "Wichita bakeries and restaurants that spell out what they offer gluten-free diners, from gluten-free bakeries to pizza crusts and marked menus. If you have celiac disease, ask each place about shared kitchens and fryers before you order.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2021/02/Gluten-Free-Wichita.png",
+  "sections": [
+    {
+      "title": "Gluten-free bakeries",
+      "intro": "Sweets and bread made without gluten. Check hours before you head over; Cottage Crumbs opens only a few days a week.",
+      "items": [
+        {
+          "name": "Cottage Crumbs",
+          "note": "Gluten-free bakery-cafe on West Central for donuts, cinnamon rolls, bread and pan pizza; it says most items can be made dairy-free.",
+          "address": "8643 W Central Ave, Wichita, KS 67212",
+          "url": "https://cottagecrumbs.com/"
+        },
+        {
+          "name": "XO Desserts",
+          "note": "Calls itself Wichita's home for gluten-free cheesecakes, cannoli and ice cream.",
+          "address": "548 S Oliver Ave, Wichita, KS 67218",
+          "url": "https://www.facebook.com/XOdessertsICT/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "Pizza with a gluten-free crust",
+      "items": [
+        {
+          "name": "Il Vicino Wood Oven Pizza",
+          "note": "Gluten-free dough for build-your-own pizzas, with a note on the menu that the kitchen isn't gluten-free; also in College Hill.",
+          "address": "2132 N Rock Rd, Wichita, KS 67206",
+          "url": "https://ilvicino.com/wichita-menu/",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Oak & Pie",
+          "note": "Wood-fired pizza spot that says it has gluten-free options covered; ask your server what's available.",
+          "url": "https://www.oakandpiewichita.com/"
+        },
+        {
+          "name": "Wichita Brewing Company",
+          "note": "Any pizza can go on a roasted cauliflower gluten-free crust; locations on the east side, the west side and in Delano.",
+          "url": "https://www.wichitabrew.com/"
+        }
+      ]
+    },
+    {
+      "title": "Local restaurants that mark gluten-free dishes",
+      "items": [
+        {
+          "name": "George's French Bistro",
+          "note": "College Hill French bistro whose dinner menu marks dishes that can be made gluten-free, such as the seafood linguine.",
+          "address": "4618 E Central Ave, Wichita, KS 67208",
+          "url": "https://georgesfrenchbistro.com/"
+        },
+        {
+          "name": "Meddys",
+          "note": "Local Mediterranean spot that marks gluten-free items, fries included, and offers gluten-free pita at some locations; it notes everything comes from a shared kitchen. Several locations.",
+          "url": "https://www.meddys.com/"
+        },
+        {
+          "name": "Sabor Latin Bar & Grille",
+          "note": "Old Town Latin restaurant whose dinner menu labels gluten-free sections and flags the few dishes that aren't.",
+          "address": "309 N Mead St, Wichita, KS 67202",
+          "url": "https://empireks.com/wp-content/uploads/2025/02/Sabor-Dinner-Drink-menu-.pdf",
+          "link_label": "Menu"
+        }
+      ]
+    },
+    {
+      "title": "Chains with gluten-free menus",
+      "items": [
+        {
+          "name": "BJ's Restaurant & Brewhouse",
+          "note": "Gluten-free thin-crust pizzas and a gluten-free chocolate chip Pizookie.",
+          "address": "7960 E Kellogg Dr, Wichita, KS 67207",
+          "url": "https://www.bjsrestaurants.com/"
+        },
+        {
+          "name": "P.F. Chang's",
+          "note": "A separate gluten-free menu with versions of the lettuce wraps, Mongolian beef and fried rice.",
+          "address": "1401 Waterfront Pkwy, Wichita, KS 67206",
+          "url": "https://locations.pfchangs.com/ks/wichita/1401-waterfront-pkwy.html"
+        }
+      ]
+    }
+  ]
+}

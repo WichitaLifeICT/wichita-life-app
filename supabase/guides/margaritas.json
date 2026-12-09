@@ -1,0 +1,74 @@
+{
+  "slug": "margaritas",
+  "title": "Where to Get a Margarita in Wichita",
+  "summary": "Wichita spots people go to for a margarita, from family Mexican restaurants to Tex-Mex chains and grills. Listed in no particular order.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2021/02/Margarita-Wichita.png",
+  "sections": [
+    {
+      "title": "Mexican restaurants and cantinas",
+      "items": [
+        {
+          "name": "Cactus Cantina & Grill",
+          "note": "South-side cantina; ask for Daniel's Margarita Especial.",
+          "address": "2802 S Hydraulic St, Wichita, KS 67216",
+          "url": "https://www.facebook.com/p/Cactus-Cantina-100040696403179/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Felipe's Mexican Restaurant",
+          "note": "Wichita family restaurant since 1967; the Diamond and Pearl margaritas come with a shot of the matching tequila on the side.",
+          "address": "2241 N Woodlawn Blvd, Wichita, KS 67220",
+          "url": "https://www.felipeswichita.com/"
+        },
+        {
+          "name": "Los Cocos Mexican Restaurant",
+          "note": "Family Mexican restaurant on North Tyler Road.",
+          "address": "1335 N Tyler Rd, Wichita, KS 67212"
+        }
+      ]
+    },
+    {
+      "title": "Mexican restaurant chains",
+      "items": [
+        {
+          "name": "Abuelo's",
+          "note": "A long margarita list that includes the La Grandeza and a raspberry hibiscus margarita; at the Waterfront and on Ridge Road.",
+          "url": "https://www.abuelos.com/restaurants/wichita-waterfront/"
+        },
+        {
+          "name": "Carlos O'Kelly's",
+          "note": "Tex-Mex spot whose menu includes a quart-size margarita. Several locations.",
+          "url": "https://www.carlosokellys.com/"
+        },
+        {
+          "name": "On The Border",
+          "note": "Tex-Mex chain on North Rock Road; also in west Wichita.",
+          "address": "1930 N Rock Rd, Wichita, KS 67206",
+          "url": "https://ontheborder.com/location/wichita-ks"
+        }
+      ]
+    },
+    {
+      "title": "Grills and steakhouses",
+      "items": [
+        {
+          "name": "Redrock Canyon Grill",
+          "note": "Southwest-style grill near Bradley Fair known for its Perfect Margarita.",
+          "address": "1844 N Rock Rd, Wichita, KS 67206",
+          "url": "https://www.redrockcanyongrill.com/locations/redrock-canyon-grill-wichita/"
+        },
+        {
+          "name": "Texas Roadhouse",
+          "note": "Steakhouse whose drink menu includes the Legend margarita, made with three Patrón tequilas.",
+          "address": "6707 W Kellogg Dr, Wichita, KS 67209",
+          "url": "https://www.texasroadhouse.com/"
+        },
+        {
+          "name": "Twelve Restaurant & Bar",
+          "note": "Locally owned restaurant and bar in the Westlake shopping center at 119th and Maple.",
+          "address": "12111 W Maple St #121, Wichita, KS 67235"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "slug": "farmers-markets",
+  "title": "Farmers Markets in Wichita",
+  "summary": "Where to buy straight from local growers and makers around Wichita, with each market's season and regular day. In December only two are still going, and the rest come back in late spring.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2021/06/Wichita-Farmers-Markets.jpg",
+  "sections": [
+    {
+      "title": "Still going in December",
+      "intro": "Wichita's two big Saturday markets. One wraps up for the year in mid-December, and the other keeps going indoors through winter.",
+      "items": [
+        {
+          "name": "Kansas Grown! Farmers Market",
+          "note": "Saturday mornings at the Sedgwick County Extension Center: outdoors every week March through October, then indoors at least once a month November through February, so check Facebook for winter dates.",
+          "address": "7001 W 21st St N, Wichita, KS 67205",
+          "url": "https://www.facebook.com/KansasGrownFarmersMarket/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Old Town Farm & Art Market",
+          "note": "Outdoor Saturday market in Old Town from April through the third week of December, 8 a.m. to 1 p.m. through October and 10 a.m. to 1 p.m. for the November and December holiday markets; closed January through March.",
+          "address": "835 E 1st St N, Wichita, KS 67202",
+          "url": "https://www.oldtownfarmandartmarket.com/"
+        }
+      ]
+    },
+    {
+      "title": "Closed until late spring",
+      "intro": "Small-town markets that run in the warm months only.",
+      "items": [
+        {
+          "name": "Haysville Hometown Market",
+          "note": "Saturdays, June through August, in Haysville's historic district at South Main Street and Grand Avenue.",
+          "url": "https://www.haysvilleks.gov/hometown-market"
+        },
+        {
+          "name": "Maize Farm & Art Market",
+          "note": "Second Thursday of the month, May through September, 5 to 7 p.m., at the Clair Donnelly Amphitheater in Maize City Park.",
+          "url": "https://www.maizeks.gov/community/farm_art_market.php"
+        }
+      ]
+    }
+  ]
+}

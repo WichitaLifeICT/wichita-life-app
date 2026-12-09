@@ -1,0 +1,79 @@
+{
+  "slug": "movie-theaters",
+  "title": "Where to See a Movie in Wichita",
+  "summary": "Every place showing movies in Wichita right now, from IMAX, Dolby and dine-in multiplexes to locally owned theaters, the Starlite Drive-In and classic and indie screenings. For anyone picking where to catch a film.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2020/08/AMC-vs-Warren-Wichita.jpg",
+  "sections": [
+    {
+      "title": "The big chains",
+      "intro": "Wichita's three national-chain multiplexes each have a large-format screen or an adults-only option.",
+      "items": [
+        {
+          "name": "AMC Northrock 14",
+          "note": "Northeast-side multiplex with a Dolby Cinema auditorium, recliner seats and a MacGuffins bar.",
+          "address": "3151 Penstemon St, Wichita, KS 67226",
+          "url": "https://www.amctheatres.com/movie-theatres/wichita/amc-northrock-14"
+        },
+        {
+          "name": "Regal Warren East",
+          "note": "The 20-screen east-side Warren, with dine-in seating and the Warren 21 wing for ages 21 and up.",
+          "address": "11611 E 13th St N, Wichita, KS 67206",
+          "url": "https://www.regmovies.com/theatres/regal-warren-east-1444"
+        },
+        {
+          "name": "Regal Warren West",
+          "note": "The west-side Warren, with an IMAX auditorium.",
+          "address": "9150 W 21st St N, Wichita, KS 67205",
+          "url": "https://www.regmovies.com/theatres/regal-warren-west-1443"
+        }
+      ]
+    },
+    {
+      "title": "Locally owned",
+      "intro": "Wichita-based Boulevard Theatres runs two first-run theaters in town.",
+      "items": [
+        {
+          "name": "Boulevard Theatres at Old Town",
+          "note": "The former Old Town Warren, now with luxury recliners, a Director's Suite, weekly discount days and a classic kids' movie series.",
+          "address": "353 N Mead St, Wichita, KS 67202",
+          "url": "https://oldtown.blvdtheatres.com/"
+        },
+        {
+          "name": "Boulevard Theatres at Towne West",
+          "note": "West-side theater at Towne West Square with luxury recliners in some auditoriums.",
+          "address": "4600 W Kellogg Dr, Wichita, KS 67209",
+          "url": "https://townewest.blvdtheatres.com/"
+        }
+      ]
+    },
+    {
+      "title": "Drive-in",
+      "items": [
+        {
+          "name": "Starlite Drive-In",
+          "note": "Twin-screen drive-in on South Hydraulic showing new releases; it's seasonal and reopens in early spring.",
+          "address": "3900 S Hydraulic Ave, Wichita, KS 67216",
+          "url": "https://starlitefun.com/"
+        }
+      ]
+    },
+    {
+      "title": "Classic and indie films",
+      "items": [
+        {
+          "name": "Orpheum Theatre",
+          "note": "Restored downtown movie palace whose Anniversary Film Series brings classics like Citizen Kane and It's a Wonderful Life back to the big screen.",
+          "address": "200 N Broadway St, Wichita, KS 67202",
+          "url": "https://wichitaorpheum.com/series",
+          "link_label": "Schedule"
+        },
+        {
+          "name": "Tallgrass Film Center",
+          "note": "Tallgrass Film Association's small screening room in The Lux, with indie films and events year-round and the Tallgrass Film Festival each October.",
+          "address": "120 E 1st St N Ste 113, Wichita, KS 67202",
+          "url": "https://tallgrassfilm.org/"
+        }
+      ]
+    }
+  ]
+}

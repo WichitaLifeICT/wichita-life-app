@@ -1,0 +1,141 @@
+{
+  "slug": "breakfast",
+  "title": "Breakfast in Wichita",
+  "summary": "Local diners, cafes and breakfast burrito counters around Wichita, grouped by part of town. For anyone deciding where to go for eggs, pancakes or a burrito to start the day.",
+  "image_url": "https://www.wichitalifeict.com/wp-content/uploads/2019/11/breakfast-1.jpg",
+  "sections": [
+    {
+      "title": "Downtown and Old Town",
+      "items": [
+        {
+          "name": "Doo-Dah Diner",
+          "note": "Locally owned diner known for scratch biscuits, pancakes and a green chili smothered burrito; expect a wait.",
+          "address": "206 E Kellogg St, Wichita, KS 67202",
+          "url": "https://www.doodahdiner.com/"
+        },
+        {
+          "name": "The Beacon",
+          "note": "Longtime East Douglas diner for chicken fried steak and French toast.",
+          "address": "909 E Douglas Ave, Wichita, KS 67202"
+        },
+        {
+          "name": "Egg Cetera",
+          "note": "Old Town breakfast and brunch spot with eggs Benedict, French toast and patio seating.",
+          "address": "242 N Mosley St, Wichita, KS 67202"
+        }
+      ]
+    },
+    {
+      "title": "Delano and West Wichita",
+      "items": [
+        {
+          "name": "Delano's Diner",
+          "note": "Neighborhood diner in Delano that stays open from breakfast into the evening.",
+          "address": "1220 W Douglas Ave, Wichita, KS 67213"
+        },
+        {
+          "name": "HomeGrown",
+          "note": "Scratch-made breakfasts, fresh-squeezed juices and homemade pop tarts; also at Bradley Fair and downtown on East Douglas.",
+          "address": "2835 N Maize Rd, Wichita, KS 67205",
+          "url": "https://homegrownkitchen.com/"
+        },
+        {
+          "name": "Egg Crate Cafe",
+          "note": "No-fuss west-side cafe for an inexpensive diner breakfast.",
+          "address": "8606 W 13th St N Ste 150, Wichita, KS 67212"
+        },
+        {
+          "name": "Riverside Cafe",
+          "note": "Family-style cafe on West Central that opens early.",
+          "address": "9125 W Central Ave, Wichita, KS 67212"
+        },
+        {
+          "name": "The Easy Egg",
+          "note": "Breakfast-and-lunch cafe that started in Haysville and now has several Wichita locations.",
+          "url": "https://theeasyeggbreakfast.com/"
+        }
+      ]
+    },
+    {
+      "title": "East Wichita",
+      "items": [
+        {
+          "name": "Il Primo Espresso Caffe",
+          "note": "Espresso bar open since 1993, with croissants baked in-house.",
+          "address": "6422 E Central Ave, Wichita, KS 67206"
+        },
+        {
+          "name": "Livingston's Diner",
+          "note": "Women-owned east-side diner serving breakfast and lunch.",
+          "address": "9747 E 21st St N, Wichita, KS 67206"
+        },
+        {
+          "name": "Jimmie's Diner",
+          "note": "Diner serving breakfast all day since 1987; also on South George Washington Boulevard.",
+          "address": "3111 N Rock Rd, Wichita, KS 67226"
+        }
+      ]
+    },
+    {
+      "title": "Breakfast burritos",
+      "intro": "Mexican counters, bakeries and diners all over town wrap up breakfast burritos, and several stay open late. Doo-Dah Diner's green chili smothered burrito, above, belongs on this list too.",
+      "items": [
+        {
+          "name": "Alejandro's Mexican Food",
+          "note": "South Rock Road spot open late; the bacon, egg, potato and cheese burrito is a go-to.",
+          "address": "1212 S Rock Rd, Wichita, KS 67207",
+          "url": "https://alejandrosmexfood.com/"
+        },
+        {
+          "name": "El Gordo Mexican",
+          "note": "Far east-side counter with breakfast burritos all day; get chorizo with the house Gordo sauce.",
+          "address": "11333 E Central Ave, Wichita, KS 67206",
+          "url": "https://www.facebook.com/ElGordoMexicanFastFood/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Goyo's Mexican Fast Food",
+          "note": "Park City counter for breakfast burritos and street tacos.",
+          "address": "5355 N Broadway St, Park City, KS 67219",
+          "url": "https://www.facebook.com/goyosmexicanfastfood/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Juarez Bakery",
+          "note": "North End Mexican bakery where a breakfast burrito and pan dulce make an easy morning.",
+          "address": "1068 N Waco Ave, Wichita, KS 67203",
+          "url": "https://www.facebook.com/Juarez-Bakery-Ofcl-1500069133650450/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Lalo's Express",
+          "note": "South Seneca Mexican fast food where the breakfast burrito is one of the most-ordered items.",
+          "address": "2051 S Seneca St, Wichita, KS 67213",
+          "url": "https://www.facebook.com/lalosexpress/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Old Mill Tasty Shop",
+          "note": "Downtown soda fountain since 1932; order the smothered burrito Christmas-style, with red and green chili.",
+          "address": "604 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.facebook.com/OMTSWichita/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Ricardo's Mexican Food",
+          "note": "Late-night West Street stop for breakfast burritos and tacos.",
+          "address": "503 N West St, Wichita, KS 67203",
+          "url": "https://www.facebook.com/ElRicardosMexicanFood/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Tacos Lopez",
+          "note": "West Street counter open early and late that regulars single out for its breakfast burritos.",
+          "address": "795 N West St, Wichita, KS 67203",
+          "url": "https://www.facebook.com/TacosLopezWichita/",
+          "link_label": "Facebook"
+        }
+      ]
+    }
+  ]
+}
