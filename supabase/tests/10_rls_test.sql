@@ -458,6 +458,8 @@ select set_config('request.jwt.claim.sub', '55555555-5555-5555-5555-555555555555
 do $$ begin
   if (select count(*) from public.feedback where staff_push_id = (select sent_id from push_ids)) <> 5
     then raise exception 'staff cannot count push replies'; end if;
+  -- A test sent to staff's own phone opens the message before it goes out for real.
+  if not exists (select 1 from public.push_message((select draft_id from push_ids))) then raise exception 'staff cannot preview a draft push'; end if;
   if not exists (select 1 from public.feedback_inbox('new') where kind = 'push_reply' and screen = 'Puzzles for Christmas')
     then raise exception 'push reply not in the staff inbox'; end if;
 end $$;

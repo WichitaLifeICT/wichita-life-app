@@ -81,7 +81,16 @@ export default function PushMessageScreen() {
                   ) : null}
                 </Card>
 
-                {m.allow_replies ? (
+                {/* A test staff sent to their own phone, before it goes out: replies only work once it's sent. */}
+                {m.allow_replies && !m.sent_at ? (
+                  <Card style={{ gap: Spacing.one }}>
+                    <T variant="cardTitle">🧪 Test preview</T>
+                    <T variant="small">
+                      Members will see a reply box here. Replies open once you send it for real; they’ll come to Staff
+                      tools → Feedback.
+                    </T>
+                  </Card>
+                ) : m.allow_replies ? (
                   <Card style={{ gap: Spacing.two }}>
                     {sent ? (
                       <View style={{ gap: Spacing.one }}>

@@ -431,6 +431,16 @@ export async function sendStaffPushNow(id: string): Promise<{ sent: number }> {
   return data as { sent: number };
 }
 
+/** Sends a saved push only to the signed-in staff member's phone, to check it first. Members get nothing. */
+export async function sendStaffPushTest(id: string): Promise<{ sent: number }> {
+  const { data, error } = await db().functions.invoke('send-push', { body: { test: id } });
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error((detail as { error?: string } | null)?.error ?? error.message);
+  }
+  return data as { sent: number };
+}
+
 export async function deleteStaffPush(id: string) {
   check(await db().from('staff_pushes').delete().eq('id', id));
 }

@@ -16,6 +16,7 @@ import {
   pushAudience,
   saveStaffPush,
   sendStaffPushNow,
+  sendStaffPushTest,
   unscheduleStaffPush,
   type PushTopic,
   type StaffPush,
@@ -95,6 +96,9 @@ export default function AdminPush() {
   // The saved push being edited, if the form came from a draft or a scheduled one.
   const [draftId, setDraftId] = useState<string>();
   const [savingDraft, setSavingDraft] = useState(false);
+  const [testing, setTesting] = useState(false);
+  // The push being edited is a scheduled one (a test keeps it scheduled).
+  const [editingScheduled, setEditingScheduled] = useState(false);
   const [note, setNote] = useState<string>();
   const [deleting, setDeleting] = useState<string>();
   const [allowReplies, setAllowReplies] = useState(false);
@@ -184,6 +188,7 @@ export default function AdminPush() {
     setDraftId(asDraft ? p.id : undefined);
     const scheduled = asDraft && p.status === 'scheduled' && p.send_at;
     setWhen(scheduled ? 'later' : 'now');
+    setEditingScheduled(Boolean(scheduled));
     if (scheduled) {
       const at = toWichitaInput(p.send_at!);
       setDay(at.slice(0, 10));
@@ -203,6 +208,7 @@ export default function AdminPush() {
 
   const clearForm = () => {
     setDraftId(undefined);
+    setEditingScheduled(false);
     setTitle('');
     setBody('');
     setWhen('now');
@@ -227,6 +233,35 @@ export default function AdminPush() {
       setNote(errorMessage(e));
     } finally {
       setSavingDraft(false);
+    }
+  };
+
+  /**
+   * Send a test to my phone: saves the form (as a draft, or keeps a scheduled push scheduled), then sends
+   * exactly that push to your phone only. Members get nothing until you send it for real.
+   */
+  const sendTest = async () => {
+    if (testing || (mode === 'group' && !group)) return;
+    setTesting(true);
+    setNote(undefined);
+    setResult(undefined);
+    setConfirm(false);
+    try {
+      const keepScheduled = editingScheduled && when === 'later' && sendAt && isLater(sendAt) ? sendAt : undefined;
+      const id = await saveStaffPush(current(), { id: draftId, sendAt: keepScheduled });
+      setDraftId(id);
+      if (!keepScheduled) setEditingScheduled(false);
+      const r = await sendStaffPushTest(id);
+      setResult(
+        r.sent
+          ? `Test sent to your phone only. ${keepScheduled ? `It’s still scheduled for ${whenLabel(keepScheduled)}.` : 'It’s saved as a draft until you send it.'}`
+          : 'Saved, but your phone didn’t get it. Make sure you’re signed in to the app on your phone with this account and notifications are on. It’s also in your 🔔 Notifications.',
+      );
+    } catch (e) {
+      setResult(errorMessage(e));
+    } finally {
+      setTesting(false);
+      pushes.refresh();
     }
   };
 
@@ -532,6 +567,12 @@ export default function AdminPush() {
             }
             disabled={sending || !title.trim() || !body.trim() || (mode === 'group' && !group) || !linkOk}
             onPress={send}
+          />
+          <Button
+            tone="navy"
+            label={testing ? 'Sending the test…' : '📱 Send a test to my phone'}
+            disabled={testing || sending || !title.trim() || !body.trim() || (mode === 'group' && !group) || !linkOk}
+            onPress={sendTest}
           />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
             <Button
