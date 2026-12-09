@@ -2,8 +2,10 @@
   "slug": "live-music",
   "title": "Live Music in Wichita",
   "summary": "Where to hear live music around Wichita, from arena shows and ballrooms to blues bars and brewery patios. Each link goes to the venue's own calendar or page, where lineups are posted first.",
-  "image_url": "https://wichitalifeict.com/brand/wl-logo.png",
-  "old_slugs": ["live-music-in-wichita"],
+  "image_url": "https://app.wichitalifeict.com/press/live-music.jpg",
+  "old_slugs": [
+    "live-music-in-wichita"
+  ],
   "sections": [
     {
       "title": "Big stages and concert venues",
