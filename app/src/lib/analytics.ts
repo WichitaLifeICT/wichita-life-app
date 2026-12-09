@@ -72,6 +72,8 @@ export type AnalyticsEvents = {
   guide_opened: { slug: string };
   /** Tapped a place's link inside an app guide (for telling businesses how many people we sent). */
   guide_link_opened: { slug: string; name: string };
+  /** Tapped "What did we miss?" on a guide (or "Know one?" on an empty section of it). */
+  guide_suggest_opened: { slug: string; section?: string };
   game_opened: { game: string; from: 'today' | 'play' | 'link' };
   /** Shared a "Try to beat my score!" mini golf challenge from the result card (in the app). */
   golf_challenge_shared: { hole: number; strokes: number };

@@ -19,7 +19,8 @@ const KINDS: { id: FeedbackKind; label: string; hint: string }[] = [
 ];
 
 export default function Feedback() {
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  // `ask`: a question to answer instead of general feedback, like a guide's "What did we miss?".
+  const { from, ask } = useLocalSearchParams<{ from?: string; ask?: string }>();
   const theme = useTheme();
   const track = useTrack();
   const { session } = useAuth();
@@ -57,7 +58,7 @@ export default function Feedback() {
           justifyContent: 'space-between',
           gap: Spacing.two,
         }}>
-        <T variant="title">Send feedback</T>
+        <T variant="title">{ask ? 'Tell us' : 'Send feedback'}</T>
         <ClosePill label={sent ? 'Done' : 'Cancel'} onPress={() => router.back()} />
       </View>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -77,17 +78,23 @@ export default function Feedback() {
             </Card>
           ) : (
             <View style={{ gap: Spacing.three }}>
-              <T>We’re building this for Wichita, so tell us what you think. Every note gets read.</T>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-                {KINDS.map((k) => (
-                  <Chip key={k.id} label={k.label} active={kind === k.id} onPress={() => setKind(k.id)} />
-                ))}
-              </View>
+              {ask ? (
+                <T>{ask}</T>
+              ) : (
+                <>
+                  <T>We’re building this for Wichita, so tell us what you think. Every note gets read.</T>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+                    {KINDS.map((k) => (
+                      <Chip key={k.id} label={k.label} active={kind === k.id} onPress={() => setKind(k.id)} />
+                    ))}
+                  </View>
+                </>
+              )}
               <Field
-                label="Your feedback"
+                label={ask ? 'Your answer' : 'Your feedback'}
                 value={message}
                 onChangeText={setMessage}
-                placeholder={hint}
+                placeholder={ask ? 'The place, and why it belongs' : hint}
                 multiline
                 maxLength={4000}
                 style={{ minHeight: 140, textAlignVertical: 'top' }}
@@ -112,7 +119,7 @@ export default function Feedback() {
               ) : null}
               <Button
                 tone="red"
-                label={busy ? 'Sending…' : 'Send feedback'}
+                label={busy ? 'Sending…' : ask ? 'Send' : 'Send feedback'}
                 disabled={busy || message.trim().length < 3}
                 onPress={submit}
               />

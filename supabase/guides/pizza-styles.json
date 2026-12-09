@@ -77,6 +77,13 @@
           "address": "621 W Douglas Ave, Wichita, KS 67213",
           "url": "https://www.facebook.com/picassospizzeriadelano/",
           "link_label": "Facebook"
+        },
+        {
+          "name": "Bronx Pizza & Pints",
+          "note": "Locally owned spot for New York-style pizza and craft beer near 21st and Amidon.",
+          "address": "2140 W 21st St N, Wichita, KS 67203",
+          "url": "https://www.facebook.com/p/Bronx-Pizza-Pints-100086262771464/",
+          "link_label": "Facebook"
         }
       ]
     },
@@ -117,6 +124,11 @@
           "url": "https://knollaspizza.com/"
         }
       ]
+    },
+    {
+      "title": "Detroit style",
+      "intro": "Rectangular pan pies with a thick, airy crust, crispy caramelized cheese edges and sauce on top. No Wichita spot makes it right now; Good Company Taps & Spirits did until it closed in August.",
+      "items": []
     }
   ]
 }

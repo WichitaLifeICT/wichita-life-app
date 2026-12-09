@@ -30,6 +30,20 @@ export default function GuideScreen() {
   const [note, setNote] = useState<string>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
 
+  // "What did we miss?": the feedback form, asking about this guide (or one empty section of it). The note
+  // lands in Staff tools → Feedback labeled with the guide.
+  const suggest = (section?: string) => {
+    if (!guide) return;
+    track('guide_suggest_opened', { slug, ...(section ? { section } : {}) });
+    router.push({
+      pathname: '/feedback',
+      params: {
+        from: `guide: ${guide.title}${section ? ` · ${section}` : ''}`.slice(0, 200),
+        ask: section ? `Know a spot for ${section}? Tell us where.` : `What did we miss in “${guide.title}”? Tell us the spot.`,
+      },
+    });
+  };
+
   const openItem = (item: GuideItem) => {
     if (!item.url) return;
     track('guide_link_opened', { slug, name: item.name });
@@ -55,6 +69,12 @@ export default function GuideScreen() {
               <View key={s.title} style={{ gap: Spacing.two }}>
                 <T variant="label">{s.title}</T>
                 {s.intro ? <T variant="small">{s.intro}</T> : null}
+                {/* A section with no spots yet (like a style Wichita doesn't have): ask for one. */}
+                {s.items.length ? null : (
+                  <View style={{ flexDirection: 'row' }}>
+                    <Button small tone="ghost" label="Know one? Tell us" onPress={() => suggest(s.title)} />
+                  </View>
+                )}
                 {s.items.map((item) => (
                   <Card key={`${s.title}:${item.name}`} style={{ gap: Spacing.one }}>
                     <T variant="cardTitle">{item.name}</T>
@@ -80,6 +100,11 @@ export default function GuideScreen() {
                 ))}
               </View>
             ))}
+            <Card style={{ gap: Spacing.two }}>
+              <T variant="cardTitle">What did we miss?</T>
+              <T variant="small">Know a spot that belongs in this guide? Tell us and we’ll check it out.</T>
+              <Button tone="navy" label="Tell us what we missed" onPress={() => suggest()} />
+            </Card>
           </View>
         ) : null}
       </Screen>
