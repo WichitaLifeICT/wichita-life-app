@@ -1,33 +1,34 @@
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Switch, View } from 'react-native';
 
-import { errorMessage, relativeTime } from '@/lib/format';
+import { errorMessage, fromWichitaInput, relativeTime, startOfWichitaDay, toWichitaInput } from '@/lib/format';
 import { AdminPage } from '@/components/admin-page';
 import { Button, Card, Chip, Field, PickerPill, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
+import { useTheme } from '@/hooks/use-theme';
 import {
   deleteStaffPush,
   getAdminGroups,
   getStaffPushes,
   groupPushAudience,
   pushAudience,
-  recordStaffPushSent,
-  saveStaffPushDraft,
-  sendGroupPush,
-  sendPush,
+  saveStaffPush,
+  sendStaffPushNow,
+  unscheduleStaffPush,
   type PushTopic,
   type StaffPush,
   type StaffPushInput,
 } from '@/lib/admin';
-import { getShopProducts } from '@/lib/api';
+import { getGuides, getShopProducts } from '@/lib/api';
 import { INTERESTS } from '@/lib/interests';
 
 type Topic = Exclude<PushTopic, 'all'>;
 // Everyone: every member with any topic on. By topic: one topic (and, optionally, interests). Or a group.
 type Mode = 'all' | 'topic' | 'group';
-// The form, your saved drafts, or the pushes sent before (to reuse one).
-type Panel = 'form' | 'drafts' | 'sent';
+// The form, pushes scheduled for later, your saved drafts, or the pushes sent before (to reuse one).
+type Panel = 'form' | 'scheduled' | 'drafts' | 'sent';
 
 const TOPICS: { id: Topic; label: string; sub: string }[] = [
   { id: 'daily', label: 'Today in Wichita', sub: 'Members who opted in to the 8am push' },
@@ -40,7 +41,45 @@ const TOPICS: { id: Topic; label: string; sub: string }[] = [
   { id: 'breaking', label: 'Big local news', sub: 'Rare: weather, major news. Never promotions.' },
 ];
 
+const DINNER_CLUB = 'https://wichitalife.dnnr.io/';
+// Picking "A link" in When tapped, open.
+const LINK = 'link';
+
+const dayLabelFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' });
+const whenFmt = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Chicago',
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+});
+/** "Fri, Dec 11, 11:00 AM" → "Fri, Dec 11 at 11:00 AM" (Wichita time). */
+const whenLabel = (iso: string) => whenFmt.format(new Date(iso)).replace(/, (\d{1,2}:\d{2})/, ' at $1');
+
+/** The next two weeks in Wichita, as "YYYY-MM-DD" with Today / Tomorrow / "Fri, Dec 11". */
+function dayOptions() {
+  const start = startOfWichitaDay().getTime();
+  return Array.from({ length: 14 }, (_, i) => {
+    // Noon, so a daylight-saving change never lands on the wrong day.
+    const d = new Date(start + i * 86_400_000 + 12 * 3_600_000);
+    return { id: toWichitaInput(d.toISOString()).slice(0, 10), label: i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : dayLabelFmt.format(d) };
+  });
+}
+
+/** At least a minute from now, so a scheduled push isn't already late. */
+const isLater = (iso: string) => new Date(iso).getTime() > Date.now() + 60_000;
+
+/** Every 15 minutes from 8:00 AM to 8:45 PM: nothing arrives between 9pm and 8am. */
+const TIME_OPTIONS = Array.from({ length: 52 }, (_, i) => {
+  const h = 8 + Math.floor(i / 4);
+  const m = (i % 4) * 15;
+  const id = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return { id, label: `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` };
+});
+
 export default function AdminPush() {
+  const theme = useTheme();
   const [panel, setPanel] = useState<Panel>('form');
   const [mode, setMode] = useState<Mode>('all');
   const [topic, setTopic] = useState<Topic>('daily');
@@ -53,27 +92,52 @@ export default function AdminPush() {
   const [audience, setAudience] = useState<string[]>([]);
   // The Wichita Life group to send to (Members of a group).
   const [groupId, setGroupId] = useState<string>();
-  // The draft being edited, if the form came from one (Save draft updates it; sending turns it into a sent push).
+  // The saved push being edited, if the form came from a draft or a scheduled one.
   const [draftId, setDraftId] = useState<string>();
   const [savingDraft, setSavingDraft] = useState(false);
   const [note, setNote] = useState<string>();
   const [deleting, setDeleting] = useState<string>();
+  const [allowReplies, setAllowReplies] = useState(false);
+  // Send now, or schedule for a day and time (Wichita time).
+  const [when, setWhen] = useState<'now' | 'later'>('now');
+  const days = useMemo(() => dayOptions(), []);
+  const [day, setDay] = useState(days[1].id);
+  const [time, setTime] = useState('11:00');
   const groups = useQuery(getAdminGroups);
+  const guides = useQuery(() => getGuides().catch(() => []));
   const pushes = useQuery(getStaffPushes);
   const group = mode === 'group' ? groups.data?.find((g) => g.id === groupId) : undefined;
   const sendTopic: PushTopic = mode === 'all' ? 'all' : topic;
   const interests = useMemo(() => (mode === 'topic' ? audience : []), [mode, audience]);
 
-  // What a tap opens: the app, the shop, or one product (by its handle). A group push opens the group.
+  // What a tap opens: an app screen, a group, a guide, the shop or a product (by its handle), or any link.
   const [opens, setOpens] = useState('app');
+  const [linkMode, setLinkMode] = useState(false);
   const products = useQuery(() => getShopProducts().catch(() => []));
   const opensOptions = [
-    { id: 'app', label: 'The app' },
-    { id: 'shop', label: 'The shop' },
-    ...(products.data ?? []).map((p) => ({ id: p.handle, label: p.title.replace(/\s+-\s+Custom Wichita Life Puzzle$/i, '') })),
+    { id: 'app', label: mode === 'group' ? 'The group’s page' : 'The app (Today)' },
+    { id: '/events', label: '📅 Events tab' },
+    { id: '/meet', label: '🤝 Meet tab: meetups, dinners, groups' },
+    { id: DINNER_CLUB, label: '🍽️ Dinner Club sign-up (dnnr.io)' },
+    { id: '/play', label: '🎁 Play tab: giveaway & games' },
+    { id: '/explore', label: '🧭 Explore tab' },
+    { id: '/map', label: '🗺️ Map' },
+    { id: '/guides', label: '📚 Local guides' },
+    { id: '/jobs', label: '💼 Jobs' },
+    ...(groups.data ?? []).filter((g) => !g.pending).map((g) => ({ id: `/group/${g.slug}`, label: `👥 ${g.name}` })),
+    ...(guides.data ?? []).map((g) => ({ id: `/guide/${g.slug}`, label: `📖 ${g.title}` })),
+    { id: 'shop', label: '🛍️ The shop' },
+    ...(products.data ?? []).map((p) => ({
+      id: p.handle,
+      label: `🧩 ${p.title.replace(/\s+-\s+Custom Wichita Life Puzzle$/i, '')}`,
+    })),
+    { id: LINK, label: '🔗 A link (paste a web address)' },
   ];
-  const opensPath =
-    opens === 'app' ? undefined : opens === 'shop' ? '/shop?from=push' : `/shop?product=${encodeURIComponent(opens)}&from=push`;
+  const knownOpens = opensOptions.some((o) => o.id === opens && o.id !== LINK);
+  const showLink = linkMode || !knownOpens;
+  const linkOk = !showLink || /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(opens.trim()) || /^\/\S*$/.test(opens.trim());
+  const opensLabel = (value: string) =>
+    opensOptions.find((o) => o.id === value && o.id !== LINK)?.label.replace(/^\S+\s/, '') ?? value;
 
   // How many phones the current choice reaches, kept with what it was counted for so an old count never shows.
   const reachKey = mode === 'group' ? `group:${groupId ?? ''}` : `${sendTopic}:${interests.join(',')}`;
@@ -90,9 +154,11 @@ export default function AdminPush() {
     };
   }, [mode, sendTopic, interests, groupId, reachKey]);
   const reachLine =
-    reach?.key === reachKey ? `Reaches about ${reach.n} phone${reach.n === 1 ? '' : 's'}.` : '';
+    reach?.key === reachKey ? `Reaches about ${reach.n} phone${reach.n === 1 ? '' : 's'} right now.` : '';
 
-  /** What's in the form now, as saved with a draft or a sent push. */
+  const sendAt = when === 'later' ? fromWichitaInput(`${day} ${time}`) : null;
+
+  /** What's in the form now, as saved with a draft, a scheduled push or a sent one. */
   const current = (): StaffPushInput => ({
     title: title.trim(),
     body: body.trim(),
@@ -100,30 +166,51 @@ export default function AdminPush() {
     topic: mode === 'topic' ? topic : null,
     interests: mode === 'topic' ? audience : [],
     group_id: mode === 'group' ? (groupId ?? null) : null,
-    opens: mode === 'group' ? 'app' : opens,
+    opens: opens.trim() || 'app',
+    allow_replies: allowReplies,
   });
 
-  /** Puts a draft (to keep editing it) or a past push (as a new copy) into the form. */
+  /** Puts a draft or scheduled push (to keep editing it) or a past push (as a new copy) into the form. */
   const load = (p: StaffPush, asDraft: boolean) => {
     setMode(p.mode);
     if (p.topic) setTopic(p.topic);
     setAudience(p.interests ?? []);
     setGroupId(p.group_id ?? undefined);
     setOpens(p.opens || 'app');
+    setLinkMode(false);
+    setAllowReplies(p.allow_replies);
     setTitle(p.title);
     setBody(p.body);
     setDraftId(asDraft ? p.id : undefined);
+    const scheduled = asDraft && p.status === 'scheduled' && p.send_at;
+    setWhen(scheduled ? 'later' : 'now');
+    if (scheduled) {
+      const at = toWichitaInput(p.send_at!);
+      setDay(at.slice(0, 10));
+      setTime(at.slice(11, 16));
+    }
     setConfirm(false);
     setResult(undefined);
-    setNote(asDraft ? 'Editing your draft. Save draft keeps your changes.' : 'Copied from a past push. Edit it, then send it or save it as a draft.');
+    setNote(
+      scheduled
+        ? 'Editing a scheduled push. Tap Schedule to save your changes.'
+        : asDraft
+          ? 'Editing your draft. Save draft keeps your changes.'
+          : 'Copied from a past push. Edit it, then send it, schedule it or save it as a draft.',
+    );
     setPanel('form');
   };
 
-  const startNew = () => {
+  const clearForm = () => {
     setDraftId(undefined);
     setTitle('');
     setBody('');
+    setWhen('now');
     setConfirm(false);
+  };
+
+  const startNew = () => {
+    clearForm();
     setResult(undefined);
     setNote(undefined);
   };
@@ -132,7 +219,8 @@ export default function AdminPush() {
     setSavingDraft(true);
     setNote(undefined);
     try {
-      setDraftId(await saveStaffPushDraft(current(), draftId));
+      setDraftId(await saveStaffPush(current(), { id: draftId }));
+      setWhen('now');
       setNote('Draft saved. Find it under Drafts.');
       pushes.refresh();
     } catch (e) {
@@ -154,29 +242,44 @@ export default function AdminPush() {
     }
   };
 
+  const unschedule = async (id: string) => {
+    try {
+      await unscheduleStaffPush(id);
+      pushes.refresh();
+    } catch (e) {
+      setNote(errorMessage(e));
+    }
+  };
+
   const send = async () => {
     if (sending) return;
-    if (!confirm) return setConfirm(true);
+    // Members of a group never falls back to a topic send (the button is off until a group is picked).
+    if (mode === 'group' && !group) return;
+    if (when === 'now' && !confirm) return setConfirm(true);
     setConfirm(false);
     setSending(true);
     setNote(undefined);
+    setResult(undefined);
     try {
-      // Members of a group never falls back to a topic send (the button is off until a group is picked).
-      if (mode === 'group' && !group) return;
-      const what = current();
-      const r = group
-        ? await sendGroupPush(group.id, what.title, what.body, { path: `/group/${group.slug}` })
-        : await sendPush(sendTopic, what.title, what.body, interests, opensPath);
-      setResult(`Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}.`);
-      // Kept so it can be reused later; a failure here doesn't undo the send.
-      recordStaffPushSent(what, r.sent, draftId).then(pushes.refresh, () => {});
-      setDraftId(undefined);
-      setTitle('');
-      setBody('');
+      if (when === 'later') {
+        if (!sendAt || !isLater(sendAt)) throw new Error('Pick a time later than now.');
+        await saveStaffPush(current(), { id: draftId, sendAt });
+        setResult(`Scheduled for ${whenLabel(sendAt)}. It’s under Scheduled until then.`);
+        clearForm();
+      } else {
+        // Saved first, so the push is kept (to reuse) and can only go out once.
+        const id = await saveStaffPush(current(), { id: draftId });
+        setDraftId(id);
+        const r = await sendStaffPushNow(id);
+        setResult(`Sent to ${r.sent} phone${r.sent === 1 ? '' : 's'}.`);
+        clearForm();
+      }
     } catch (e) {
+      // A push that couldn't go out is back in Drafts with the reason; the form keeps it for another try.
       setResult(errorMessage(e));
     } finally {
       setSending(false);
+      pushes.refresh();
     }
   };
 
@@ -189,6 +292,7 @@ export default function AdminPush() {
   };
 
   const drafts = pushes.data?.drafts ?? [];
+  const scheduled = pushes.data?.scheduled ?? [];
   const sent = pushes.data?.sent ?? [];
 
   const pushCard = (p: StaffPush) => (
@@ -199,16 +303,42 @@ export default function AdminPush() {
         {audienceLabel(p)} ·{' '}
         {p.status === 'sent'
           ? `sent to ${p.sent_count ?? 0} phone${p.sent_count === 1 ? '' : 's'} ${p.sent_at ? relativeTime(p.sent_at) : ''}`
-          : `saved ${relativeTime(p.updated_at)}`}
+          : p.status === 'sending'
+            ? 'sending now…'
+            : p.status === 'scheduled' && p.send_at
+              ? `sends ${whenLabel(p.send_at)}`
+              : `saved ${relativeTime(p.updated_at)}`}
       </T>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>
-        {p.status === 'sent' ? (
-          <Button small tone="navy" label="Reuse" onPress={() => load(p, false)} />
-        ) : (
-          <Button small tone="navy" label="Edit" onPress={() => load(p, true)} />
-        )}
-        <Button small tone="ghost" label={deleting === p.id ? 'Tap again to delete' : 'Delete'} onPress={() => remove(p.id)} />
-      </View>
+      <T variant="small">
+        Tap opens: {p.opens && p.opens !== 'app' ? opensLabel(p.opens) : p.mode === 'group' ? 'the group’s page' : 'the app'}
+        {p.allow_replies ? ' · replies on' : ''}
+      </T>
+      {p.status === 'draft' && p.last_error ? (
+        <T variant="small" color={Brand.redText}>
+          Didn’t send: {p.last_error}
+        </T>
+      ) : null}
+      {p.status === 'sent' && p.allow_replies ? (
+        <T variant="small" color={Brand.blue}>
+          💬 {p.replies ?? 0} repl{p.replies === 1 ? 'y' : 'ies'}
+        </T>
+      ) : null}
+      {p.status === 'sending' ? null : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>
+          {p.status === 'sent' ? (
+            <Button small tone="navy" label="Reuse" onPress={() => load(p, false)} />
+          ) : (
+            <Button small tone="navy" label="Edit" onPress={() => load(p, true)} />
+          )}
+          {p.status === 'scheduled' ? (
+            <Button small tone="ghost" label="Move to drafts" onPress={() => unschedule(p.id)} />
+          ) : null}
+          {p.status === 'sent' && p.replies ? (
+            <Button small tone="ghost" label="See replies" onPress={() => router.push('/admin/feedback')} />
+          ) : null}
+          <Button small tone="ghost" label={deleting === p.id ? 'Tap again to delete' : 'Delete'} onPress={() => remove(p.id)} />
+        </View>
+      )}
     </Card>
   );
 
@@ -218,19 +348,29 @@ export default function AdminPush() {
         Goes to phones with the app and notifications on. Sends once: the button locks while it’s sending.
       </T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-        <Chip label={draftId ? 'Editing draft' : 'New push'} active={panel === 'form'} onPress={() => setPanel('form')} />
+        <Chip label={draftId ? 'Editing' : 'New push'} active={panel === 'form'} onPress={() => setPanel('form')} />
+        <Chip
+          label={`Scheduled${scheduled.length ? ` (${scheduled.length})` : ''}`}
+          active={panel === 'scheduled'}
+          onPress={() => setPanel('scheduled')}
+        />
         <Chip label={`Drafts${drafts.length ? ` (${drafts.length})` : ''}`} active={panel === 'drafts'} onPress={() => setPanel('drafts')} />
         <Chip label="Sent before" active={panel === 'sent'} onPress={() => setPanel('sent')} />
       </View>
 
-      {panel === 'drafts' ? (
+      {panel === 'scheduled' ? (
         <View style={{ gap: Spacing.two }}>
-          {drafts.length ? null : <T variant="small">No drafts. Write a push and tap Save draft to keep it for later.</T>}
+          {scheduled.length ? null : <T variant="small">Nothing scheduled. Pick Schedule on a new push to send it later.</T>}
+          {scheduled.map(pushCard)}
+        </View>
+      ) : panel === 'drafts' ? (
+        <View style={{ gap: Spacing.two }}>
+          {drafts.length ? null : <T variant="small">No drafts. Write a push and tap Save as draft to keep it for later.</T>}
           {drafts.map(pushCard)}
         </View>
       ) : panel === 'sent' ? (
         <View style={{ gap: Spacing.two }}>
-          <T variant="small">Tap Reuse to copy one into the form, change what you like, and send it again.</T>
+          <T variant="small">Tap Reuse to copy one into the form, change what you like, and send or schedule it again.</T>
           {sent.length ? null : <T variant="small">Pushes you send from here show up in this list.</T>}
           {sent.map(pushCard)}
         </View>
@@ -265,7 +405,7 @@ export default function AdminPush() {
                   ))}
               </View>
               <T variant="small">
-                Everyone who joined {group?.name ?? 'the group'}. Tapping it opens the group’s page. {reachLine}
+                Everyone who joined {group?.name ?? 'the group'}. {reachLine}
               </T>
             </>
           ) : (
@@ -304,28 +444,100 @@ export default function AdminPush() {
             placeholder="Rocky Horror, Halloween Nights and 20 more things to do."
             style={{ minHeight: 70, textAlignVertical: 'top' }}
           />
-          {mode !== 'group' ? (
-            <View style={{ gap: Spacing.one }}>
-              <T variant="label">When tapped, open</T>
-              <View style={{ flexDirection: 'row' }}>
-                <PickerPill icon="👆" title="When tapped, open" value={opens} options={opensOptions} onChange={setOpens} />
-              </View>
-              {opens !== 'app' ? (
-                <T variant="small">Opens the Wichita Life shop{opens === 'shop' ? '' : ' on that product'} in the app.</T>
-              ) : null}
+
+          <View style={{ gap: Spacing.one }}>
+            <T variant="label">When tapped, open</T>
+            <View style={{ flexDirection: 'row' }}>
+              <PickerPill
+                icon="👆"
+                title="When tapped, open"
+                value={showLink ? LINK : opens}
+                options={opensOptions}
+                onChange={(id) => {
+                  setLinkMode(id === LINK);
+                  setOpens(id === LINK ? '' : id);
+                }}
+              />
             </View>
-          ) : null}
+            {showLink ? (
+              <>
+                <Field
+                  label="Web address"
+                  value={opens}
+                  onChangeText={setOpens}
+                  placeholder="https://…"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="url"
+                />
+                <T variant="small" color={linkOk ? undefined : Brand.redText}>
+                  {linkOk
+                    ? 'Links to app.wichitalifeict.com (an event, a guide) open right in the app. Other links open in a browser inside the app.'
+                    : 'Paste the whole address, starting with https://'}
+                </T>
+              </>
+            ) : null}
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+            <View style={{ flex: 1 }}>
+              <T variant="cardTitle">💬 Let people reply</T>
+              <T variant="small">
+                Tapping it opens your message with a reply box{opens && opens !== 'app' ? ' and a button to where it points' : ''}.
+                Replies come to Staff tools → Feedback. Only staff see them, and you can answer there.
+              </T>
+            </View>
+            <Switch
+              accessibilityLabel="Let people reply"
+              value={allowReplies}
+              onValueChange={setAllowReplies}
+              trackColor={{ true: Brand.blue, false: theme.line }}
+            />
+          </View>
+
+          <View style={{ gap: Spacing.one }}>
+            <T variant="label">When</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+              <Chip label="Send now" active={when === 'now'} onPress={() => setWhen('now')} />
+              <Chip label="Schedule" active={when === 'later'} onPress={() => setWhen('later')} />
+            </View>
+            {when === 'later' ? (
+              <>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+                  <PickerPill icon="📅" title="Day" value={day} options={days} onChange={setDay} />
+                  <PickerPill icon="🕘" title="Time (Wichita)" value={time} options={TIME_OPTIONS} onChange={setTime} />
+                </View>
+                <T variant="small">
+                  Goes out within a minute of that time. Only 8am to 9pm, since members are promised nothing overnight.
+                  Who gets it is counted when it goes out.
+                </T>
+              </>
+            ) : null}
+          </View>
+
           <Button
-            tone="red"
-            label={sending ? 'Sending…' : confirm ? 'Tap again to send now' : 'Send'}
-            disabled={sending || !title.trim() || !body.trim() || (mode === 'group' && !group)}
+            tone={when === 'later' ? 'navy' : 'red'}
+            label={
+              sending
+                ? when === 'later'
+                  ? 'Scheduling…'
+                  : 'Sending…'
+                : when === 'later'
+                  ? sendAt
+                    ? `Schedule for ${whenLabel(sendAt)}`
+                    : 'Schedule'
+                  : confirm
+                    ? 'Tap again to send now'
+                    : 'Send now'
+            }
+            disabled={sending || !title.trim() || !body.trim() || (mode === 'group' && !group) || !linkOk}
             onPress={send}
           />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
             <Button
               small
               tone="ghost"
-              label={savingDraft ? 'Saving…' : draftId ? 'Save draft' : 'Save as draft'}
+              label={savingDraft ? 'Saving…' : draftId && when === 'now' ? 'Save draft' : 'Save as draft'}
               disabled={savingDraft || (!title.trim() && !body.trim())}
               onPress={saveDraft}
             />

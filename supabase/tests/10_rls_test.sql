@@ -386,6 +386,94 @@ do $$ begin
   if not exists (select 1 from net.requests where url like '%/send-push' and body ->> 'reply' = 'r-test') then raise exception 'held feedback reply not sent'; end if;
 end $$;
 
+-- Scheduled pushes: the minute job posts to send-push only when one is due; never during quiet hours
+delete from net.requests;
+do $$ begin
+  execute (select command from cron.job where jobname = 'push-scheduled');
+  if exists (select 1 from net.requests) then raise exception 'scheduled job posted with nothing due'; end if;
+end $$;
+insert into public.staff_pushes (title, body, status, send_at) values ('Later', 'A scheduled one', 'scheduled', '2026-11-10 17:00+00');
+do $$ begin
+  execute (select command from cron.job where jobname = 'push-scheduled');
+  if not exists (select 1 from net.requests where url like '%/send-push' and body ->> 'scheduled' = 'true')
+    then raise exception 'due scheduled push not posted'; end if;
+  begin
+    insert into public.staff_pushes (title, body, status, send_at) values ('Late', 'At 10pm', 'scheduled', '2026-11-11 04:00+00');
+    raise exception 'scheduled a push for 10pm';
+  exception when check_violation then null; end;
+  begin
+    insert into public.staff_pushes (title, body, status) values ('When?', 'No time', 'scheduled');
+    raise exception 'scheduled a push with no time';
+  exception when check_violation then null; end;
+end $$;
+delete from public.staff_pushes where title = 'Later';
+delete from net.requests;
+
+-- Replies to a push: only to pushes that take them, only through reply_to_push, and only staff read them
+update public.staff_pushes set allow_replies = true where title = 'Puzzles for Christmas';
+insert into public.staff_pushes (title, body) values ('Draft only', 'Not sent');
+-- Members can't see staff_pushes, so the ids are looked up here first.
+create temporary table push_ids as
+  select (select id from public.staff_pushes where title = 'Puzzles for Christmas') sent_id,
+         (select id from public.staff_pushes where title = 'Draft only') draft_id;
+grant select on push_ids to authenticated, anon;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$
+declare s uuid := (select sent_id from push_ids); d uuid := (select draft_id from push_ids); i int;
+begin
+  if (select title from public.push_message(s)) <> 'Puzzles for Christmas' then raise exception 'member cannot read a sent push'; end if;
+  if exists (select 1 from public.push_message(d)) then raise exception 'member read a draft push'; end if;
+  perform public.reply_to_push(s, '  Yes!  ', 'ios', '1.0');
+  begin
+    perform public.reply_to_push(d, 'Hi', 'ios', '1.0');
+    raise exception 'replied to a draft';
+  exception when check_violation then null; end;
+  begin
+    perform public.reply_to_push(s, '   ', 'ios', '1.0');
+    raise exception 'sent an empty reply';
+  exception when check_violation then null; end;
+  begin
+    insert into public.feedback (kind, message, staff_push_id) values ('push_reply', 'Sneaky', s);
+    raise exception 'member wrote a push reply directly';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.feedback (kind, message, staff_push_id) values ('other', 'Sneaky', s);
+    raise exception 'member linked feedback to a push directly';
+  exception when insufficient_privilege then null; end;
+  for i in 1..4 loop perform public.reply_to_push(s, 'More ' || i); end loop;
+  begin
+    perform public.reply_to_push(s, 'Sixth');
+    raise exception 'more than 5 replies to one push';
+  exception when check_violation then null; end;
+  if not exists (select 1 from public.my_feedback() where kind = 'push_reply' and message = 'Yes!')
+    then raise exception 'member cannot see their own reply'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if exists (select 1 from public.my_feedback() where kind = 'push_reply') then raise exception 'saw someone else''s push reply'; end if;
+  if exists (select 1 from public.feedback) then raise exception 'member read feedback'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '55555555-5555-5555-5555-555555555555', false);
+do $$ begin
+  if (select count(*) from public.feedback where staff_push_id = (select sent_id from push_ids)) <> 5
+    then raise exception 'staff cannot count push replies'; end if;
+  if not exists (select 1 from public.feedback_inbox('new') where kind = 'push_reply' and screen = 'Puzzles for Christmas')
+    then raise exception 'push reply not in the staff inbox'; end if;
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  begin
+    perform public.push_message((select sent_id from push_ids));
+    raise exception 'anon read a push';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+delete from public.feedback where kind = 'push_reply';
+delete from public.staff_pushes where title = 'Draft only';
+drop table push_ids;
+
 -- Polls: vote once (changeable while open), results only after voting, suggestions wait for staff
 insert into public.polls (id, question, ends_at) values ('cccccccc-0000-0000-0000-000000000001', 'Best coffee?', now() + interval '7 days');
 insert into public.polls (id, question, starts_at, ends_at) values ('cccccccc-0000-0000-0000-000000000002', 'Best tacos?', now() - interval '9 days', now() - interval '2 days');

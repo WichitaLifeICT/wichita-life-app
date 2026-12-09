@@ -8,9 +8,13 @@
 // "all" is Everyone with the app: every member with any topic on (staff only, each phone once).
 // Or { "reply": "<feedback reply id>" }, from the database when staff reply to feedback in the app
 // (private.notify, held overnight): tells the member who sent that feedback.
+// Or { "staff_push": "<staff_pushes id>" } (staff): sends a push saved in Staff tools → Send a push, now.
+// Or { "scheduled": true } (the minute job, only when one is due): sends the scheduled pushes whose time came.
 
 import { adminClient, cors, isCronRequest, json } from '../_shared/admin.ts';
 import { sendToGroup, sendToMembers, sendToTopic, TOPICS, type Topic } from '../_shared/push.ts';
+
+type Db = ReturnType<typeof adminClient>;
 
 async function isStaff(req: Request) {
   const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '');
@@ -25,19 +29,30 @@ async function isStaff(req: Request) {
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
-  if (!(await isCronRequest(req)) && !(await isStaff(req))) return json({ error: 'Forbidden' }, 403);
+  const cron = await isCronRequest(req);
+  if (!cron && !(await isStaff(req))) return json({ error: 'Forbidden' }, 403);
 
-  const { topic, title, body, data, interests, group, entrants, reply } = (await req.json()) as {
+  const { topic, title, body, data, interests, group, entrants, reply, staff_push, scheduled } = (await req.json()) as {
     topic?: Topic | 'all';
     group?: string;
     entrants?: string;
     reply?: string;
+    staff_push?: string;
+    scheduled?: boolean;
     title: string;
     body: string;
     data?: Record<string, unknown>;
     interests?: string[];
   };
   const db = adminClient();
+  if (staff_push) {
+    const result = await sendStaffPush(db, staff_push, false);
+    return json(result, 'error' in result ? 400 : 200);
+  }
+  if (scheduled) {
+    if (!cron) return json({ error: 'Forbidden' }, 403);
+    return json(await sendDuePushes(db));
+  }
   if (entrants) {
     const result = await tellEntrants(db, entrants);
     return json(result, 'error' in result ? 400 : 200);
@@ -140,6 +155,117 @@ async function tellReply(db: ReturnType<typeof adminClient>, replyId: string): P
   } catch (e) {
     return { error: (e as Error).message };
   }
+}
+
+const STAFF_PUSH_FIELDS = 'id, title, body, mode, topic, interests, group_id, opens, allow_replies';
+type StaffPush = {
+  id: string;
+  title: string;
+  body: string;
+  mode: 'all' | 'topic' | 'group';
+  topic: Topic | null;
+  interests: string[] | null;
+  group_id: string | null;
+  opens: string | null;
+  allow_replies: boolean;
+};
+
+/**
+ * Where tapping a staff push goes: an app screen (`path`) or a web page (`url`, opened in the app's
+ * browser). Links to the app's own website open that screen in the app. A group push with nothing
+ * picked opens the group.
+ */
+function tapTarget(opens: string | null, groupSlug?: string): { path?: string; url?: string } {
+  const o = (opens ?? '').trim();
+  if (!o || o === 'app') return groupSlug ? { path: `/group/${groupSlug}` } : {};
+  if (o === 'shop') return { path: '/shop?from=push' };
+  if (o.startsWith('/')) return { path: o };
+  if (/^https?:\/\//i.test(o)) {
+    const own = /^https?:\/\/app\.wichitalifeict\.com(\/[^#]*)?(#.*)?$/i.exec(o);
+    if (own) return own[1] && own[1] !== '/' ? { path: own[1] } : {};
+    return { url: o };
+  }
+  // Anything else is a shop product's handle.
+  return { path: `/shop?product=${encodeURIComponent(o)}&from=push` };
+}
+
+/**
+ * Sends one push saved in Staff tools. It's claimed first (status 'sending'), so it goes out once however
+ * often this runs; `due` (the minute job) only takes scheduled ones whose time came. If it can't go out,
+ * it goes back to Drafts with the reason, for staff to fix and send again.
+ */
+async function sendStaffPush(db: Db, id: string, due: boolean): Promise<{ error: string } | { sent: number }> {
+  const now = new Date().toISOString();
+  let claim = db.from('staff_pushes').update({ status: 'sending', updated_at: now }).eq('id', id);
+  claim = due ? claim.eq('status', 'scheduled').lte('send_at', now) : claim.in('status', ['draft', 'scheduled']);
+  const { data: row, error } = await claim.select(STAFF_PUSH_FIELDS).maybeSingle();
+  if (error) return { error: error.message };
+  const p = row as StaffPush | null;
+  if (!p) return { error: 'That push already went out, or is going out now.' };
+
+  const fail = async (message: string) => {
+    await db
+      .from('staff_pushes')
+      .update({ status: 'draft', last_error: message.slice(0, 500), updated_at: new Date().toISOString() })
+      .eq('id', id);
+    return { error: message };
+  };
+  if (!p.title.trim() || !p.body.trim()) return fail('Add a title and a message first.');
+
+  let groupSlug: string | undefined;
+  if (p.mode === 'group') {
+    if (!p.group_id) return fail('Pick a group first.');
+    const { data: g } = await db.from('groups').select('slug').eq('id', p.group_id).maybeSingle();
+    if (!g) return fail('That group is gone. Pick another.');
+    groupSlug = g.slug as string;
+  } else if (p.mode === 'topic' && (!p.topic || !TOPICS.includes(p.topic))) {
+    return fail('Pick a topic first.');
+  }
+  // `staff_push` lets the app show the message (and a reply box, when replies are on) for this push.
+  const data: Record<string, unknown> = { ...tapTarget(p.opens, groupSlug), staff_push: p.id };
+  if (p.allow_replies) data.reply_to = p.id;
+  const message = { title: p.title.trim(), body: p.body.trim(), data };
+
+  // Giveaways & deals is promotional (opt-in only): at most one a week, Monday to Sunday.
+  const once = p.mode === 'topic' && p.topic === 'giveaways' ? `promo:${wichitaMonday()}` : null;
+  if (once) {
+    const { data: claimed, error: claimError } = await db.rpc('claim_send', { k: once });
+    if (claimError) return fail(claimError.message);
+    if (!claimed) return fail('A Giveaways & deals push already went out this week. The next one can go Monday.');
+  }
+  try {
+    const target = p.mode === 'all' ? 'all' : (p.topic as Topic);
+    const { sent } =
+      p.mode === 'group'
+        ? await sendToGroup(db, p.group_id as string, message)
+        : await sendToTopic(db, target, message, p.mode === 'topic' ? (p.interests ?? []) : [], {
+            job: `staff_${target}`,
+            campaign: message.title,
+          });
+    await db
+      .from('staff_pushes')
+      .update({ status: 'sent', sent_count: sent, sent_at: new Date().toISOString(), last_error: null, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    return { sent };
+  } catch (e) {
+    if (once) await db.rpc('release_send', { k: once });
+    return fail((e as Error).message);
+  }
+}
+
+/** The minute job: sends every scheduled push whose time has come, oldest first. */
+async function sendDuePushes(db: Db) {
+  const { data, error } = await db
+    .from('staff_pushes')
+    .select('id')
+    .eq('status', 'scheduled')
+    .lte('send_at', new Date().toISOString())
+    .order('send_at')
+    .limit(10);
+  if (error) return { error: error.message };
+  const results: Record<string, unknown> = {};
+  for (const row of data ?? []) results[row.id as string] = await sendStaffPush(db, row.id as string, true);
+  return { results };
 }
 
 /** This week's Monday in Wichita, as YYYY-MM-DD. */

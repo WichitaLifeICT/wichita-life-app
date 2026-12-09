@@ -165,6 +165,8 @@ export type AnalyticsEvents = {
   map_shared: { tab: string; how: 'sheet' | 'copied' };
   content_reported: { kind: 'thread' | 'reply' };
   feedback_sent: { kind: string };
+  /** Replied to a Wichita Life notification that takes replies (the reply goes to staff only). */
+  push_replied: { push: string };
   spotlight_nominate_opened: { from: string };
   spotlight_nominated: { signed_in: boolean };
   poll_voted: { poll_id: string; changed: boolean; daily?: boolean };

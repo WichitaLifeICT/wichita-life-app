@@ -337,7 +337,10 @@ export async function getGroupMembers(
   return check(await db().rpc('group_member_list', { target: groupId }));
 }
 
-/** A push saved in Staff tools → Send a push: a draft to finish later, or one already sent (to reuse). */
+/**
+ * A push saved in Staff tools → Send a push: a draft to finish later, one scheduled for later, or one already
+ * sent (to reuse). The send-push function sends it and records the result.
+ */
 export type StaffPush = {
   id: string;
   title: string;
@@ -346,40 +349,86 @@ export type StaffPush = {
   topic: Exclude<PushTopic, 'all'> | null;
   interests: string[];
   group_id: string | null;
-  /** 'app', 'shop' or a shop product's handle. */
+  /** What a tap opens: 'app', 'shop', a shop product's handle, an app path ('/meet') or a link (https://…). */
   opens: string;
-  status: 'draft' | 'sent';
+  /** Tapping it opens the message with a reply box; replies go to Staff tools → Feedback. */
+  allow_replies: boolean;
+  status: 'draft' | 'scheduled' | 'sending' | 'sent';
+  send_at: string | null;
   sent_count: number | null;
   sent_at: string | null;
+  /** Why the last try didn't go out (it went back to Drafts). */
+  last_error: string | null;
   updated_at: string;
+  /** Replies members sent (sent pushes only). */
+  replies?: number;
 };
-export type StaffPushInput = Pick<StaffPush, 'title' | 'body' | 'mode' | 'topic' | 'interests' | 'group_id' | 'opens'>;
+export type StaffPushInput = Pick<
+  StaffPush,
+  'title' | 'body' | 'mode' | 'topic' | 'interests' | 'group_id' | 'opens' | 'allow_replies'
+>;
 
-const STAFF_PUSH_FIELDS = 'id, title, body, mode, topic, interests, group_id, opens, status, sent_count, sent_at, updated_at';
+const STAFF_PUSH_FIELDS =
+  'id, title, body, mode, topic, interests, group_id, opens, allow_replies, status, send_at, sent_count, sent_at, last_error, updated_at';
 
-/** Drafts (newest first) and the last 25 pushes staff sent. */
-export async function getStaffPushes(): Promise<{ drafts: StaffPush[]; sent: StaffPush[] }> {
-  const [drafts, sent] = await Promise.all([
+/** Drafts (newest first), scheduled pushes (soonest first) and the last 25 sent, with how many replied. */
+export async function getStaffPushes(): Promise<{ drafts: StaffPush[]; scheduled: StaffPush[]; sent: StaffPush[] }> {
+  const [drafts, scheduled, sentRes] = await Promise.all([
     db().from('staff_pushes').select(STAFF_PUSH_FIELDS).eq('status', 'draft').order('updated_at', { ascending: false }),
+    db().from('staff_pushes').select(STAFF_PUSH_FIELDS).in('status', ['scheduled', 'sending']).order('send_at'),
     db().from('staff_pushes').select(STAFF_PUSH_FIELDS).eq('status', 'sent').order('sent_at', { ascending: false }).limit(25),
   ]);
-  return { drafts: check(drafts) as StaffPush[], sent: check(sent) as StaffPush[] };
+  const sent = check(sentRes) as StaffPush[];
+  const withReplies = sent.filter((p) => p.allow_replies).map((p) => p.id);
+  if (withReplies.length) {
+    const rows = check(await db().from('feedback').select('staff_push_id').in('staff_push_id', withReplies)) as {
+      staff_push_id: string;
+    }[];
+    for (const p of sent) p.replies = rows.filter((r) => r.staff_push_id === p.id).length;
+  }
+  return { drafts: check(drafts) as StaffPush[], scheduled: check(scheduled) as StaffPush[], sent };
 }
 
-/** Saves a draft (a new one, or updates the one being edited) and returns its id. */
-export async function saveStaffPushDraft(input: StaffPushInput, id?: string): Promise<string> {
-  const row = { ...input, updated_at: new Date().toISOString() };
-  const res = id
-    ? await db().from('staff_pushes').update(row).eq('id', id).eq('status', 'draft').select('id').single()
+/**
+ * Saves the form as a draft, or schedules it (`sendAt`, between 8am and 9pm Wichita time). Updates the
+ * push being edited if there is one (a draft or a scheduled one), and returns its id.
+ */
+export async function saveStaffPush(input: StaffPushInput, opts: { id?: string; sendAt?: string } = {}): Promise<string> {
+  const row = {
+    ...input,
+    status: opts.sendAt ? ('scheduled' as const) : ('draft' as const),
+    send_at: opts.sendAt ?? null,
+    last_error: null,
+    updated_at: new Date().toISOString(),
+  };
+  const res = opts.id
+    ? await db().from('staff_pushes').update(row).eq('id', opts.id).in('status', ['draft', 'scheduled']).select('id').maybeSingle()
     : await db().from('staff_pushes').insert(row).select('id').single();
-  return (check(res) as { id: string }).id;
+  const saved = check(res) as { id: string } | null;
+  // The one being edited went out (or is going out) meanwhile: keep the changes as a new draft instead.
+  if (!saved) return saveStaffPush(input, { sendAt: opts.sendAt });
+  return saved.id;
 }
 
-/** Records a push that just went out, so it can be reused later. A draft that was sent becomes the sent record. */
-export async function recordStaffPushSent(input: StaffPushInput, sentCount: number, draftId?: string) {
-  const now = new Date().toISOString();
-  const row = { ...input, status: 'sent' as const, sent_count: sentCount, sent_at: now, updated_at: now };
-  check(draftId ? await db().from('staff_pushes').update(row).eq('id', draftId) : await db().from('staff_pushes').insert(row));
+/** Moves a scheduled push back to Drafts. */
+export async function unscheduleStaffPush(id: string) {
+  check(
+    await db()
+      .from('staff_pushes')
+      .update({ status: 'draft', send_at: null, updated_at: new Date().toISOString() })
+      .eq('id', id)
+      .eq('status', 'scheduled'),
+  );
+}
+
+/** Sends a saved push now. If it can't go out, it's back in Drafts with the reason. */
+export async function sendStaffPushNow(id: string): Promise<{ sent: number }> {
+  const { data, error } = await db().functions.invoke('send-push', { body: { staff_push: id } });
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error((detail as { error?: string } | null)?.error ?? error.message);
+  }
+  return data as { sent: number };
 }
 
 export async function deleteStaffPush(id: string) {
@@ -397,7 +446,7 @@ export type FeedbackStatus = 'new' | 'read' | 'done';
 
 export type FeedbackItem = {
   id: string;
-  kind: 'idea' | 'bug' | 'love' | 'other' | 'spotlight';
+  kind: 'idea' | 'bug' | 'love' | 'other' | 'spotlight' | 'push_reply';
   message: string;
   status: FeedbackStatus;
   staff_note: string | null;

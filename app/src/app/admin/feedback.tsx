@@ -31,6 +31,7 @@ const KIND: Record<FeedbackItem['kind'], { label: string; tone: 'orange' | 'gree
   love: { label: 'Love', tone: 'green' },
   other: { label: 'Other', tone: 'blue' },
   spotlight: { label: 'Spotlight nomination', tone: 'orange' },
+  push_reply: { label: 'Reply to a push', tone: 'green' },
 };
 
 export default function AdminFeedback() {
@@ -96,7 +97,7 @@ function FeedbackCard({
         <Tag label={KIND[f.kind].label} tone={KIND[f.kind].tone} />
         <T variant="small" selectable>
           {f.sender_name} · {relativeTime(f.created_at)}
-          {f.screen ? ` · from ${f.screen}` : ''}
+          {f.screen ? (f.kind === 'push_reply' ? ` · re: “${f.screen}”` : ` · from ${f.screen}`) : ''}
           {f.platform ? ` · ${f.platform}` : ''}
         </T>
       </View>

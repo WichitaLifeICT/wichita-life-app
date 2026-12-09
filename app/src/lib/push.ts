@@ -10,6 +10,7 @@ import { AppState, Linking, Platform } from 'react-native';
 
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { openLink } from '@/lib/links';
 import { supabase } from '@/lib/supabase';
 
 // Show notifications that arrive while the app is open, too.
@@ -77,6 +78,12 @@ export const SETTINGS_STEPS =
   Platform.OS === 'android'
     ? 'Turn on notifications for Wichita Life, then come back.'
     : 'Tap Notifications, turn on Allow Notifications, then come back.';
+
+/** Goes where a push points: an app screen (`path`) or a web page (`url`, in the app's browser). */
+export function openPushTarget(target: { path?: string; url?: string }) {
+  if (target.url) openLink(target.url).catch(() => {});
+  else if (target.path) router.push(target.path as Href);
+}
 
 /** Saves this phone's push token to the signed-in account. Quietly does nothing if it can't. */
 async function saveToken() {
@@ -195,16 +202,19 @@ export function usePushNotifications() {
     if (Platform.OS === 'web') return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const data = response?.notification.request.content.data as
-        | { path?: string; topic?: string; job?: string; campaign?: string }
+        | { path?: string; url?: string; reply_to?: string; topic?: string; job?: string; campaign?: string }
         | undefined;
       if (!data) return;
+      const target = data.path ?? data.url;
       track('push_opened', {
         kind: data.topic ?? 'unknown',
         ...(data.job ? { job: data.job } : {}),
         ...(data.campaign ? { campaign: data.campaign } : {}),
-        ...(data.path ? { target: data.path } : {}),
+        ...(target ? { target } : {}),
       });
-      if (data.path) router.push(data.path as Href);
+      // A staff push that takes replies opens its message with a reply box (and a button to where it points).
+      if (data.reply_to) router.push({ pathname: '/message/[id]', params: { id: data.reply_to } });
+      else openPushTarget(data);
     };
     Notifications.getLastNotificationResponseAsync().then(open);
     const sub = Notifications.addNotificationResponseReceivedListener(open);

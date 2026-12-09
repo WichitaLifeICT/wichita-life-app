@@ -50,7 +50,9 @@ export default function MyFeedback() {
             />
             {q.data?.map((f) => (
               <Card key={f.id} style={{ gap: Spacing.two }}>
-                <T variant="small">You · {relativeTime(f.created_at)}</T>
+                <T variant="small">
+                  {f.kind === 'push_reply' ? 'You replied to a notification' : 'You'} · {relativeTime(f.created_at)}
+                </T>
                 <LinkedText selectable>{f.message}</LinkedText>
                 {f.replies.map((r) => (
                   <View
