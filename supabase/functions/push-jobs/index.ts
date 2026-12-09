@@ -305,7 +305,14 @@ async function eventsBetween(from: Date, to: Date) {
     .order('is_sponsored', { ascending: false })
     .order('starts_at');
   if (error) throw new Error(error.message);
-  return data ?? [];
+  // A show on several nights has a listing per night; count and pick it once.
+  const seen = new Set<string>();
+  return (data ?? []).filter((e) => {
+    const key = `${e.title}|${e.venue ?? ''}`.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 async function daily() {
@@ -388,7 +395,8 @@ async function weekend() {
   for (const p of profiles) {
     const mine = agenda.get(p.id) ?? [];
     const picks = events
-      .filter((e) => !hidden.has(`${p.id}/${e.id}`) && !mine.some((m) => m.path === `/event/${e.id}`))
+      // Not one they saved or planned, even on another of its nights.
+      .filter((e) => !hidden.has(`${p.id}/${e.id}`) && !mine.some((m) => m.path === `/event/${e.id}` || m.title === e.title))
       .map((e) => ({ e, n: interestScore(e, p.interests ?? []) }))
       .filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n || a.e.starts_at.localeCompare(b.e.starts_at))

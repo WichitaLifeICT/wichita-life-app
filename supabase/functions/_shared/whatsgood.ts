@@ -182,14 +182,41 @@ const VENUE_FIXES: [RegExp, string, string][] = [
   [/mortdecai/i, 'Mortdecai’s Tavern & Eatery', '330 S Greenwich Rd, Wichita, KS 67207'],
 ];
 
+/** At most this many nights are listed one by one; a longer run (a month of light shows) stays one listing. */
+export const MAX_NIGHTS = 8;
+/** A run's nights fall within this many days, at least two of them close together. */
+const MAX_SPAN_DAYS = 16;
+const CLOSE_DAYS = 3;
+
+const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+
 /**
- * One app event per calendar event. Recurring events list every date in wgOccurrences; the
- * app shows the next one that hasn't ended (ended = its end, or start if none, more than 6 hours ago).
- * Returns null when every date is past.
+ * Whether these nights (Wichita dates, in order) are one run of shows (a weekend, a two-week
+ * run of a play) rather than a weekly thing entered date by date (Wednesday trivia, line dancing
+ * every Thursday), which stays one listing like other repeating events.
  */
-export function toEventRow(ev: WgEvent, tags: Map<number, string>, now = Date.now()): EventRow | null {
-  if (NOT_EVENTS.some((r) => r.test(ev.name))) return null;
-  if (NOT_EVENT_TEXT.test(`${ev.name} ${ev.venue?.name ?? ''}`)) return null;
+export function isRun(days: string[]) {
+  if (days.length < 2 || days.length > MAX_NIGHTS) return false;
+  const n = days.map(dayNumber);
+  const gaps = n.slice(1).map((d, i) => d - n[i]);
+  return n[n.length - 1] - n[0] <= MAX_SPAN_DAYS && Math.min(...gaps) <= CLOSE_DAYS;
+}
+
+const wichitaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/** The calendar event a row came from: a night's row is "<id>@<YYYY-MM-DD>". */
+export const calendarId = (sourceId: string) => sourceId.split('@')[0];
+
+/**
+ * App events for a calendar event, none when every date is past (ended = its end, or start if none,
+ * more than 6 hours ago). A show on a few set nights (owner, Dec 9: Walker's two Matt Wilson
+ * nights) gets a listing per night, keyed "<id>@<date>", with that night's first start. Repeating
+ * events (daily, weekly, or weekly dates typed one by one) and long runs list only their next
+ * date, keyed by the calendar's id.
+ */
+export function toEventRows(ev: WgEvent, tags: Map<number, string>, now = Date.now()): EventRow[] {
+  if (NOT_EVENTS.some((r) => r.test(ev.name))) return [];
+  if (NOT_EVENT_TEXT.test(`${ev.name} ${ev.venue?.name ?? ''}`)) return [];
   const utcListing = !!ev.web_url && UTC_LISTINGS.some((r) => r.test(ev.web_url!));
   const tz = utcListing ? 'UTC' : ev.timezone || 'America/Chicago';
   const calendarTags = [...new Set((ev.custom_fields?.tags ?? []).map((id) => tags.get(id)).filter((n): n is string => !!n))];
@@ -209,12 +236,30 @@ export function toEventRow(ev: WgEvent, tags: Map<number, string>, now = Date.no
     const onDay = occurrences.filter((o) => days.includes(localWeekday(o.start)));
     if (onDay.length) occurrences = onDay;
   }
-  const next = occurrences
+  const upcoming = occurrences
     .map((o) => readTime(o, tz))
     .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .find((x) => (x.end ?? x.start).getTime() >= now - 6 * 3_600_000);
-  if (!next) return null;
+    .filter((x) => (x.end ?? x.start).getTime() >= now - 6 * 3_600_000);
+  if (!upcoming.length) return [];
 
+  // Each night's first start (a matinee and an evening show the same day stay one listing).
+  const nights = new Map<string, (typeof upcoming)[number]>();
+  for (const x of upcoming) {
+    const day = wichitaDay.format(x.start);
+    if (!nights.has(day)) nights.set(day, x);
+  }
+  const listing = { ev, calendarTags };
+  if (!ev.recurrence && !days.length && isRun([...nights.keys()])) {
+    return [...nights].map(([day, x]) => rowFor(listing, x, `${ev.id}@${day}`));
+  }
+  return [rowFor(listing, upcoming[0], ev.id)];
+}
+
+function rowFor(
+  { ev, calendarTags }: { ev: WgEvent; calendarTags: string[] },
+  next: ReturnType<typeof readTime>,
+  sourceId: string,
+): EventRow {
   // Midnight UTC is 6 PM here, a real start time, so only Wichita-time listings count it as no time.
   const midnight = next.zone !== 'UTC' && /T00:00(:00)?$/.test(next.o.start.slice(0, 19));
   const listedVenue = ev.venue?.name ? decodeEntities(ev.venue.name) : null;
@@ -224,7 +269,7 @@ export function toEventRow(ev: WgEvent, tags: Map<number, string>, now = Date.no
   const free = !looksPaid(price) && (ev.is_free || calendarTags.includes('Free'));
   return {
     source: 'wichitalife_events',
-    source_id: ev.id,
+    source_id: sourceId,
     title: cleanTitle(decodeEntities(ev.name)),
     description: plainDescription(ev.description),
     starts_at: next.start.toISOString(),
