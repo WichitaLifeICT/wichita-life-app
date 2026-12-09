@@ -8,7 +8,7 @@ export const INTERESTS = [
   { id: 'sports', label: '🏈 Sports' },
   { id: 'nightlife', label: '🍸 Nightlife' },
   { id: 'festivals', label: '🎪 Festivals & markets' },
-  { id: 'games', label: '🧩 Games & trivia' },
+  { id: 'games', label: '♟️ Games & trivia' },
   { id: 'meetups', label: '👋 Meeting people' },
   { id: 'news', label: '📰 Local news' },
   { id: 'giveaways', label: '🎁 Giveaways' },

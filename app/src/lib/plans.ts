@@ -54,6 +54,11 @@ type Ref = {
   website?: string | null;
   cuisine?: string[];
   blurb?: string | null;
+  /** An event's tags, for its icon. */
+  tags?: string[];
+  calendar_tags?: string[];
+  /** An activity's kinds, for its icon. */
+  kinds?: string[];
 };
 
 export type PlanItem = {

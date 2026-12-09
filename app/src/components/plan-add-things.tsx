@@ -4,8 +4,9 @@ import { View } from 'react-native';
 import { Button, Card, Chip, ChipRow, Field, SectionHeader, T } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTrack } from '@/lib/analytics';
-import { getActivities, type Activity } from '@/lib/activities';
+import { activityIcon, getActivities, type Activity } from '@/lib/activities';
 import { searchEvents } from '@/lib/api';
+import { eventIcon } from '@/lib/events';
 import { dayKey, errorMessage, shortDay, timeLabel } from '@/lib/format';
 import { getSavedEvents } from '@/lib/member';
 import { addToPlan, addDays, type NewItem } from '@/lib/plans';
@@ -142,7 +143,7 @@ export function PlanAddThings({
   );
 
   const eventRow = (e: EventItem) =>
-    row(`event:${e.id}`, e.title, [`${shortDay(e.starts_at)} ${timeLabel(e.starts_at, e.all_day, e.time_tbd)}`, e.venue].filter(Boolean).join(' · '), {
+    row(`event:${e.id}`, `${eventIcon(e)} ${e.title}`, [`${shortDay(e.starts_at)} ${timeLabel(e.starts_at, e.all_day, e.time_tbd)}`, e.venue].filter(Boolean).join(' · '), {
       kind: 'event',
       ref_id: e.id,
     });
@@ -197,7 +198,7 @@ export function PlanAddThings({
                       ref_id: s.id,
                     }),
                   )
-                : shownActivities.map((a) => row(`activity:${a.id}`, a.name, a.blurb || a.address || null, { kind: 'activity', activity_id: a.id }))}
+                : shownActivities.map((a) => row(`activity:${a.id}`, `${activityIcon(a.kinds)} ${a.name}`,a.blurb || a.address || null, { kind: 'activity', activity_id: a.id }))}
           {tab === 'events' && !events.length && !savedShown.length ? (
             <T variant="small">
               {q.length >= 2

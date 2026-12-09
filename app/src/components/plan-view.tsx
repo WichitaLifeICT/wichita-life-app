@@ -4,7 +4,9 @@ import { Pressable, View } from 'react-native';
 import { Card, T } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { activityIcon } from '@/lib/activities';
 import { useTrack } from '@/lib/analytics';
+import { eventIcon } from '@/lib/events';
 import { timeLabel } from '@/lib/format';
 import { itinerary, type PlanDetail, type PlanItem } from '@/lib/plans';
 import { clock, kindOf, type WeeklyKind } from '@/lib/weekly';
@@ -14,7 +16,7 @@ const ICON: Record<PlanItem['kind'], string> = {
   special: '🔁',
   place: '🍽️',
   meetup: '👋',
-  activity: '🎳',
+  activity: '🎯',
   note: '📝',
   spot: '📍',
 };
@@ -31,7 +33,7 @@ function describe(item: PlanItem, minutes: number | null) {
   switch (item.kind) {
     case 'event':
       return {
-        icon: ICON.event,
+        icon: eventIcon(r),
         title: r.title,
         sub: r.venue ?? null,
         time: r.starts_at ? timeLabel(r.starts_at, r.all_day, r.time_tbd) : time,
@@ -46,8 +48,9 @@ function describe(item: PlanItem, minutes: number | null) {
         sub: `${r.venue ? `${r.title} · ` : ''}${r.ends && !item.ends_time ? `until ${clock(r.ends)}` : ''}`.replace(/ · $/, '') || null,
         time,
       };
-    case 'place':
     case 'activity':
+      return { icon: activityIcon(r.kinds), title: r.title, sub: r.address ?? null, time };
+    case 'place':
     case 'spot':
       return { icon: ICON[item.kind], title: r.title, sub: r.address ?? null, time };
   }

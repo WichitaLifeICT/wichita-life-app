@@ -5,17 +5,19 @@ import type { EventItem } from '@/lib/types';
  * Event categories. `tags` are ours (staff can edit them); `calendar_tags` come from the
  * Wichita Life calendar. Either one counts.
  */
-const has = (e: EventItem, ours: string, ...calendar: string[]) =>
-  e.tags.includes(ours) || calendar.some((t) => e.calendar_tags?.includes(t));
+type Tagged = { tags?: string[] | null; calendar_tags?: string[] | null };
 
-export const isLiveMusic = (e: EventItem) => has(e, 'music', 'Live Music');
+const has = (e: Tagged, ours: string, ...calendar: string[]) =>
+  !!e.tags?.includes(ours) || calendar.some((t) => e.calendar_tags?.includes(t));
+
+export const isLiveMusic = (e: Tagged) => has(e, 'music', 'Live Music');
 export const isFree = (e: EventItem) => has(e, 'free', 'Free') || /^free$/i.test(e.price_text ?? '');
-export const isFamily = (e: EventItem) => has(e, 'family', 'Family Friendly');
-export const isFoodDrink = (e: EventItem) =>
+export const isFamily = (e: Tagged) => has(e, 'family', 'Family Friendly');
+export const isFoodDrink = (e: Tagged) =>
   has(e, 'food', 'Food', 'Eat', 'Dinner', 'Brunch', 'Lunch', 'Drinks', 'Craft Beer', 'Wine Lovers', 'Whiskey Lovers');
 
 /** How each onboarding interest (lib/interests.ts) shows up in event tags. */
-const INTEREST_MATCH: Record<string, (e: EventItem) => boolean> = {
+const INTEREST_MATCH: Record<string, (e: Tagged) => boolean> = {
   music: isLiveMusic,
   food: isFoodDrink,
   family: isFamily,
@@ -27,6 +29,22 @@ const INTEREST_MATCH: Record<string, (e: EventItem) => boolean> = {
   games: (e) => has(e, 'games', 'Games', 'Trivia'),
   meetups: (e) => has(e, 'meetups', 'Make Friends', 'Local Groups'),
 };
+
+/** Most specific first: a trivia night at a brewery is ♟️, not 🍔. */
+const EVENT_ICONS: [string, string][] = [
+  ['games', '♟️'],
+  ['arts', '🎨'],
+  ['music', '🎵'],
+  ['sports', '🏀'],
+  ['festivals', '🎪'],
+  ['food', '🍔'],
+  ['nightlife', '🍸'],
+  ['outdoors', '🌳'],
+  ['family', '👨‍👩‍👧'],
+];
+
+/** An icon for what kind of event this is, from its tags (📅 when nothing fits). */
+export const eventIcon = (e: Tagged) => EVENT_ICONS.find(([id]) => INTEREST_MATCH[id](e))?.[1] ?? '📅';
 
 /** The member's interests this event fits, in the order they're listed in lib/interests.ts. */
 export const interestsOf = (e: EventItem, interests: string[]) =>

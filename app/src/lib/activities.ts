@@ -42,13 +42,19 @@ export const ACTIVITY_KINDS: { id: ActivityKind; label: string }[] = [
   { id: 'arcade', label: '🕹️ Arcades' },
   { id: 'karts', label: '🏎️ Racing & go-karts' },
   { id: 'museums', label: '🏛️ Museums' },
-  { id: 'creative', label: '🎨 Make something' },
+  { id: 'creative', label: '🖌️ Make something' },
   { id: 'active', label: '🤸 Jump & climb' },
   { id: 'skating', label: '⛸️ Skating' },
   { id: 'outdoors', label: '🌳 Outdoors' },
   { id: 'movies', label: '🍿 Movies' },
   { id: 'daytrip', label: '🚗 Day trips' },
 ];
+
+/** The icon for a spot: its first kind's (🖌️ for a pottery studio, 🕹️ for an arcade). */
+export function activityIcon(kinds: readonly string[] | null | undefined) {
+  const kind = kinds?.map((k) => ACTIVITY_KINDS.find((x) => x.id === k)).find(Boolean);
+  return kind ? kind.label.split(' ')[0] : '🎯';
+}
 
 /** This month in Wichita, 1–12. */
 const thisMonth = () => Number(new Date().toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'numeric' }));
