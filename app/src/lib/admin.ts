@@ -337,6 +337,55 @@ export async function getGroupMembers(
   return check(await db().rpc('group_member_list', { target: groupId }));
 }
 
+/** A push saved in Staff tools → Send a push: a draft to finish later, or one already sent (to reuse). */
+export type StaffPush = {
+  id: string;
+  title: string;
+  body: string;
+  mode: 'all' | 'topic' | 'group';
+  topic: Exclude<PushTopic, 'all'> | null;
+  interests: string[];
+  group_id: string | null;
+  /** 'app', 'shop' or a shop product's handle. */
+  opens: string;
+  status: 'draft' | 'sent';
+  sent_count: number | null;
+  sent_at: string | null;
+  updated_at: string;
+};
+export type StaffPushInput = Pick<StaffPush, 'title' | 'body' | 'mode' | 'topic' | 'interests' | 'group_id' | 'opens'>;
+
+const STAFF_PUSH_FIELDS = 'id, title, body, mode, topic, interests, group_id, opens, status, sent_count, sent_at, updated_at';
+
+/** Drafts (newest first) and the last 25 pushes staff sent. */
+export async function getStaffPushes(): Promise<{ drafts: StaffPush[]; sent: StaffPush[] }> {
+  const [drafts, sent] = await Promise.all([
+    db().from('staff_pushes').select(STAFF_PUSH_FIELDS).eq('status', 'draft').order('updated_at', { ascending: false }),
+    db().from('staff_pushes').select(STAFF_PUSH_FIELDS).eq('status', 'sent').order('sent_at', { ascending: false }).limit(25),
+  ]);
+  return { drafts: check(drafts) as StaffPush[], sent: check(sent) as StaffPush[] };
+}
+
+/** Saves a draft (a new one, or updates the one being edited) and returns its id. */
+export async function saveStaffPushDraft(input: StaffPushInput, id?: string): Promise<string> {
+  const row = { ...input, updated_at: new Date().toISOString() };
+  const res = id
+    ? await db().from('staff_pushes').update(row).eq('id', id).eq('status', 'draft').select('id').single()
+    : await db().from('staff_pushes').insert(row).select('id').single();
+  return (check(res) as { id: string }).id;
+}
+
+/** Records a push that just went out, so it can be reused later. A draft that was sent becomes the sent record. */
+export async function recordStaffPushSent(input: StaffPushInput, sentCount: number, draftId?: string) {
+  const now = new Date().toISOString();
+  const row = { ...input, status: 'sent' as const, sent_count: sentCount, sent_at: now, updated_at: now };
+  check(draftId ? await db().from('staff_pushes').update(row).eq('id', draftId) : await db().from('staff_pushes').insert(row));
+}
+
+export async function deleteStaffPush(id: string) {
+  check(await db().from('staff_pushes').delete().eq('id', id));
+}
+
 /** How many phones a push would reach. */
 export async function pushAudience(topic: PushTopic, interests: string[]): Promise<number> {
   return check(await db().rpc('push_audience', { topic, interests }));

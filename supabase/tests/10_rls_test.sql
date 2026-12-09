@@ -305,6 +305,32 @@ do $$ begin
 end $$;
 reset role;
 
+-- Push drafts and sent pushes (Staff tools → Send a push): staff only
+set role authenticated;
+select set_config('request.jwt.claim.sub', '55555555-5555-5555-5555-555555555555', false);
+insert into public.staff_pushes (title, body) values ('Puzzles for Christmas', 'Check out our cityscape puzzles');
+do $$ begin
+  if (select count(*) from public.staff_pushes) <> 1 then raise exception 'staff cannot read push drafts'; end if;
+  update public.staff_pushes set status = 'sent', sent_count = 12, sent_at = now();
+  if (select status from public.staff_pushes limit 1) <> 'sent' then raise exception 'staff cannot mark a push sent'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if exists (select 1 from public.staff_pushes) then raise exception 'member read staff pushes'; end if;
+  begin
+    insert into public.staff_pushes (title, body) values ('Hi', 'From a member');
+    raise exception 'member saved a push draft';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  begin
+    if exists (select 1 from public.staff_pushes) then raise exception 'anon read staff pushes'; end if;
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 -- Feedback replies: staff answer members in the app (they get a push); members read only their own
 delete from net.requests;
 set role authenticated;
