@@ -122,13 +122,15 @@
         },
         {
           "name": "Social Tap Drinkery",
-          "note": "Taproom with wood-fired pizzas; by Wichita State, on North Greenwich and in Andover.",
+          "note": "Taproom with brick-oven pizzas, including a thin tavern pie cut in squares; by Wichita State, on North Greenwich and in Andover.",
           "address": "4510 E 19th St N Ste 101, Wichita, KS 67208",
           "url": "https://socialtapdrinkery.com/locations/"
         },
         {
           "name": "The Pinnacle Pizza Company",
-          "note": "Arkansas-style pizza with a bready edge and crispy bottom, opened on the east side in 2026."
+          "note": "Arkansas-style pizza with a bready edge and crispy bottom, opened on the east side in 2026.",
+          "address": "832 N Webb Rd Ste 400, Wichita, KS 67206",
+          "url": "https://pinnaclepizzacompany.com/"
         }
       ]
     },

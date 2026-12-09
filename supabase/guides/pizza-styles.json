@@ -1,0 +1,122 @@
+{
+  "slug": "pizza-styles",
+  "title": "Wichita Pizza, Style by Style",
+  "summary": "Where to find each style of pizza around Wichita, from Neapolitan and New Haven apizza to tavern squares and Chicago pan pies. For anyone who knows exactly what kind of crust they want tonight.",
+  "image_url": "https://app.wichitalifeict.com/press/pizza-styles.jpg",
+  "sections": [
+    {
+      "title": "Neapolitan",
+      "intro": "A soft, thin center with puffy, airy edges and a few charred spots.",
+      "items": [
+        {
+          "name": "Piatto Neapolitan Pizzeria",
+          "note": "Neapolitan pies fired fast in a brick oven brought over from Italy.",
+          "address": "1706 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.toasttab.com/local/order/piattopizzeria",
+          "link_label": "Menu"
+        }
+      ]
+    },
+    {
+      "title": "New Haven style (apizza)",
+      "intro": "Thin and crisp, baked in a very hot oven until it's charred and a little smoky.",
+      "items": [
+        {
+          "name": "Tommy's Apizza",
+          "note": "New Haven-style pies by the whole pie or the slice, in a shop on East Douglas across from East High.",
+          "address": "2330 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.toasttab.com/local/order/tommys-apizza-2330-e-douglas-ave",
+          "link_label": "Menu"
+        }
+      ]
+    },
+    {
+      "title": "Arkansas style",
+      "intro": "A thin crust with a little chew or crunch, buried under plenty of toppings.",
+      "items": [
+        {
+          "name": "The Pinnacle Pizza Company",
+          "note": "The owners fell for this style while living in Arkansas; try the house Pinnacle pie, stacked with meats and vegetables.",
+          "address": "832 N Webb Rd Ste 400, Wichita, KS 67206",
+          "url": "https://pinnaclepizzacompany.com/"
+        }
+      ]
+    },
+    {
+      "title": "Wood-fired and artisan",
+      "intro": "Crisp crusts with a light char from the oven and fresher, more creative toppings.",
+      "items": [
+        {
+          "name": "Oak & Pie",
+          "note": "Pizzas from a wood-burning oven and a long wine list on the far east side.",
+          "address": "2244 N Greenwich Rd Ste 900, Wichita, KS 67226",
+          "url": "https://www.facebook.com/Oakandpie/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Il Vicino Wood Oven Pizza",
+          "note": "Wood-oven pizzas, calzones and piadine flatbread sandwiches; also at Bradley Fair on North Rock Road.",
+          "address": "4817 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://ilvicino.com/"
+        },
+        {
+          "name": "Wichita Brewing Co. & Pizzeria",
+          "note": "Pizzas and starters from a wood-fired oven with beer brewed in-house; also on North Woodlawn and West 13th Street.",
+          "address": "901 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://www.wichitabrew.com/"
+        }
+      ]
+    },
+    {
+      "title": "New York style",
+      "intro": "Wide, thin slices with a chewy crust that you fold in half to eat.",
+      "items": [
+        {
+          "name": "Picasso's Pizzeria",
+          "note": "Thin New York slices with dough and sauce made fresh daily; also on East Central.",
+          "address": "621 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://www.facebook.com/picassospizzeriadelano/",
+          "link_label": "Facebook"
+        }
+      ]
+    },
+    {
+      "title": "Tavern style",
+      "intro": "A thin, crackly crust cut into small squares instead of wedges.",
+      "items": [
+        {
+          "name": "The Depot Pizza & Taps",
+          "note": "Ziggy's square-cut pizza and Walnut River beer in the old Rock Island depot on East Douglas.",
+          "address": "711 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.toasttab.com/local/order/thedepot",
+          "link_label": "Menu"
+        },
+        {
+          "name": "Ziggy's Pizza",
+          "note": "The local name for square pizza, with pubs in Clifton Square and around town.",
+          "address": "3700 E Douglas Ave Ste 100, Wichita, KS 67208",
+          "url": "https://www.facebook.com/ZiggysPizza/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Social Tap Drinkery",
+          "note": "Taproom with a 14-inch tavern pie that's ultra-thin, cheesy to the edge and cut in squares; also on North Greenwich and in Andover.",
+          "address": "4510 E 19th St N Ste 101, Wichita, KS 67208",
+          "url": "https://socialtapdrinkery.com/locations/"
+        }
+      ]
+    },
+    {
+      "title": "Chicago style",
+      "intro": "A thick, deep pie baked in a pan and layered with cheese, toppings and sauce.",
+      "items": [
+        {
+          "name": "Knolla's Pizza",
+          "note": "Family-run shop whose Chicago pan crust is thick and a little sweet under a spicier sauce; also on South Tyler Road and North Maize Road.",
+          "address": "3817 W 13th St N, Wichita, KS 67203",
+          "url": "https://knollaspizza.com/"
+        }
+      ]
+    }
+  ]
+}
