@@ -34,8 +34,10 @@ import { getPolls } from '@/lib/polls';
 import { SHOP_URL } from '@/lib/shop';
 import type { Guide, Job, Post, ShopProduct } from '@/lib/types';
 
-const FILTERS: { id: 'all' | Post['kind']; label: string }[] = [
+// 'guides' lists the app's local guides in place of the stories.
+const FILTERS: { id: 'all' | 'guides' | Post['kind']; label: string }[] = [
   { id: 'all', label: 'All' },
+  { id: 'guides', label: 'Local guides' },
   { id: 'weekend', label: 'Weekend guides' },
   { id: 'deep', label: 'Deep dives' },
   { id: 'daily', label: 'Daily' },
@@ -227,9 +229,36 @@ export default function ExploreScreen() {
           loading={q.loading}
           error={q.error}
           staleSince={q.staleSince}
-          empty={q.data && !posts.length && filter !== 'spotlight' ? 'No stories here yet.' : undefined}
+          empty={
+            q.data && filter === 'guides'
+              ? q.data.guides.length
+                ? undefined
+                : 'No guides yet.'
+              : q.data && !posts.length && filter !== 'spotlight'
+                ? 'No stories here yet.'
+                : undefined
+          }
         />
 
+        {filter === 'guides' ? (
+          <View style={{ gap: Spacing.two + 2 }}>
+            {q.data?.guides.map((g) => (
+              <PressableCard key={g.id} accessibilityRole="link" onPress={() => openGuide(g)} style={styles.guideListCard}>
+                {g.image_url ? <Image source={g.image_url} style={styles.guideThumb} contentFit="cover" /> : null}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="title" style={{ fontSize: 16, lineHeight: 21 }}>
+                    {g.title}
+                  </T>
+                  {g.summary ? (
+                    <T variant="small" numberOfLines={2}>
+                      {g.summary}
+                    </T>
+                  ) : null}
+                </View>
+              </PressableCard>
+            ))}
+          </View>
+        ) : (
         <View style={{ gap: Spacing.two + 2 }}>
           {posts.slice(0, showing).map((p) => (
             <PressableCard
@@ -251,6 +280,7 @@ export default function ExploreScreen() {
             <Button tone="ghost" label={`More stories (${posts.length - showing})`} onPress={() => setShowing((n) => n + MORE)} />
           ) : null}
         </View>
+        )}
 
         <Sticker color={Brand.orange} shadow={Brand.blue}>
           <T variant="label" color={Brand.navy}>
@@ -324,6 +354,9 @@ const styles = StyleSheet.create({
   guideCard: { width: 200, padding: Spacing.two + 2 },
   guideImage: { width: '100%', height: 110, borderRadius: 10, marginBottom: Spacing.one },
   moreCard: { width: 150, justifyContent: 'center' },
+  // Local guides chip: one row per guide, picture on the left.
+  guideListCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three - 4 },
+  guideThumb: { width: 84, height: 64, borderRadius: 10 },
   shopRow: { gap: Spacing.two, paddingRight: Spacing.two },
   shopCard: { width: 140, padding: Spacing.two, gap: 2 },
   shopImage: { width: '100%', aspectRatio: 1, borderRadius: 8, marginBottom: Spacing.one, backgroundColor: '#FFFFFF' },
