@@ -69,6 +69,31 @@ async function deliver(db: SupabaseClient, messages: Outgoing[], label: SendLabe
   return { sent, removed: dead.length };
 }
 
+/**
+ * Keeps each message on the member's Notifications screen in the app (the 🔔), so one they swiped away, or
+ * one that never reached a phone (notifications off, website only), can still be read there. `notice` is
+ * the same for everyone in one send and rides in the push, so tapping it marks it read. Never throws: the
+ * push itself matters more.
+ */
+async function saveToInbox(db: SupabaseClient, notice: string, entries: [string, PushMessage][], job: string) {
+  const rows = entries.map(([user_id, m]) => ({
+    user_id,
+    notice,
+    job,
+    title: m.title.slice(0, 200),
+    body: (m.body ?? '').slice(0, 1000),
+    data: { ...(m.data ?? {}), notice },
+  }));
+  for (let i = 0; i < rows.length; i += 500) {
+    try {
+      const { error } = await db.from('inbox').insert(rows.slice(i, i + 500));
+      if (error) console.error(`inbox: ${error.message}`);
+    } catch (e) {
+      console.error(`inbox: ${(e as Error).message}`);
+    }
+  }
+}
+
 // The database API returns at most 1,000 rows per request, so member lists are read a page at a time.
 const PAGE = 500;
 
@@ -119,37 +144,42 @@ export async function sendToTopic(
     const interested = await membersInterestedIn(db, interests);
     ids = ids.filter((id) => interested.has(id));
   }
+  const notice = crypto.randomUUID();
+  const msg: PushMessage = { ...message, data: { topic, ...message.data, notice } };
   const tokens = await tokensFor(db, ids);
-  return await deliver(
-    db,
-    tokens.map((t) => ({ ...message, to: t.token, user: t.user_id, data: { topic, ...message.data } })),
-    label,
-  );
+  const result = await deliver(db, tokens.map((t) => ({ ...msg, to: t.token, user: t.user_id })), label);
+  await saveToInbox(db, notice, ids.map((id) => [id, msg]), label.job);
+  return result;
 }
 
 /** Sends one message to everyone in a Wichita Life group (joining a group is the opt-in). */
 export async function sendToGroup(db: SupabaseClient, groupId: string, message: PushMessage) {
   const { data, error } = await db.from('group_members').select('user_id').eq('group_id', groupId);
   if (error) throw new Error(error.message);
-  const tokens = await tokensFor(db, (data ?? []).map((m) => m.user_id as string));
-  return await deliver(
-    db,
-    tokens.map((t) => ({
-      ...message,
-      to: t.token,
-      user: t.user_id,
-      data: { topic: 'group', group_id: groupId, ...message.data },
-    })),
-    { job: 'group', campaign: message.title },
-  );
+  const ids = (data ?? []).map((m) => m.user_id as string);
+  const notice = crypto.randomUUID();
+  const msg: PushMessage = { ...message, data: { topic: 'group', group_id: groupId, ...message.data, notice } };
+  const tokens = await tokensFor(db, ids);
+  const result = await deliver(db, tokens.map((t) => ({ ...msg, to: t.token, user: t.user_id })), {
+    job: 'group',
+    campaign: message.title,
+  });
+  await saveToInbox(db, notice, ids.map((id) => [id, msg]), 'group');
+  return result;
 }
 
 /** Sends each member their own message (e.g. reminders for their saved events). */
 export async function sendToMembers(db: SupabaseClient, messages: Map<string, PushMessage>, label: SendLabel) {
-  const tokens = await tokensFor(db, [...messages.keys()]);
-  return await deliver(
+  const notice = crypto.randomUUID();
+  const withNotice = new Map(
+    [...messages].map(([id, m]) => [id, { ...m, data: { ...m.data, notice } }] as [string, PushMessage]),
+  );
+  const tokens = await tokensFor(db, [...withNotice.keys()]);
+  const result = await deliver(
     db,
-    tokens.map((t) => ({ ...messages.get(t.user_id)!, to: t.token, user: t.user_id })),
+    tokens.map((t) => ({ ...withNotice.get(t.user_id)!, to: t.token, user: t.user_id })),
     label,
   );
+  await saveToInbox(db, notice, [...withNotice], label.job);
+  return result;
 }

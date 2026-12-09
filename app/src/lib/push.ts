@@ -10,6 +10,7 @@ import { AppState, Linking, Platform } from 'react-native';
 
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { markInboxRead } from '@/lib/inbox';
 import { openLink } from '@/lib/links';
 import { supabase } from '@/lib/supabase';
 
@@ -58,7 +59,7 @@ export function usePushPermission() {
  * Settings. Android opens Wichita Life's notification page directly; iPhone opens Wichita Life's page in
  * Settings, where Notifications is the first row.
  */
-export async function openNotificationSettings(from: 'account' | 'giveaway' | 'friends') {
+export async function openNotificationSettings(from: 'account' | 'giveaway' | 'friends' | 'inbox') {
   track('notification_settings_opened', { from });
   if (Platform.OS === 'android' && Application.applicationId) {
     try {
@@ -202,9 +203,11 @@ export function usePushNotifications() {
     if (Platform.OS === 'web') return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const data = response?.notification.request.content.data as
-        | { path?: string; url?: string; reply_to?: string; topic?: string; job?: string; campaign?: string }
+        | { path?: string; url?: string; reply_to?: string; notice?: string; topic?: string; job?: string; campaign?: string }
         | undefined;
       if (!data) return;
+      // It's also on the Notifications screen: tapping the push counts as reading it there.
+      if (data.notice) markInboxRead(data.notice).catch(() => {});
       const target = data.path ?? data.url;
       track('push_opened', {
         kind: data.topic ?? 'unknown',

@@ -64,7 +64,11 @@ export type AnalyticsEvents = {
   /** Closed the website's "Get the free app" bar; it stays hidden for 30 days. */
   app_bar_closed: { phone?: boolean };
   /** Tapped a button that opens the phone's notification settings for Wichita Life (after saying no before). */
-  notification_settings_opened: { from: 'account' | 'giveaway' | 'friends' };
+  notification_settings_opened: { from: 'account' | 'giveaway' | 'friends' | 'inbox' };
+  /** Opened the Notifications screen (🔔 in the header, or Account). */
+  inbox_opened: { unread: number };
+  /** Tapped a notification on the Notifications screen. */
+  inbox_opened_item: { job: string };
   guide_opened: { slug: string };
   /** Tapped a place's link inside an app guide (for telling businesses how many people we sent). */
   guide_link_opened: { slug: string; name: string };

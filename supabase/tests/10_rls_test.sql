@@ -474,6 +474,42 @@ delete from public.feedback where kind = 'push_reply';
 delete from public.staff_pushes where title = 'Draft only';
 drop table push_ids;
 
+-- Notifications screen: members read and mark only their own; nobody writes them but the push functions
+insert into public.inbox (user_id, notice, title, body) values
+  ('11111111-1111-1111-1111-111111111111', 'eeeeeeee-0000-0000-0000-000000000001', 'Tuesday get together', 'See you at 7'),
+  ('22222222-2222-2222-2222-222222222222', 'eeeeeeee-0000-0000-0000-000000000001', 'Tuesday get together', 'See you at 7'),
+  ('11111111-1111-1111-1111-111111111111', 'eeeeeeee-0000-0000-0000-000000000002', 'Ana said yes!', 'Friends now');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select count(*) from public.inbox) <> 2 then raise exception 'member does not see exactly their own notifications'; end if;
+  perform public.mark_inbox_read('eeeeeeee-0000-0000-0000-000000000001');
+  if (select count(*) from public.inbox where read_at is null) <> 1 then raise exception 'marking one send read did not work'; end if;
+  begin
+    insert into public.inbox (user_id, title) values ('11111111-1111-1111-1111-111111111111', 'Fake');
+    raise exception 'member wrote a notification';
+  exception when insufficient_privilege then null; end;
+  begin
+    update public.inbox set title = 'Changed';
+  exception when insufficient_privilege then null; end;
+  if exists (select 1 from public.inbox where title = 'Changed') then raise exception 'member edited a notification'; end if;
+  perform public.mark_inbox_read();
+  if exists (select 1 from public.inbox where read_at is null) then raise exception 'mark all read did not work'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if (select count(*) from public.inbox where read_at is null) <> 1 then raise exception 'someone else marked my notification read'; end if;
+end $$;
+reset role;
+set role anon;
+do $$ begin
+  begin
+    if exists (select 1 from public.inbox) then raise exception 'anon read notifications'; end if;
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+delete from public.inbox;
+
 -- Polls: vote once (changeable while open), results only after voting, suggestions wait for staff
 insert into public.polls (id, question, ends_at) values ('cccccccc-0000-0000-0000-000000000001', 'Best coffee?', now() + interval '7 days');
 insert into public.polls (id, question, starts_at, ends_at) values ('cccccccc-0000-0000-0000-000000000002', 'Best tacos?', now() - interval '9 days', now() - interval '2 days');

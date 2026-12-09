@@ -353,6 +353,7 @@ export default function Account() {
 
             <MenuList
               rows={[
+                { icon: '🔔', label: 'Notifications', onPress: () => router.push('/notifications') },
                 { icon: '🗓️', label: 'My plans', onPress: () => router.push('/plans') },
                 { icon: '👋', label: 'Friends', onPress: () => router.push('/friends') },
                 { icon: '💬', label: 'Send feedback', onPress: () => router.push({ pathname: '/feedback', params: { from: 'account' } }) },

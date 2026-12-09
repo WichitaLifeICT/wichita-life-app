@@ -164,7 +164,7 @@ const NAV = `<nav><a href="/">${BRAND}</a> · <a href="/events">Events</a> · <a
 // Pages
 
 /** Pages that shouldn't show up in search: personal, private-link or staff pages. */
-const PRIVATE = /^\/(admin|account|auth-callback|sign-in|f\/|p\/|plans|report\/|add-to-plan|new-post|my-feedback|message\/|friends|hello|welcome|feedback|nominate|suggest-|search)/;
+const PRIVATE = /^\/(admin|account|auth-callback|sign-in|f\/|p\/|plans|report\/|add-to-plan|new-post|my-feedback|message\/|notifications|friends|hello|welcome|feedback|nominate|suggest-|search)/;
 
 const STATIC: Record<string, { title: string; description: string }> = {
   '/explore': {

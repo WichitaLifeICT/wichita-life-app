@@ -30,6 +30,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { NotConfiguredError } from '@/lib/api';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { useUnreadCount } from '@/lib/inbox';
 import { shareAppInvite } from '@/lib/invite';
 import { relativeTime } from '@/lib/format';
 
@@ -105,6 +106,8 @@ export function AppHeader({ title, right }: { title: string; right?: ReactNode }
     }
   };
   const initial = (profile?.display_name || session?.user.email || '?').trim().charAt(0).toUpperCase();
+  // The 🔔: everything we've sent you, with how many you haven't seen.
+  const unread = useUnreadCount(session?.user.id);
   return (
     <SafeAreaView edges={['top']} style={{ backgroundColor: theme.header, borderBottomWidth: 2, borderColor: theme.outline }}>
       <View style={styles.header}>
@@ -129,6 +132,35 @@ export function AppHeader({ title, right }: { title: string; right?: ReactNode }
             style={[styles.avatar, { paddingHorizontal: 10, backgroundColor: Brand.orange, borderColor: theme.ink }]}>
             <Text style={[styles.signInText, { color: Brand.navy }]}>{inviteNote ?? '🎁 Invite'}</Text>
           </Pressable>
+          {session ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={unread ? `Notifications, ${unread} new` : 'Notifications'}
+              hitSlop={8}
+              onPress={() => {
+                track('inbox_opened', { unread });
+                router.push('/notifications');
+              }}
+              style={[styles.avatar, { width: 36, paddingHorizontal: 0, backgroundColor: theme.card, borderColor: theme.ink }]}>
+              <Svg
+                width={18}
+                height={18}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke={theme.heading}
+                strokeWidth={2.4}
+                strokeLinecap="round"
+                strokeLinejoin="round">
+                <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <Path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </Svg>
+              {unread ? (
+                <View style={[styles.badge, { borderColor: theme.header }]}>
+                  <Text style={styles.badgeText}>{unread > 9 ? '9+' : unread}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Search"
@@ -569,6 +601,21 @@ const styles = StyleSheet.create({
   },
   avatarText: { fontFamily: Fonts.display, fontSize: 15 },
   signInText: { fontFamily: Fonts.display, fontSize: 12.5 },
+  // The unread count on the 🔔.
+  badge: {
+    position: 'absolute',
+    top: -6,
+    right: -6,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    paddingHorizontal: 3,
+    backgroundColor: Brand.red,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontFamily: Fonts.display, fontSize: 10, lineHeight: 12, color: Brand.white },
   headerBrand: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two + 2 },
   logo: { width: 40, height: 40, borderRadius: 10 },
   card: { borderWidth: 1.5, borderRadius: Radius.card, padding: Spacing.three - 2, gap: Spacing.one },
