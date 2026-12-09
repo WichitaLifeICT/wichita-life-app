@@ -5,14 +5,25 @@ import QRCode from 'react-native-qrcode-svg';
 
 import { Brand, Fonts, Radius, Spacing } from '@/constants/theme';
 import { track } from '@/lib/analytics';
-import { appStoreUrl, getAppLink, ON_GOOGLE_PLAY, playUrl, webDevice } from '@/lib/app-stores';
+import {
+  appStoreUrl,
+  getAppLink,
+  hasOwnAppBanner,
+  ON_GOOGLE_PLAY,
+  openStoreForThisDevice,
+  playUrl,
+  webDevice,
+} from '@/lib/app-stores';
 
 /**
- * The website's slim "Get the free app" bar, on computers only: a code to scan with a phone, both store
- * links, and a close button that hides it for 30 days. iPhones already get Safari's own App Store banner
- * (the apple-itunes-app tag in public/index.html). Hidden on full-screen games, sign-in and /get itself.
+ * The website's slim "Get the free app" bar, with a close button that hides it for 30 days. On a computer:
+ * a code to scan with a phone and both store links. On a phone: one line and a button straight to its store,
+ * except in iPhone Safari, which shows its own App Store banner (the apple-itunes-app tag in
+ * public/index.html). Most website-only members signed up on a phone, often in Instagram's browser.
+ * Hidden on full-screen games, sign-in and /get itself.
  */
 const FROM = 'web_bar';
+const FROM_PHONE = 'web_bar_phone';
 const CLOSED_KEY = 'wl_app_bar_closed';
 const HIDE_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const HIDDEN_ON = ['/get', '/mini-golf', '/air-pinball', '/auth-callback', '/sign-in', '/welcome', '/hello'];
@@ -31,21 +42,45 @@ export function GetAppBar() {
   const pathname = usePathname();
   // The website is drawn in the browser, so the device and the saved choice are known from the first draw.
   const { width } = useWindowDimensions();
-  const [show, setShow] = useState(() => Platform.OS === 'web' && webDevice() === 'desktop' && !closedRecently());
-  // A narrow window (a computer's browser squeezed small) has no room for the bar.
-  if (!show || width < 760 || HIDDEN_ON.includes(pathname) || HIDDEN_UNDER.some((p) => pathname.startsWith(p))) return null;
+  const [phone] = useState(() => Platform.OS === 'web' && webDevice() !== 'desktop');
+  const [show, setShow] = useState(() => Platform.OS === 'web' && !(phone && hasOwnAppBanner()) && !closedRecently());
+  if (!show || HIDDEN_ON.includes(pathname) || HIDDEN_UNDER.some((p) => pathname.startsWith(p))) return null;
+  // A narrow window on a computer (a browser squeezed small) has no room for the bar.
+  if (!phone && width < 760) return null;
 
   const open = (store: 'app_store' | 'google_play') => {
     track('app_store_tapped', { from: FROM, store });
     window.open(store === 'app_store' ? appStoreUrl(FROM) : playUrl(FROM), '_blank', 'noopener');
   };
   const close = () => {
-    track('app_bar_closed', {});
+    track('app_bar_closed', phone ? { phone: true } : {});
     try {
       globalThis.localStorage?.setItem(CLOSED_KEY, String(Date.now()));
     } catch {}
     setShow(false);
   };
+
+  if (phone) {
+    return (
+      <View style={styles.bar} accessibilityRole="banner">
+        <View style={[styles.row, styles.phoneRow]}>
+          <View style={styles.words}>
+            <Text style={styles.phoneTitle}>Get the free Wichita Life app</Text>
+            <Text style={styles.sub}>Hear the moment you win, plus event reminders.</Text>
+          </View>
+          <Pressable
+            onPress={() => track('app_store_tapped', { from: FROM_PHONE, store: openStoreForThisDevice(FROM_PHONE) })}
+            style={styles.store}
+            accessibilityRole="link">
+            <Text style={styles.storeText}>Get it</Text>
+          </Pressable>
+          <Pressable onPress={close} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
+            <Text style={styles.closeText}>×</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.bar} accessibilityRole="banner">
@@ -90,6 +125,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
     paddingHorizontal: Spacing.three,
   },
+  phoneRow: { gap: Spacing.two, paddingVertical: 6, paddingRight: Spacing.one },
+  phoneTitle: { fontFamily: Fonts.display, fontSize: 14, color: Brand.white },
   qr: { padding: 4, backgroundColor: Brand.white, borderRadius: 6 },
   words: { flex: 1, minWidth: 0, gap: 1 },
   title: { fontFamily: Fonts.display, fontSize: 16, color: Brand.white },

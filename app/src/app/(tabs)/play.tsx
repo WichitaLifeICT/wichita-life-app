@@ -17,7 +17,8 @@ import { GAMES } from '@/lib/games';
 import { openLink } from '@/lib/links';
 import { enterGiveaway, getMyEntries, getNotificationPrefs, setNotificationPref, subscribeNewsletter } from '@/lib/member';
 import { getOpenPoll } from '@/lib/polls';
-import { enablePush } from '@/lib/push';
+import { openStoreForThisDevice } from '@/lib/app-stores';
+import { enablePush, openNotificationSettings, SETTINGS_STEPS, usePushPermission } from '@/lib/push';
 import { shareAppInvite } from '@/lib/invite';
 
 export default function PlayScreen() {
@@ -38,6 +39,8 @@ export default function PlayScreen() {
     return { giveaway, mine, poll, lastWinner, myWin, deals: prefs?.giveaways ?? null };
   }, [session?.user.id]);
   const [dealsOn, setDealsOn] = useState(false);
+  // Whether this phone lets Wichita Life notify them (checked again when they come back from Settings).
+  const [push, setPush] = usePushPermission();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [newsletterBusy, setNewsletterBusy] = useState(false);
@@ -152,7 +155,7 @@ export default function PlayScreen() {
                       await setNotificationPref('giveaways', true);
                       setDealsOn(true);
                       track('deals_opted_in', { source: 'giveaway' });
-                      await enablePush('giveaway');
+                      setPush((await enablePush('giveaway')) ? 'granted' : 'denied');
                     } catch (e) {
                       setError(errorMessage(e));
                     }
@@ -161,6 +164,36 @@ export default function PlayScreen() {
                 <T variant="small" color="#DFE6F2">
                   Turns on Giveaways &amp; deals notifications: new giveaways, reminders to enter and offers from local
                   partners, a few a week at most. Turn them off anytime in Account.
+                </T>
+              </View>
+            ) : null}
+            {/* The website can't send notifications: point them to the app, where they hear the moment a winner is picked. */}
+            {entered && Platform.OS === 'web' ? (
+              <View style={styles.dealsAsk}>
+                <T color={Brand.white} style={{ fontFamily: Fonts.bodyBold }}>
+                  📲 Get a heads-up the moment the winner is picked
+                </T>
+                <T variant="small" color="#DFE6F2">
+                  Everyone who entered gets a notification in the free Wichita Life app when the winner is drawn. Sign in
+                  there with this same email and your entries come with you.
+                </T>
+                <Button
+                  tone="orange"
+                  small
+                  label="Get the free app"
+                  onPress={() => track('app_store_tapped', { from: 'giveaway_web', store: openStoreForThisDevice('giveaway_web') })}
+                />
+              </View>
+            ) : null}
+            {/* Said no to notifications before: the phone won't ask again, so offer the way back. */}
+            {entered && Platform.OS !== 'web' && push === 'denied' ? (
+              <View style={styles.dealsAsk}>
+                <T color={Brand.white} style={{ fontFamily: Fonts.bodyBold }}>
+                  🔕 Notifications are off, so you won&apos;t hear when the winner is picked
+                </T>
+                <Button tone="orange" small label="Open phone Settings" onPress={() => openNotificationSettings('giveaway')} />
+                <T variant="small" color="#DFE6F2">
+                  {SETTINGS_STEPS}
                 </T>
               </View>
             ) : null}

@@ -28,7 +28,8 @@ import {
   wasReferred,
   type ReferralResult,
 } from '@/lib/member';
-import { enablePush, forgetPushToken, getPushPermission } from '@/lib/push';
+import { openStoreForThisDevice } from '@/lib/app-stores';
+import { enablePush, forgetPushToken, openNotificationSettings, SETTINGS_STEPS, usePushPermission } from '@/lib/push';
 import type { NotificationPrefs } from '@/lib/types';
 
 const PREFS: { key: keyof NotificationPrefs; label: string; sub: string }[] = [
@@ -113,21 +114,17 @@ export default function Account() {
   const userId = session?.user.id;
   const q = useQuery(async () => {
     if (!userId) return null;
-    const [saved, prefs, referred, push] = await Promise.all([
-      getSavedEvents(),
-      getNotificationPrefs(),
-      wasReferred(),
-      getPushPermission(),
-    ]);
+    const [saved, prefs, referred] = await Promise.all([getSavedEvents(), getNotificationPrefs(), wasReferred()]);
     // Friends' invite codes only count for accounts made in the last week.
     const isNew = Date.now() - new Date(profile?.created_at ?? 0).getTime() < 7 * 24 * 3600 * 1000;
-    return { saved, prefs, referred, isNew, push };
+    return { saved, prefs, referred, isNew };
   }, [userId, profile?.created_at]);
   const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
   const shownPrefs = prefs ?? q.data?.prefs ?? null;
   const [name, setName] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [pushOn, setPushOn] = useState(false);
+  // Checked again when the app comes back from the phone's Settings.
+  const [push, setPush] = usePushPermission();
   const [inviteCode, setInviteCode] = useState('');
   const [inviteResult, setInviteResult] = useState<ReferralResult>();
   const [error, setError] = useState<string>();
@@ -314,15 +311,35 @@ export default function Account() {
                 <T variant="small">
                   Nothing arrives between 9pm and 8am. Groups you join can also send their members news.
                 </T>
-                {q.data?.push === 'unsupported' ? (
-                  <T variant="small">Push notifications arrive with the phone app.</T>
-                ) : q.data?.push === 'granted' || pushOn ? (
+                {push === 'unsupported' ? (
+                  Platform.OS === 'web' ? (
+                    <View style={{ gap: Spacing.one }}>
+                      <T variant="small">Notifications come through the free phone app. Sign in there with this same email.</T>
+                      <Button
+                        small
+                        tone="navy"
+                        label="📲 Get the free app"
+                        onPress={() => track('app_store_tapped', { from: 'account_web', store: openStoreForThisDevice('account_web') })}
+                      />
+                    </View>
+                  ) : (
+                    <T variant="small">Push notifications arrive with the phone app.</T>
+                  )
+                ) : push === 'granted' ? (
                   <T variant="small">Notifications are on for this phone.</T>
-                ) : q.data?.push === 'denied' ? (
-                  <T variant="small">Notifications are off for Wichita Life in your phone&apos;s Settings. Turn them on there.</T>
-                ) : (
-                  <Button small label="Turn on notifications" onPress={() => enablePush('settings').then(setPushOn)} />
-                )}
+                ) : push === 'denied' ? (
+                  <View style={{ gap: Spacing.one }}>
+                    <T variant="small">Notifications are off for Wichita Life on this phone, so none of these can reach you.</T>
+                    <Button small label="🔔 Open phone Settings" onPress={() => openNotificationSettings('account')} />
+                    <T variant="small">{SETTINGS_STEPS}</T>
+                  </View>
+                ) : push ? (
+                  <Button
+                    small
+                    label="Turn on notifications"
+                    onPress={() => enablePush('settings').then((on) => setPush(on ? 'granted' : 'denied'))}
+                  />
+                ) : null}
               </View>
             ) : null}
 

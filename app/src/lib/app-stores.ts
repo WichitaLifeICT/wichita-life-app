@@ -19,6 +19,28 @@ export const playUrl = (from: string) =>
 /** The link to share for the app, tagged with where it was shared. Phones go straight to their store. */
 export const getAppLink = (from: string) => `https://app.wichitalifeict.com/get?from=${from}`;
 
+/**
+ * Sends a phone's web visitor straight to their store (a computer gets the /get page, with a code to scan).
+ * Same tab: in-app browsers like Instagram's often block a new window.
+ */
+export function openStoreForThisDevice(from: string): 'app_store' | 'google_play' | 'get_page' {
+  const device = webDevice();
+  const store = device === 'ios' ? 'app_store' : device === 'android' && ON_GOOGLE_PLAY ? 'google_play' : 'get_page';
+  const url = store === 'app_store' ? appStoreUrl(from) : store === 'google_play' ? playUrl(from) : getAppLink(from);
+  if (typeof window !== 'undefined') window.location.href = url;
+  return store;
+}
+
+/**
+ * iPhone Safari shows its own App Store banner (the apple-itunes-app tag), so the website doesn't add one there.
+ * Chrome on iPhone and the browsers inside Instagram, Facebook and TikTok don't, so they get ours.
+ */
+export function hasOwnAppBanner() {
+  if (typeof navigator === 'undefined' || webDevice() !== 'ios') return false;
+  const ua = navigator.userAgent;
+  return /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|Line\//.test(ua);
+}
+
 /** Which store a web visitor's device uses; anything that isn't a phone or tablet is a computer. */
 export function webDevice(): Device {
   if (typeof navigator === 'undefined') return 'desktop';

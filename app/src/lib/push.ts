@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Application from 'expo-application';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { router, type Href } from 'expo-router';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
 
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -32,6 +33,50 @@ export async function getPushPermission(): Promise<PushPermission> {
   const { status, canAskAgain } = await Notifications.getPermissionsAsync();
   return status === 'denied' && canAskAgain ? 'undetermined' : status;
 }
+
+/**
+ * The phone's notification permission, checked again each time the app comes back to the front, so turning
+ * notifications on in Settings shows up as soon as someone returns.
+ */
+export function usePushPermission() {
+  const [permission, setPermission] = useState<PushPermission>();
+  useEffect(() => {
+    const check = () => getPushPermission().then(setPermission, () => {});
+    check();
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') check();
+    });
+    return () => sub.remove();
+  }, []);
+  return [permission, setPermission] as const;
+}
+
+/**
+ * Once someone says no, the phone never lets the app ask again: they can only turn notifications on in
+ * Settings. Android opens Wichita Life's notification page directly; iPhone opens Wichita Life's page in
+ * Settings, where Notifications is the first row.
+ */
+export async function openNotificationSettings(from: 'account' | 'giveaway' | 'friends') {
+  track('notification_settings_opened', { from });
+  if (Platform.OS === 'android' && Application.applicationId) {
+    try {
+      await Linking.sendIntent('android.settings.APP_NOTIFICATION_SETTINGS', [
+        { key: 'android.provider.extra.APP_PACKAGE', value: Application.applicationId },
+      ]);
+      return;
+    } catch {
+      // Older Android: the app's info page, one tap from Notifications.
+    }
+  }
+  await Linking.openSettings().catch(() => {});
+}
+
+/** What to tap once Settings opens, in this phone's words. */
+export const SETTINGS_STEPS =
+  Platform.OS === 'android'
+    ? 'Turn on notifications for Wichita Life, then come back.'
+    : 'Tap Notifications, turn on Allow Notifications, then come back.';
 
 /** Saves this phone's push token to the signed-in account. Quietly does nothing if it can't. */
 async function saveToken() {
@@ -122,10 +167,28 @@ export function usePushNotifications() {
 
   useEffect(() => {
     if (!userId) return;
+    let last: PushPermission | undefined;
     getPushPermission().then((p) => {
+      last = p;
       if (p === 'granted') saveToken();
       else if (p === 'undetermined') catchUpAndroid();
     });
+    if (Platform.OS === 'web') return;
+    // Someone who turned notifications on in the phone's Settings is registered the moment they come back.
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      getPushPermission().then(
+        (p) => {
+          if (p === 'granted' && last !== undefined && last !== 'granted') {
+            saveToken();
+            track('notification_permission_result', { granted: true, source: 'phone_settings' });
+          }
+          last = p;
+        },
+        () => {},
+      );
+    });
+    return () => sub.remove();
   }, [userId]);
 
   useEffect(() => {

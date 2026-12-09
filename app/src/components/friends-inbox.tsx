@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Button, Card, T } from '@/components/ui';
 import { Fonts, Spacing } from '@/constants/theme';
@@ -10,7 +10,7 @@ import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { shortDay } from '@/lib/format';
 import { getEventInbox, markEventSeen, type InboxEvent } from '@/lib/friends';
-import { enablePush, getPushPermission, type PushPermission } from '@/lib/push';
+import { enablePush, getPushPermission, openNotificationSettings, type PushPermission } from '@/lib/push';
 
 /**
  * "📨 From your friends" on Today: upcoming events friends sent you that you haven't opened, with their
@@ -75,7 +75,7 @@ export function FriendsInbox() {
       ) : permission === 'denied' ? (
         <View style={{ gap: Spacing.one }}>
           <T variant="small">Notifications are off for Wichita Life, so you won’t hear when friends send you things.</T>
-          <Button small tone="ghost" label="🔔 Turn them on in Settings" onPress={() => Linking.openSettings()} />
+          <Button small tone="ghost" label="🔔 Turn them on in Settings" onPress={() => openNotificationSettings('friends')} />
         </View>
       ) : null}
     </Card>
