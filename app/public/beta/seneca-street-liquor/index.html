@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- Beta: not linked from the app and kept out of search. Share the link by hand. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Seneca Street Liquor — Wichita Life</title>
+<meta name="theme-color" content="#15294A">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Open+Sans:wght@600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #15294A; --yellow: #F7BC6B; --red: #DC5B5E; --sign: #1f5fbf; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1826; }
+  body {
+    display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none;
+    font-family: 'Open Sans', system-ui, sans-serif; color: #fff;
+  }
+  #stage { position: relative; }
+  canvas { display: block; touch-action: none; }
+  .screen {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .55em; padding: 1.2em; text-align: center; background: rgba(13, 24, 38, .74);
+  }
+  .screen[hidden] { display: none; }
+  .sign {
+    background: linear-gradient(#2a6fd0, #1a4fa3); border: .16em solid #f3f6fb; border-radius: .2em; color: #fff;
+    font: 900 1.32em/1.15 Cinzel, Georgia, serif; letter-spacing: .03em; padding: .45em .7em; box-shadow: 0 .3em 0 rgba(0, 0, 0, .35);
+  }
+  #hero { width: 6.5em; height: 6.5em; }
+  .lead { margin: 0; font: 800 1.1em/1.3 Poppins, sans-serif; max-width: 17em; }
+  .how { margin: 0; font-size: .86em; opacity: .85; }
+  .play {
+    appearance: none; border: .14em solid #fff; border-radius: .7em; background: var(--red); color: #fff; cursor: pointer;
+    font: 800 1.15em Poppins, sans-serif; padding: .45em 1.8em; box-shadow: 0 .25em 0 #9c3436; margin-top: .3em;
+  }
+  .play:active { transform: translateY(.15em); box-shadow: 0 .1em 0 #9c3436; }
+  .ghost {
+    appearance: none; background: none; border: .12em solid rgba(255, 255, 255, .7); border-radius: .7em; color: #fff;
+    font: 700 .95em 'Open Sans', sans-serif; padding: .4em 1.2em; cursor: pointer;
+  }
+  .best { margin: 0; font: 700 .9em Poppins, sans-serif; color: var(--yellow); min-height: 1.2em; }
+  .fine { margin: .4em 0 0; font-size: .72em; opacity: .7; }
+  h2 { margin: 0; font: 800 1.8em/1.1 Poppins, sans-serif; }
+  .score { margin: 0; font: 700 1.1em Poppins, sans-serif; }
+  .score strong { font-size: 1.6em; color: var(--yellow); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Seneca Street Liquor game"></canvas>
+
+  <div class="screen" id="title">
+    <div class="sign">SENECA STREET LIQUOR</div>
+    <canvas id="hero" aria-hidden="true"></canvas>
+    <p class="lead">Help Max hop across the road to the store.</p>
+    <p class="how">Tap or swipe to hop · arrow keys on a computer</p>
+    <button class="play" id="play">Play</button>
+    <p class="best" id="bestTitle"></p>
+    <p class="fine">A Wichita Life game (beta) · Please enjoy responsibly.</p>
+  </div>
+
+  <div class="screen" id="over" hidden>
+    <h2 id="overTitle">Game over</h2>
+    <p class="score">Score <strong id="final">0</strong></p>
+    <p class="best" id="bestOver"></p>
+    <button class="play" id="again">Play again</button>
+    <button class="ghost" id="share">Share</button>
+    <p class="fine" id="copied"></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ==========================================================================================
+   SENECA STREET LIQUOR — a Wichita Life game (beta, not linked from the app)
+   Max hops lane by lane across two busy roads to the store. Each crossing is a level: the
+   traffic gets faster, and the clock and three lives keep it honest.
+   ========================================================================================== */
+
+const W = 360;            // logical width (9 columns of 40)
+const CELL = 40;
+const COLS = 9;
+const HUD = 44;           // score bar
+const ROWS = 13;          // store (2), store sidewalk, 4 lanes, median, 4 lanes, start sidewalk
+const H = HUD + ROWS * CELL;
+const GOAL = 2;           // the store's sidewalk
+const START = 12;
+const TIME = 40;          // seconds per crossing
+
+const rowY = (r) => HUD + r * CELL;
+const colX = (c) => c * CELL + CELL / 2;
+const rowMid = (r) => rowY(r) + CELL / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const mod = (n, m) => ((n % m) + m) % m;
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } },
+};
+
+// --- Canvas sizing --------------------------------------------------------------------------
+const canvas = $('c');
+const ctx = canvas.getContext('2d');
+const stage = $('stage');
+let scale = 1;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  scale = Math.min(window.innerWidth / W, window.innerHeight / H);
+  const cssW = Math.floor(W * scale);
+  const cssH = Math.floor(H * scale);
+  stage.style.width = `${cssW}px`;
+  stage.style.height = `${cssH}px`;
+  stage.style.fontSize = `${16 * scale}px`;
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  drawHero();
+}
+window.addEventListener('resize', resize);
+
+// --- Traffic --------------------------------------------------------------------------------
+// Upper lanes of each road drive left, lower lanes drive right.
+const LANES = [
+  { row: 3, dir: -1, speed: 58, kinds: ['car', 'car', 'car'] },
+  { row: 4, dir: -1, speed: 88, kinds: ['truck', 'car'] },
+  { row: 5, dir: 1, speed: 70, kinds: ['car', 'sport', 'car'] },
+  { row: 6, dir: 1, speed: 44, kinds: ['bus', 'car'] },
+  { row: 8, dir: -1, speed: 64, kinds: ['van', 'car', 'car'] },
+  { row: 9, dir: -1, speed: 100, kinds: ['sport', 'sport'] },
+  { row: 10, dir: 1, speed: 52, kinds: ['truck', 'van'] },
+  { row: 11, dir: 1, speed: 78, kinds: ['car', 'car', 'car'] },
+];
+const SIZES = { car: 54, sport: 50, truck: 86, van: 64, bus: 124 };
+const COLORS = ['#e2483d', '#2f6fd6', '#f2c230', '#2fae66', '#8e5bd6', '#f08a24', '#e6e8ee', '#2b3a4c', '#1aa3a3'];
+const MARGIN = 140;             // vehicles wrap around this far off screen
+const TRACK = W + MARGIN * 2;
+const wrap = (x) => -MARGIN + mod(x + MARGIN, TRACK);
+let traffic = [];
+
+function buildTraffic(level) {
+  const boost = Math.min(1 + 0.16 * (level - 1), 2.3);
+  traffic = LANES.map((lane) => {
+    // From level 4 the lighter lanes get one more car.
+    const kinds = level >= 4 && lane.kinds.length < 3 && !lane.kinds.includes('bus') ? [...lane.kinds, 'car'] : lane.kinds;
+    const spacing = TRACK / kinds.length;
+    const offset = Math.random() * spacing;
+    const vehicles = kinds.map((kind, i) => ({
+      kind,
+      w: SIZES[kind],
+      color: pick(COLORS),
+      x: wrap(offset + i * spacing + (Math.random() - 0.5) * spacing * 0.3),
+    }));
+    return { ...lane, speed: lane.speed * boost, vehicles };
+  });
+}
+
+// --- Game state -----------------------------------------------------------------------------
+let state = 'title';      // title | play | dead | win | over | paused
+let score = 0;
+let lives = 3;
+let level = 1;
+let best = Number(store.get('wl-seneca-best')) || 0;
+let timeLeft = TIME;
+let bestRow = START;
+let timer = 0;            // counts down the dead / win pause
+let reason = '';
+let shake = 0;
+let queued = null;
+const max = { col: 4, row: START, x: colX(4), y: rowMid(START), hop: null };
+
+function resetMax() {
+  max.col = 4;
+  max.row = START;
+  max.x = colX(4);
+  max.y = rowMid(START);
+  max.hop = null;
+  queued = null;
+  bestRow = START;
+  timeLeft = TIME;
+}
+
+function startGame() {
+  unlockAudio();
+  score = 0;
+  lives = 3;
+  level = 1;
+  buildTraffic(level);
+  resetMax();
+  state = 'play';
+  $('title').hidden = true;
+  $('over').hidden = true;
+}
+
+function move(dc, dr) {
+  if (state !== 'play') return;
+  if (max.hop) { queued = [dc, dr]; return; }
+  const col = clamp(max.col + dc, 0, COLS - 1);
+  const row = clamp(max.row + dr, GOAL, START);
+  if (col === max.col && row === max.row) return;
+  max.hop = { fx: max.x, fy: max.y, tx: colX(col), ty: rowMid(row), t: 0, dur: 0.11 };
+  max.col = col;
+  max.row = row;
+  if (row < bestRow) { score += 10 * (bestRow - row); bestRow = row; }
+  sfx('hop');
+}
+
+function landed() {
+  if (max.row === GOAL) return win();
+  if (queued) { const q = queued; queued = null; move(...q); }
+}
+
+function hit() {
+  const lane = traffic.find((l) => l.row === max.row);
+  if (!lane) return false;
+  const half = 10;
+  return lane.vehicles.some((v) => max.x + half > v.x + 5 && max.x - half < v.x + v.w - 5);
+}
+
+function die(why) {
+  if (state !== 'play') return;
+  state = 'dead';
+  reason = why;
+  lives -= 1;
+  timer = 1.15;
+  shake = 0.3;
+  max.hop = null;
+  queued = null;
+  sfx(why === 'time' ? 'slow' : 'crash');
+  if (navigator.vibrate) { try { navigator.vibrate(120); } catch { /* not allowed */ } }
+}
+
+function win() {
+  state = 'win';
+  timer = 1.7;
+  score += 100 + Math.ceil(timeLeft) * 3;
+  sfx('win');
+}
+
+function gameOver() {
+  state = 'over';
+  const newBest = score > best;
+  if (newBest) { best = score; store.set('wl-seneca-best', String(best)); }
+  $('final').textContent = String(score);
+  $('overTitle').textContent = newBest && score > 0 ? 'New best!' : 'Game over';
+  $('bestOver').textContent = `Best: ${best} · Level ${level}`;
+  $('copied').textContent = '';
+  $('over').hidden = false;
+}
+
+function update(dt) {
+  for (const lane of traffic) for (const v of lane.vehicles) v.x = wrap(v.x + lane.dir * lane.speed * dt);
+  if (shake > 0) shake -= dt;
+
+  if (state === 'play') {
+    timeLeft -= dt;
+    if (timeLeft <= 0) { timeLeft = 0; return die('time'); }
+    if (max.hop) {
+      max.hop.t += dt;
+      const k = Math.min(1, max.hop.t / max.hop.dur);
+      max.x = lerp(max.hop.fx, max.hop.tx, k);
+      max.y = lerp(max.hop.fy, max.hop.ty, k);
+      if (k >= 1) { max.hop = null; landed(); }
+    }
+    if (state === 'play' && hit()) die('car');
+  } else if (state === 'dead') {
+    timer -= dt;
+    if (timer <= 0) {
+      if (lives <= 0) gameOver();
+      else { resetMax(); state = 'play'; }
+    }
+  } else if (state === 'win') {
+    timer -= dt;
+    if (timer <= 0) {
+      level += 1;
+      buildTraffic(level);
+      resetMax();
+      state = 'play';
+    }
+  }
+}
+
+// --- Drawing helpers ------------------------------------------------------------------------
+function rr(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = clamp((n >> 16) + amt, 0, 255);
+  const g = clamp(((n >> 8) & 255) + amt, 0, 255);
+  const b = clamp((n & 255) + amt, 0, 255);
+  return `rgb(${r},${g},${b})`;
+}
+function circle(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+function ellipse(c, x, y, rx, ry, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); }
+
+// --- The store ------------------------------------------------------------------------------
+function drawStore(t) {
+  const y0 = rowY(0);
+  ctx.fillStyle = '#d8ccb2';
+  ctx.fillRect(0, y0, W, CELL * 2);
+  ctx.fillStyle = '#6b7280';
+  ctx.fillRect(0, y0, W, 5);
+
+  // The big blue sign.
+  const sx = 8, sy = y0 + 9, sw = W - 16, sh = 28;
+  ctx.fillStyle = '#f3f6fb';
+  rr(ctx, sx - 2, sy - 2, sw + 4, sh + 4, 3);
+  ctx.fill();
+  const g = ctx.createLinearGradient(0, sy, 0, sy + sh);
+  g.addColorStop(0, '#2a6fd0');
+  g.addColorStop(1, '#1a4fa3');
+  ctx.fillStyle = g;
+  rr(ctx, sx, sy, sw, sh, 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.8)';
+  ctx.lineWidth = 1;
+  rr(ctx, sx + 3, sy + 3, sw - 6, sh - 6, 1.5);
+  ctx.stroke();
+  const text = 'SENECA STREET LIQUOR';
+  let size = 19;
+  ctx.font = `900 ${size}px Cinzel, Georgia, serif`;
+  const room = sw - 22;
+  const wide = ctx.measureText(text).width;
+  if (wide > room) { size *= room / wide; ctx.font = `900 ${size}px Cinzel, Georgia, serif`; }
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, sy + sh / 2 + 1);
+
+  // Soffit and storefront.
+  ctx.fillStyle = '#efe7d2';
+  ctx.fillRect(0, y0 + 41, W, 6);
+  ctx.fillStyle = '#c9bfa6';
+  ctx.fillRect(0, y0 + 46, W, 1);
+  const gy = y0 + 48, gh = 32;
+  ctx.fillStyle = '#9aa3ad';
+  ctx.fillRect(0, gy, W, gh);
+  const panes = [[4, 76], [84, 74], [202, 74], [280, 76]];
+  panes.forEach(([px, pw], i) => {
+    const pg = ctx.createLinearGradient(px, gy, px + pw, gy + gh);
+    pg.addColorStop(0, '#2a3747');
+    pg.addColorStop(1, '#141c27');
+    ctx.fillStyle = pg;
+    ctx.fillRect(px, gy + 2, pw, gh - 2);
+    // Bottles on the shelves.
+    const bottleColors = ['#8a5a2b', '#2f6b3a', '#b23a3a', '#d9a441', '#c9d6e3'];
+    for (let bx = px + 5; bx < px + pw - 6; bx += 9) {
+      const bc = bottleColors[(bx + i * 7) % bottleColors.length];
+      ctx.fillStyle = bc;
+      ctx.fillRect(bx, gy + gh - 11, 5, 10);
+      ctx.fillRect(bx + 1.5, gy + gh - 15, 2, 4);
+    }
+    // Shine.
+    ctx.fillStyle = 'rgba(255,255,255,.08)';
+    ctx.beginPath();
+    ctx.moveTo(px + pw * 0.15, gy + 2);
+    ctx.lineTo(px + pw * 0.4, gy + 2);
+    ctx.lineTo(px + pw * 0.2, gy + gh);
+    ctx.lineTo(px, gy + gh);
+    ctx.closePath();
+    ctx.fill();
+  });
+  // Neon OPEN sign (it flashes when Max makes it).
+  const lit = state !== 'win' || Math.floor(t * 6) % 2 === 0;
+  ctx.save();
+  ctx.font = '800 11px Poppins, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = '#ff4d6d';
+  ctx.shadowBlur = lit ? 8 : 0;
+  ctx.fillStyle = lit ? '#ff6b86' : '#6d3340';
+  ctx.fillText('OPEN', 239, gy + 10);
+  ctx.restore();
+  // Door, with the address over it.
+  ctx.fillStyle = '#8b949e';
+  ctx.fillRect(160, gy, 40, gh);
+  ctx.fillStyle = state === 'win' ? '#f4d58d' : '#24303f';
+  ctx.fillRect(164, gy + 4, 32, gh - 4);
+  ctx.fillStyle = '#d0d4d8';
+  ctx.fillRect(190, gy + 14, 2, 8);
+  ctx.fillStyle = '#1b2430';
+  ctx.fillRect(170, y0 + 41, 20, 6);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 5px Poppins, sans-serif';
+  ctx.fillText('403', 180, y0 + 44.5);
+}
+
+function drawSidewalk(row, label) {
+  const y = rowY(row);
+  ctx.fillStyle = '#cfcac0';
+  ctx.fillRect(0, y, W, CELL);
+  ctx.strokeStyle = 'rgba(0,0,0,.09)';
+  ctx.lineWidth = 1;
+  for (let x = 40; x < W; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, y);
+    ctx.lineTo(x + 0.5, y + CELL);
+    ctx.stroke();
+  }
+  if (label) {
+    ctx.fillStyle = 'rgba(21,41,74,.16)';
+    ctx.font = '800 15px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, W / 2, y + CELL / 2 + 1);
+  }
+}
+
+function drawPlanter(x, y) {
+  ctx.fillStyle = '#4a3b33';
+  rr(ctx, x - 7, y + 2, 14, 10, 2);
+  ctx.fill();
+  circle(ctx, x - 4, y, 5, '#3f7a3a');
+  circle(ctx, x + 4, y, 5, '#4d8c45');
+  circle(ctx, x, y - 4, 5, '#5a9a50');
+  circle(ctx, x + 1, y - 1, 2, '#c2557a');
+}
+
+function drawRoad(top) {
+  const y = rowY(top);
+  ctx.fillStyle = '#3a3e45';
+  ctx.fillRect(0, y, W, CELL * 4);
+  // A little wear in the asphalt.
+  ctx.fillStyle = 'rgba(255,255,255,.025)';
+  for (let i = 0; i < 14; i++) ctx.fillRect((i * 97) % W, y + ((i * 53) % (CELL * 4)), 18, 2);
+  ctx.fillStyle = 'rgba(255,255,255,.78)';
+  for (const ly of [y + CELL, y + CELL * 3]) for (let x = 6; x < W; x += 40) ctx.fillRect(x, ly - 1, 22, 2);
+  ctx.fillStyle = '#f2c230';
+  ctx.fillRect(0, y + CELL * 2 - 3, W, 2);
+  ctx.fillRect(0, y + CELL * 2 + 1, W, 2);
+  ctx.fillStyle = '#a19d95';
+  ctx.fillRect(0, y - 2, W, 3);
+  ctx.fillRect(0, y + CELL * 4 - 1, W, 3);
+}
+
+function drawMedian() {
+  const y = rowY(7);
+  ctx.fillStyle = '#5f9e4f';
+  ctx.fillRect(0, y, W, CELL);
+  ctx.fillStyle = '#58944a';
+  for (let x = 0; x < W; x += 20) ctx.fillRect(x, y, 10, CELL);
+  // Street sign.
+  ctx.fillStyle = '#8a8f96';
+  ctx.fillRect(29, y + 10, 2, 26);
+  ctx.fillStyle = '#1f7a45';
+  rr(ctx, 9, y + 5, 42, 11, 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 0.8;
+  rr(ctx, 10.5, y + 6.5, 39, 8, 1.5);
+  ctx.stroke();
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 6.5px "Open Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SENECA ST', 30, y + 10.8);
+  // A bush.
+  circle(ctx, 318, y + 22, 9, '#3f7a3a');
+  circle(ctx, 330, y + 20, 8, '#4d8c45');
+  circle(ctx, 324, y + 14, 7, '#5a9a50');
+}
+
+// --- Vehicles -------------------------------------------------------------------------------
+function drawVehicle(v, lane) {
+  const y = rowY(lane.row) + 6;
+  const h = 28;
+  const { x, w, color } = v;
+  const front = lane.dir > 0;      // front faces the way it drives
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  rr(ctx, x + 2, y + 3, w, h, 7);
+  ctx.fill();
+
+  const lights = (bodyX, bodyW) => {
+    const fx = front ? bodyX + bodyW - 3 : bodyX;
+    const bx = front ? bodyX : bodyX + bodyW - 3;
+    ctx.fillStyle = '#fff3b0';
+    ctx.fillRect(fx, y + 3, 3, 5);
+    ctx.fillRect(fx, y + h - 8, 3, 5);
+    ctx.fillStyle = '#c0262d';
+    ctx.fillRect(bx, y + 3, 3, 4);
+    ctx.fillRect(bx, y + h - 7, 3, 4);
+  };
+  const glass = (gx, gw) => { ctx.fillStyle = '#a9cdea'; rr(ctx, gx, y + 4, gw, h - 8, 3); ctx.fill(); };
+
+  if (v.kind === 'car' || v.kind === 'sport') {
+    ctx.fillStyle = color;
+    rr(ctx, x, y, w, h, v.kind === 'sport' ? 10 : 8);
+    ctx.fill();
+    ctx.strokeStyle = shade(color, -40);
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    const roofW = v.kind === 'sport' ? w * 0.3 : w * 0.38;
+    const roofX = x + (w - roofW) / 2 + (front ? -2 : 2);
+    glass(front ? roofX + roofW : roofX - 7, 7);
+    glass(front ? roofX - 5 : roofX + roofW, 5);
+    ctx.fillStyle = shade(color, 22);
+    rr(ctx, roofX, y + 4, roofW, h - 8, 4);
+    ctx.fill();
+    if (v.kind === 'sport') {
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.fillRect(x + 4, y + h / 2 - 4, w - 8, 2.5);
+      ctx.fillRect(x + 4, y + h / 2 + 1.5, w - 8, 2.5);
+    }
+    lights(x, w);
+  } else if (v.kind === 'truck') {
+    const cabW = 26;
+    const cabX = front ? x + w - cabW : x;
+    const boxX = front ? x : x + cabW + 2;
+    const boxW = w - cabW - 2;
+    ctx.fillStyle = '#eceef1';
+    rr(ctx, boxX, y, boxW, h, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#b8bec6';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillRect(boxX + 4, y + h / 2 - 3, boxW - 8, 6);
+    ctx.fillStyle = color;
+    rr(ctx, cabX, y + 1, cabW, h - 2, 6);
+    ctx.fill();
+    glass(front ? cabX + cabW - 10 : cabX + 3, 7);
+    lights(x, w);
+  } else if (v.kind === 'van') {
+    ctx.fillStyle = '#dfe3e8';
+    rr(ctx, x, y, w, h, 7);
+    ctx.fill();
+    ctx.strokeStyle = '#aab2bc';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillRect(x + 6, y + h - 7, w - 12, 3);
+    glass(front ? x + w - 15 : x + 8, 7);
+    lights(x, w);
+  } else if (v.kind === 'bus') {
+    ctx.fillStyle = '#f2f3f5';
+    rr(ctx, x, y - 1, w, h + 2, 6);
+    ctx.fill();
+    ctx.fillStyle = '#2c5aa0';
+    ctx.fillRect(x + 3, y + 2, w - 6, 3);
+    ctx.fillRect(x + 3, y + h - 5, w - 6, 3);
+    ctx.fillStyle = '#c5ccd6';
+    rr(ctx, x + w / 2 - 14, y + 8, 28, h - 16, 3);
+    ctx.fill();
+    ctx.fillStyle = '#2b3442';
+    for (let wx = x + 10; wx < x + w - 14; wx += 14) {
+      ctx.fillRect(wx, y + 5, 9, 3);
+      ctx.fillRect(wx, y + h - 8, 9, 3);
+    }
+    glass(front ? x + w - 9 : x + 2, 7);
+    lights(x, w);
+  }
+}
+
+// --- Max ------------------------------------------------------------------------------------
+// Curly hair, a beard and an orange hoodie. Drawn from his feet up; `c` is any canvas.
+function drawMax(c, cx, feetY, { lift = 0, stretch = 1, flat = false } = {}) {
+  ellipse(c, cx, feetY + 1, flat ? 15 : 10, 3.5, 'rgba(0,0,0,.28)');
+  c.save();
+  c.translate(cx, feetY - lift);
+  if (flat) c.scale(1.4, 0.32);
+  else c.scale(1 / Math.sqrt(stretch), stretch);
+  const skin = '#eab38c';
+  const hair = '#3b2618';
+  const orange = '#f26a1b';
+  const orangeDark = '#d4570f';
+  // Shoes and pants.
+  c.fillStyle = '#fafafa';
+  rr(c, -8.5, -3.5, 7.5, 3.5, 1.5); c.fill();
+  rr(c, 1, -3.5, 7.5, 3.5, 1.5); c.fill();
+  c.fillStyle = '#1b1b20';
+  c.fillRect(-7, -10, 6, 7);
+  c.fillRect(1, -10, 6, 7);
+  // Arms (sleeves) and hands.
+  c.fillStyle = '#ea6316';
+  rr(c, -15.5, -22, 5.5, 11, 2.5); c.fill();
+  rr(c, 10, -22, 5.5, 11, 2.5); c.fill();
+  circle(c, -12.8, -10.4, 2.3, skin);
+  circle(c, 12.8, -10.4, 2.3, skin);
+  // Hoodie body, waistband and pocket.
+  c.fillStyle = orange;
+  rr(c, -11, -23, 22, 14, 5); c.fill();
+  c.fillStyle = orangeDark;
+  c.fillRect(-10, -11.5, 20, 2.5);
+  c.strokeStyle = '#c24d0b';
+  c.lineWidth = 0.8;
+  rr(c, -6, -17.5, 12, 5, 2); c.stroke();
+  // Hood behind the head.
+  circle(c, 0, -27.5, 10.2, orangeDark);
+  circle(c, 0, -27.5, 8.6, '#b8480a');
+  // Head.
+  circle(c, 0, -28, 7.6, skin);
+  // Beard along the jaw, with a mouth.
+  c.save();
+  c.beginPath();
+  c.arc(0, -28, 7.6, 0, Math.PI * 2);
+  c.clip();
+  ellipse(c, 0, -22.6, 7, 4.6, '#4a2e1c');
+  c.restore();
+  ellipse(c, 0, -23.6, 2.2, 0.9, '#c9876b');
+  // Eyes and brows.
+  circle(c, -2.8, -28.6, 1.1, '#24160d');
+  circle(c, 2.8, -28.6, 1.1, '#24160d');
+  c.strokeStyle = hair;
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-4.4, -30.9); c.lineTo(-1.4, -31.3); c.stroke();
+  c.beginPath(); c.moveTo(4.4, -30.9); c.lineTo(1.4, -31.3); c.stroke();
+  // Curly hair: a cloud of little curls on top.
+  const curls = [
+    [-6.8, -31.5, 2.7], [-5.2, -34.6, 2.9], [-2.4, -36.4, 3], [0.8, -36.8, 3], [3.8, -35.6, 2.9],
+    [6.2, -33.2, 2.7], [7.2, -30.3, 2.2], [-7.5, -28.6, 2.1], [-1, -33.6, 2.6], [2.6, -33.2, 2.5],
+  ];
+  for (const [hx, hy, r] of curls) circle(c, hx, hy, r, hair);
+  for (const [hx, hy, r] of curls) circle(c, hx - r * 0.3, hy - r * 0.35, r * 0.35, '#5a3a24');
+  // Drawstrings.
+  c.strokeStyle = '#fff';
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-2.2, -21.5); c.lineTo(-2.7, -15.5); c.stroke();
+  c.beginPath(); c.moveTo(2.2, -21.5); c.lineTo(2.7, -15.5); c.stroke();
+  c.restore();
+}
+
+// --- HUD and messages -----------------------------------------------------------------------
+const MUTE_BOX = { x: 326, y: 4, w: 32, h: 34 };
+function drawHud() {
+  ctx.fillStyle = '#15294A';
+  ctx.fillRect(0, 0, W, HUD);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F7BC6B';
+  ctx.font = '700 8px Poppins, sans-serif';
+  ctx.fillText('SCORE', 10, 14);
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 17px Poppins, sans-serif';
+  ctx.fillText(String(score), 10, 33);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#F7BC6B';
+  ctx.font = '700 8px Poppins, sans-serif';
+  ctx.fillText('LEVEL', 160, 14);
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 17px Poppins, sans-serif';
+  ctx.fillText(String(level), 160, 33);
+  ctx.font = '16px "Open Sans", sans-serif';
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = i < lives ? '#ff5a6e' : 'rgba(255,255,255,.18)';
+    ctx.fillText('♥', 250 + i * 20, 29);
+  }
+  ctx.font = '15px "Open Sans", sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.fillText(muted ? '🔇' : '🔊', MUTE_BOX.x + MUTE_BOX.w / 2, 29);
+  // Time left on this crossing.
+  const k = clamp(timeLeft / TIME, 0, 1);
+  ctx.fillStyle = 'rgba(255,255,255,.12)';
+  ctx.fillRect(0, HUD - 4, W, 4);
+  ctx.fillStyle = k > 0.3 ? '#F7BC6B' : '#DC5B5E';
+  ctx.fillRect(0, HUD - 4, W * k, 4);
+}
+
+function banner(title, sub) {
+  const bw = 260, bh = sub ? 66 : 46;
+  const bx = (W - bw) / 2, by = rowMid(7) - bh / 2;
+  ctx.fillStyle = 'rgba(21,41,74,.93)';
+  rr(ctx, bx, by, bw, bh, 12);
+  ctx.fill();
+  ctx.strokeStyle = '#F7BC6B';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff';
+  ctx.font = '800 20px Poppins, sans-serif';
+  ctx.fillText(title, W / 2, by + (sub ? 24 : bh / 2 + 1));
+  if (sub) {
+    ctx.fillStyle = '#F7BC6B';
+    ctx.font = '700 12px "Open Sans", sans-serif';
+    ctx.fillText(sub, W / 2, by + 47);
+  }
+}
+
+function draw(t) {
+  ctx.save();
+  if (shake > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);
+  drawStore(t);
+  drawSidewalk(GOAL);
+  drawPlanter(12, rowY(GOAL) + 14);
+  drawPlanter(348, rowY(GOAL) + 14);
+  drawRoad(3);
+  drawMedian();
+  drawRoad(8);
+  drawSidewalk(START, 'START');
+  for (const lane of traffic) for (const v of lane.vehicles) drawVehicle(v, lane);
+
+  if (state === 'play' || state === 'dead' || state === 'win' || state === 'paused') {
+    const feet = max.y + 15;
+    if (state === 'dead') {
+      drawMax(ctx, max.x, feet, { flat: reason === 'car' });
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 13px Poppins, sans-serif';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#15294A';
+      const msg = reason === 'car' ? 'BONK!' : 'Too slow!';
+      const my = max.y - 26 - (1.15 - timer) * 10;
+      ctx.strokeText(msg, max.x, my);
+      ctx.fillStyle = '#F7BC6B';
+      ctx.fillText(msg, max.x, my);
+    } else {
+      const k = max.hop ? Math.min(1, max.hop.t / max.hop.dur) : 0;
+      const lift = max.hop ? Math.sin(k * Math.PI) * 9 : (state === 'win' ? Math.abs(Math.sin(t * 9)) * 6 : 0);
+      drawMax(ctx, max.x, feet, { lift, stretch: max.hop ? 1.08 : 1 });
+    }
+  }
+  ctx.restore();
+  drawHud();
+  if (state === 'win') banner('Max made it!', `On to level ${level + 1}. Traffic's picking up.`);
+  if (state === 'paused') banner('Paused', 'Tap to keep going');
+}
+
+// The title screen's big Max.
+function drawHero() {
+  const hero = $('hero');
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const size = Math.round(6.5 * 16 * scale);
+  hero.width = size * dpr;
+  hero.height = size * dpr;
+  const c = hero.getContext('2d');
+  const k = (size * dpr) / 48;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  c.clearRect(0, 0, 48, 48);
+  drawMax(c, 24, 44, {});
+}
+
+// --- Sound (tiny Web Audio blips; no files) -------------------------------------------------
+let muted = store.get('wl-seneca-muted') === '1';
+let ac = null;
+function unlockAudio() {
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+  } catch { ac = null; }
+}
+function tone(freq, dur, { type = 'square', vol = 0.05, at = 0, to = null } = {}) {
+  if (muted || !ac) return;
+  const t0 = ac.currentTime + at;
+  const o = ac.createOscillator();
+  const g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  g.gain.setValueAtTime(vol, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(ac.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.02);
+}
+function sfx(name) {
+  if (name === 'hop') tone(520, 0.06, { to: 780, vol: 0.035 });
+  else if (name === 'crash') { tone(220, 0.35, { type: 'sawtooth', to: 60, vol: 0.06 }); tone(90, 0.3, { type: 'square', vol: 0.04 }); }
+  else if (name === 'slow') tone(440, 0.5, { type: 'triangle', to: 180, vol: 0.06 });
+  else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, { type: 'triangle', vol: 0.07, at: i * 0.09 }));
+}
+function toggleMute() {
+  muted = !muted;
+  store.set('wl-seneca-muted', muted ? '1' : '0');
+  if (!muted) unlockAudio();
+}
+
+// --- Input ----------------------------------------------------------------------------------
+const KEYS = {
+  ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+};
+window.addEventListener('keydown', (e) => {
+  if (KEYS[e.code]) {
+    e.preventDefault();
+    if (state === 'paused') return resume();
+    move(...KEYS[e.code]);
+  } else if (e.code === 'Space' || e.code === 'Enter') {
+    if (state === 'title' || state === 'over') { e.preventDefault(); startGame(); } else if (state === 'paused') resume();
+  } else if (e.code === 'KeyM') toggleMute();
+  else if (e.code === 'KeyP' && state === 'play') state = 'paused';
+});
+
+let down = null;
+canvas.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  unlockAudio();
+  down = { x: e.clientX, y: e.clientY };
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const dx = e.clientX - down.x;
+  const dy = e.clientY - down.y;
+  down = null;
+  const r = canvas.getBoundingClientRect();
+  const lx = (e.clientX - r.left) / scale;
+  const ly = (e.clientY - r.top) / scale;
+  const still = Math.max(Math.abs(dx), Math.abs(dy)) < 18;
+  if (still && lx >= MUTE_BOX.x && ly <= MUTE_BOX.y + MUTE_BOX.h) return toggleMute();
+  if (state === 'paused') return resume();
+  if (still) return move(0, -1);
+  if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0);
+  else move(0, Math.sign(dy));
+});
+canvas.addEventListener('pointercancel', () => { down = null; });
+
+function resume() { state = 'play'; last = performance.now(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') state = 'paused'; });
+window.addEventListener('blur', () => { if (state === 'play') state = 'paused'; });
+
+$('play').onclick = startGame;
+$('again').onclick = startGame;
+$('share').onclick = async () => {
+  const url = location.origin + location.pathname;
+  const text = `I scored ${score} getting Max across the road to Seneca Street Liquor. Can you beat it?`;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Seneca Street Liquor', text, url }); return; }
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    $('copied').textContent = 'Link copied';
+  } catch { /* they closed the share sheet */ }
+};
+
+// --- Go -------------------------------------------------------------------------------------
+if (best) $('bestTitle').textContent = `Your best: ${best}`;
+buildTraffic(1);
+resize();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (state !== 'paused') update(dt);
+  draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
+</script>
+</body>
+</html>

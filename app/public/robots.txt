@@ -12,5 +12,6 @@ Disallow: /report/
 Disallow: /add-to-plan
 Disallow: /my-feedback
 Disallow: /friends
+Disallow: /beta/
 
 Sitemap: https://app.wichitalifeict.com/sitemap.xml
