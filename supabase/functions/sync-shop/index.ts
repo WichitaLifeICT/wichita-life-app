@@ -14,13 +14,34 @@ type Product = {
   images: { src: string }[];
 };
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * The product list, asking again when Shopify says it's busy. Supabase's servers share addresses with
+ * other sites, so Shopify sometimes answers 429 (too many requests) or 5xx; that stopped the sync for
+ * two days (Dec 7–10). Waits what Shopify asks (Retry-After, up to 30 seconds), 4 tries.
+ */
+async function fetchProducts() {
+  let res: Response | null = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    res = await fetch(`${STORE}/products.json?limit=250`, {
+      headers: { 'User-Agent': UA, Accept: 'application/json' },
+      signal: AbortSignal.timeout(20_000),
+    }).catch(() => null);
+    if (res?.ok) return res;
+    if (res && res.status !== 429 && res.status < 500) return res;
+    if (attempt === 4) break;
+    const asked = Number(res?.headers.get('retry-after'));
+    await sleep(Number.isFinite(asked) && asked > 0 ? Math.min(asked, 30) * 1000 : attempt * 5000);
+  }
+  return res;
+}
+
 Deno.serve(async (req) => {
   if (!(await isCronRequest(req))) return json({ error: 'Forbidden' }, 403);
 
-  const res = await fetch(`${STORE}/products.json?limit=250`, {
-    headers: { 'User-Agent': UA, Accept: 'application/json' },
-    signal: AbortSignal.timeout(20_000),
-  });
+  const res = await fetchProducts();
+  if (!res) return json({ error: 'Shopify: no answer' }, 502);
   if (!res.ok) return json({ error: `Shopify: HTTP ${res.status}` }, 502);
   const { products } = (await res.json()) as { products?: Product[] };
   if (!Array.isArray(products)) return json({ error: 'Shopify: no product list' }, 502);
