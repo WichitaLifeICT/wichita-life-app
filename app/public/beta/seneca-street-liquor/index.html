@@ -45,6 +45,32 @@
   h2 { margin: 0; font: 800 1.8em/1.1 Poppins, sans-serif; }
   .score { margin: 0; font: 700 1.1em Poppins, sans-serif; }
   .score strong { font-size: 1.6em; color: var(--yellow); }
+  .place { margin: 0; font: 700 .95em/1.35 Poppins, sans-serif; color: #fff; min-height: 1.3em; max-width: 18em; }
+  .signin { color: var(--yellow); font: 700 .9em 'Open Sans', sans-serif; text-decoration: underline; }
+  .signin[hidden] { display: none; }
+
+  /* High score board */
+  #board { justify-content: flex-start; padding-top: 1.6em; background: rgba(13, 24, 38, .93); }
+  .tabs { display: flex; gap: .4em; margin: .2em 0 .3em; }
+  .tabs button {
+    appearance: none; border: .12em solid rgba(255, 255, 255, .6); background: none; color: #fff; border-radius: 999px;
+    font: 700 .85em Poppins, sans-serif; padding: .35em 1em; cursor: pointer;
+  }
+  .tabs button.on { background: var(--yellow); border-color: var(--yellow); color: var(--navy); }
+  .list { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 19em; flex: 1; overflow: auto; }
+  .list li {
+    display: grid; grid-template-columns: 2.2em 1fr auto 2.6em; align-items: center; gap: .4em;
+    padding: .45em .6em; border-radius: .5em; font: 700 .92em Poppins, sans-serif; text-align: left;
+  }
+  .list li:nth-child(odd) { background: rgba(255, 255, 255, .06); }
+  .list li.mine { background: rgba(247, 188, 107, .22); outline: .1em solid var(--yellow); }
+  .list li.gap { display: block; text-align: center; opacity: .5; padding: .1em; background: none; }
+  .list li.msg { display: block; text-align: center; font-weight: 600; opacity: .85; background: none; padding: 1.2em .4em; }
+  .list .n { color: var(--yellow); }
+  .list .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list .pts { font-weight: 800; }
+  .list .lv { font-size: .78em; opacity: .7; text-align: right; }
+  .board-foot { display: flex; flex-direction: column; align-items: center; gap: .45em; padding-bottom: .4em; }
 </style>
 </head>
 <body>
@@ -57,7 +83,9 @@
     <p class="lead">Help Max hop across the road to the store.</p>
     <p class="how">Tap or swipe to hop · arrow keys on a computer</p>
     <button class="play" id="play">Play</button>
+    <button class="ghost" id="boardTitle">🏆 High scores</button>
     <p class="best" id="bestTitle"></p>
+    <a class="signin" id="signinTitle" hidden>Sign in to put your scores on the board</a>
     <p class="fine">A Wichita Life game (beta) · Please enjoy responsibly.</p>
   </div>
 
@@ -65,9 +93,26 @@
     <h2 id="overTitle">Game over</h2>
     <p class="score">Score <strong id="final">0</strong></p>
     <p class="best" id="bestOver"></p>
+    <p class="place" id="place"></p>
+    <a class="signin" id="signinOver" hidden>Sign in to put your next score on the board</a>
     <button class="play" id="again">Play again</button>
+    <button class="ghost" id="boardOver">🏆 High scores</button>
     <button class="ghost" id="share">Share</button>
     <p class="fine" id="copied"></p>
+  </div>
+
+  <div class="screen" id="board" hidden>
+    <h2>High scores</h2>
+    <div class="tabs" role="tablist">
+      <button data-tab="week" class="on" role="tab">This week</button>
+      <button data-tab="all" role="tab">All time</button>
+    </div>
+    <ol class="list" id="list"></ol>
+    <div class="board-foot">
+      <p class="fine" id="boardNote"></p>
+      <a class="signin" id="signinBoard" hidden>Sign in to get on the board</a>
+      <button class="play" id="boardBack">Back</button>
+    </div>
   </div>
 </div>
 
@@ -101,6 +146,149 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } },
 };
+
+// --- High score board -----------------------------------------------------------------------
+// Like Troll Patrol's: anyone can play, and signed-in Wichita Life members' scores go on this week's
+// and the all-time board. A round is started on the server first (seneca_start), so a score has to
+// come from a real game. The website's own sign-in is shared with this page (same site).
+const SUPABASE_URL = 'https://rbxmzybuduluzpvtgfil.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
+const HERE = '/beta/seneca-street-liquor/';
+const SIGN_IN = `/sign-in?next=${encodeURIComponent(HERE)}&reason=${encodeURIComponent('Sign in to put your Seneca Street Liquor scores on the board')}`;
+let sbClient = null;
+function client() {
+  sbClient = sbClient || new Promise((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = '/golf/supabase-js-2.118.0.js';
+    // Inside the Wichita Life app, use the sign-in the app hands over; on the website, the website's own.
+    tag.onload = () => resolve(window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, appToken()
+      ? { accessToken: async () => appToken() }
+      : { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' } }));
+    tag.onerror = () => { sbClient = null; reject(new Error('offline')); };
+    document.head.appendChild(tag);
+  });
+  return sbClient;
+}
+// The Wichita Life app hands over its sign-in as #app=<token> in the address.
+function appToken() {
+  if (window.WL_APP_TOKEN !== undefined) return window.WL_APP_TOKEN;
+  try {
+    const m = location.hash.match(/(?:^#|&)app=([^&]+)/);
+    if (m) sessionStorage.setItem('wl:app-token', decodeURIComponent(m[1]));
+    window.WL_APP_TOKEN = sessionStorage.getItem('wl:app-token') || '';
+  } catch { window.WL_APP_TOKEN = ''; }
+  return window.WL_APP_TOKEN;
+}
+async function signedIn() {
+  const c = await client();
+  if (appToken()) return c;
+  const { data } = await c.auth.getSession();
+  return data.session ? c : null;
+}
+function needsSignIn() {
+  if (appToken()) return false;
+  try {
+    const s = JSON.parse(localStorage.getItem('sb-rbxmzybuduluzpvtgfil-auth-token') || 'null');
+    return !(s && s.refresh_token);
+  } catch { return true; }
+}
+/* "Landon Huslig" -> "Landon H." so names fit the board. */
+function boardName(n) {
+  const parts = String(n || '').trim().split(/\s+/).filter(Boolean);
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : (parts[0] || 'Player');
+}
+
+let round = null;         // this game's server round: resolves to a signed-in client, or null
+function startRound() {
+  round = needsSignIn()
+    ? Promise.resolve(null)
+    : signedIn()
+      .then((c) => c && c.rpc('seneca_start').then(({ error }) => { if (error) throw error; return c; }))
+      .catch(() => null);
+}
+
+async function postScore(thisRound, finalScore, finalLevel) {
+  const el = $('place');
+  $('signinOver').hidden = !needsSignIn();
+  if (needsSignIn()) { el.textContent = ''; return; }
+  el.textContent = 'Saving your score…';
+  try {
+    const c = await thisRound;
+    if (!c) throw new Error('no round');
+    const { data, error } = await c.rpc('seneca_post_score', { p_score: finalScore, p_level: finalLevel });
+    if (error) throw error;
+    const r = data && data[0];
+    if (!r) { el.textContent = ''; return; }
+    const extra = r.new_all_best ? ' · New all-time best!' : r.new_week_best ? ' · New best this week!' : '';
+    el.textContent = `#${r.week_place} this week · #${r.all_place} all time${extra}`;
+  } catch {
+    el.textContent = 'Couldn’t save this score to the board.';
+  }
+}
+
+let boardTab = 'week';
+let boardFrom = 'title';
+function showBoard(from) {
+  boardFrom = from;
+  $('title').hidden = true;
+  $('over').hidden = true;
+  $('board').hidden = false;
+  loadBoard(boardTab);
+}
+function hideBoard() {
+  $('board').hidden = true;
+  $(boardFrom).hidden = false;
+}
+function row(cells, cls) {
+  const li = document.createElement('li');
+  if (cls) li.className = cls;
+  for (const [text, c] of cells) {
+    const span = document.createElement('span');
+    span.className = c;
+    span.textContent = text;
+    li.appendChild(span);
+  }
+  return li;
+}
+function note(list, text, cls = 'msg') {
+  const li = document.createElement('li');
+  li.className = cls;
+  li.textContent = text;
+  list.appendChild(li);
+}
+async function loadBoard(tab) {
+  boardTab = tab;
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+  const list = $('list');
+  list.textContent = '';
+  note(list, 'Loading…');
+  $('boardNote').textContent = '';
+  $('signinBoard').hidden = !needsSignIn();
+  try {
+    const c = await client();
+    const { data, error } = await c.rpc('seneca_leaderboard', { p_board: tab, p_limit: 10 });
+    if (error) throw error;
+    if (boardTab !== tab) return;
+    list.textContent = '';
+    if (!data || !data.length) {
+      note(list, tab === 'week' ? 'No scores yet this week. Be the first!' : 'No scores yet. Be the first!');
+      return;
+    }
+    let lastPlace = 0;
+    for (const x of data) {
+      const place = Number(x.place);
+      if (place > lastPlace + 1) note(list, '⋯', 'gap');
+      lastPlace = place;
+      list.appendChild(row([[String(place), 'n'], [boardName(x.name), 'who'], [Number(x.score).toLocaleString(), 'pts'], [`Lv ${x.level}`, 'lv']], x.is_me ? 'mine' : ''));
+    }
+    const players = Number(data[0].players) || 0;
+    $('boardNote').textContent = `${players} player${players === 1 ? '' : 's'}${tab === 'week' ? ' this week · resets Sunday night' : ''}`;
+  } catch {
+    if (boardTab !== tab) return;
+    list.textContent = '';
+    note(list, 'Couldn’t load the scores. Check your connection and try again.');
+  }
+}
 
 // --- Canvas sizing --------------------------------------------------------------------------
 const canvas = $('c');
@@ -192,9 +380,11 @@ function startGame() {
   level = 1;
   buildTraffic(level);
   resetMax();
+  startRound();
   state = 'play';
   $('title').hidden = true;
   $('over').hidden = true;
+  $('board').hidden = true;
 }
 
 function move(dc, dr) {
@@ -251,6 +441,7 @@ function gameOver() {
   $('bestOver').textContent = `Best: ${best} · Level ${level}`;
   $('copied').textContent = '';
   $('over').hidden = false;
+  postScore(round, score, level);
 }
 
 function update(dt) {
@@ -823,6 +1014,12 @@ window.addEventListener('blur', () => { if (state === 'play') state = 'paused'; 
 
 $('play').onclick = startGame;
 $('again').onclick = startGame;
+$('boardTitle').onclick = () => showBoard('title');
+$('boardOver').onclick = () => showBoard('over');
+$('boardBack').onclick = hideBoard;
+document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => loadBoard(b.dataset.tab); });
+for (const id of ['signinTitle', 'signinOver', 'signinBoard']) $(id).href = SIGN_IN;
+$('signinTitle').hidden = !needsSignIn();
 $('share').onclick = async () => {
   const url = location.origin + location.pathname;
   const text = `I scored ${score} getting Max across the road to Seneca Street Liquor. Can you beat it?`;

@@ -2300,4 +2300,46 @@ do $$ begin
 end $$;
 reset role;
 
+-- Seneca Street Liquor scores: only from a started round, only scores that fit the level, board readable by anyone
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ declare r record; begin
+  begin
+    perform public.seneca_post_score(100, 1);
+    raise exception 'score posted without starting a round';
+  exception when invalid_parameter_value then null; end;
+  perform public.seneca_start();
+  begin
+    perform public.seneca_post_score(900, 1);
+    raise exception 'a score too big for level 1 was posted';
+  exception when invalid_parameter_value then null; end;
+  perform public.seneca_start();
+  begin
+    perform public.seneca_post_score(600, 2);
+    raise exception 'level 2 was posted seconds after starting';
+  exception when invalid_parameter_value then null; end;
+  perform public.seneca_start();
+  select * into r from public.seneca_post_score(250, 1);
+  if r.week_best <> 250 or r.week_place <> 1 or not r.new_all_best then raise exception 'score not saved: %', r; end if;
+  -- A second post needs a new round.
+  begin
+    perform public.seneca_post_score(260, 1);
+    raise exception 'one round posted twice';
+  exception when invalid_parameter_value then null; end;
+  -- Scores are only read through the board, which shows names, not member ids.
+  if exists (select 1 from public.seneca_scores) then raise exception 'members can read the scores table directly'; end if;
+end $$;
+reset role;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (select count(*) from public.seneca_leaderboard('week', 10) where score = 250 and level = 1 and name = 'Ana') <> 1 then
+    raise exception 'board doesn''t show the score to visitors'; end if;
+  begin
+    perform public.seneca_start();
+    raise exception 'a visitor started a scored round';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
 select 'all security tests passed' as result;
