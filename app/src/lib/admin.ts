@@ -605,6 +605,8 @@ export type AdminAnnouncement = {
   cta_url: string | null;
   starts_at: string;
   ends_at: string;
+  /** Also shown at the top of the Play tab. */
+  on_play: boolean;
 };
 
 export type AnnouncementInput = Omit<AdminAnnouncement, 'id'>;
@@ -613,7 +615,7 @@ export async function getAdminAnnouncements(): Promise<AdminAnnouncement[]> {
   return check(
     await db()
       .from('announcements')
-      .select('id, headline, body, cta_label, cta_url, starts_at, ends_at')
+      .select('id, headline, body, cta_label, cta_url, starts_at, ends_at, on_play')
       .order('ends_at', { ascending: false })
       .limit(30),
   );

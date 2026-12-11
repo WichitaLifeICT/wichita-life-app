@@ -11,6 +11,8 @@ import { errorMessage, fromWichitaInput, shortDay, toWichitaInput } from '@/lib/
 /** App pages the button can open, besides any https:// link. */
 const PAGES: { label: string; path: string }[] = [
   { label: 'Giveaway & games', path: '/play' },
+  { label: 'Seneca Street Liquor', path: '/game/seneca' },
+  { label: 'Troll Patrol', path: '/game/troll' },
   { label: 'Events', path: '/events' },
   { label: 'Explore', path: '/explore' },
   { label: 'Meet', path: '/meet' },
@@ -28,6 +30,7 @@ type Form = {
   cta_url: string;
   starts: string;
   ends: string;
+  onPlay: boolean;
 };
 
 const blank = (): Form => {
@@ -39,6 +42,7 @@ const blank = (): Form => {
     cta_url: '',
     starts: toWichitaInput(now.toISOString()),
     ends: toWichitaInput(new Date(now.getTime() + 7 * 86_400_000).toISOString()),
+    onPlay: false,
   };
 };
 
@@ -50,6 +54,7 @@ const formFrom = (a: AdminAnnouncement): Form => ({
   cta_url: a.cta_url ?? '',
   starts: toWichitaInput(a.starts_at),
   ends: toWichitaInput(a.ends_at),
+  onPlay: a.on_play,
 });
 
 /** The box at the top of Today. Nothing shows there unless one of these is live. */
@@ -58,7 +63,7 @@ export default function AdminAnnouncements() {
   const [form, setForm] = useState<Form>();
   const [confirmDelete, setConfirmDelete] = useState<string>();
   const [error, setError] = useState<string>();
-  const set = (k: keyof Omit<Form, 'id'>) => (v: string) => setForm((f) => (f ? { ...f, [k]: v } : f));
+  const set = (k: keyof Omit<Form, 'id' | 'onPlay'>) => (v: string) => setForm((f) => (f ? { ...f, [k]: v } : f));
 
   const save = async () => {
     if (!form) return;
@@ -79,6 +84,7 @@ export default function AdminAnnouncements() {
           cta_url: url || null,
           starts_at,
           ends_at,
+          on_play: form.onPlay,
         },
         form.id,
       );
@@ -97,7 +103,15 @@ export default function AdminAnnouncements() {
   // Ends the announcement now, so it leaves Today right away but stays in the list.
   const endNow = (a: AdminAnnouncement) =>
     saveAnnouncement(
-      { headline: a.headline, body: a.body, cta_label: a.cta_label, cta_url: a.cta_url, starts_at: a.starts_at, ends_at: new Date().toISOString() },
+      {
+        headline: a.headline,
+        body: a.body,
+        cta_label: a.cta_label,
+        cta_url: a.cta_url,
+        starts_at: a.starts_at,
+        ends_at: new Date().toISOString(),
+        on_play: a.on_play,
+      },
       a.id,
     ).then(q.refresh, (e: Error) => setError(e.message));
 
@@ -107,8 +121,9 @@ export default function AdminAnnouncements() {
   return (
     <AdminPage title="Announcements" refreshing={q.refreshing} onRefresh={q.refresh}>
       <T variant="small">
-        A message at the top of Today for everyone, between the dates you pick. When none is live, there’s no box.
-        If two overlap, the newest one shows. Members can close it with ✕, and a new announcement shows again.
+        A message at the top of Today for everyone, between the dates you pick (and at the top of Play too, if you
+        turn that on). When none is live, there’s no box. If two overlap, the newest one shows. Members can close it
+        with ✕, and a new announcement shows again.
       </T>
       {error ? <T color={Brand.redText}>{error}</T> : null}
 
@@ -147,6 +162,10 @@ export default function AdminAnnouncements() {
           </ChipRow>
           <Field label="Starts (Wichita time)" value={form.starts} onChangeText={set('starts')} />
           <Field label="Ends (Wichita time)" value={form.ends} onChangeText={set('ends')} />
+          <ChipRow>
+            <Chip label="Today only" active={!form.onPlay} onPress={() => setForm((f) => (f ? { ...f, onPlay: false } : f))} />
+            <Chip label="Today + top of Play" active={form.onPlay} onPress={() => setForm((f) => (f ? { ...f, onPlay: true } : f))} />
+          </ChipRow>
           <T variant="small">Taps on the button are counted in PostHog (announcement_clicked).</T>
           <View style={{ flexDirection: 'row', gap: Spacing.two }}>
             <Button tone="red" label="Save" disabled={!form.headline.trim()} onPress={save} />
@@ -173,6 +192,7 @@ export default function AdminAnnouncements() {
                 <T variant="small" style={{ flex: 1 }}>
                   {shortDay(a.starts_at)} – {shortDay(a.ends_at)}
                 </T>
+                {a.on_play ? <Tag label="also on Play" tone="blue" /> : null}
                 <Tag label={st} tone={st === 'live' ? 'green' : st === 'scheduled' ? 'blue' : 'orange'} />
               </View>
               <T variant="cardTitle">{a.headline}</T>

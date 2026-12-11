@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { AnnouncementCard } from '@/components/announcement-card';
 import { GameCard } from '@/components/game-card';
 import { GolfCard } from '@/components/golf-card';
 import { PinballCard } from '@/components/pinball-card';
@@ -10,7 +11,7 @@ import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTrack } from '@/lib/analytics';
-import { getActiveGiveaway, getLastWinner, getMyWin } from '@/lib/api';
+import { getActiveAnnouncement, getActiveGiveaway, getLastWinner, getMyWin } from '@/lib/api';
 import { useAuth, useRequireSignIn } from '@/lib/auth';
 import { countdown, errorMessage } from '@/lib/format';
 import { GAMES } from '@/lib/games';
@@ -27,16 +28,17 @@ export default function PlayScreen() {
   const { session, profile } = useAuth();
   const requireSignIn = useRequireSignIn();
   const q = useQuery(async () => {
-    const [giveaway, poll, lastWinner, myWin] = await Promise.all([
+    const [giveaway, poll, lastWinner, myWin, featured] = await Promise.all([
       getActiveGiveaway(),
       getOpenPoll().catch(() => null),
       getLastWinner().catch(() => null),
       session ? getMyWin(session.user.id).catch(() => null) : null,
+      getActiveAnnouncement('play').catch(() => null),
     ]);
     const mine = giveaway && session ? await getMyEntries(giveaway.id) : {};
     // Giveaways & deals is opt-in; after entering, members can ask to hear about the next one.
     const prefs = session && Platform.OS !== 'web' ? await getNotificationPrefs().catch(() => null) : null;
-    return { giveaway, mine, poll, lastWinner, myWin, deals: prefs?.giveaways ?? null };
+    return { giveaway, mine, poll, lastWinner, myWin, featured, deals: prefs?.giveaways ?? null };
   }, [session?.user.id]);
   const [dealsOn, setDealsOn] = useState(false);
   // Whether this phone lets Wichita Life notify them (checked again when they come back from Settings).
@@ -76,6 +78,8 @@ export default function PlayScreen() {
     <View style={{ flex: 1 }}>
       <AppHeader title="Play" />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
+        {/* A staff announcement marked "Also at the top of Play" (a new game, say), only while it's live. */}
+        {q.data?.featured ? <AnnouncementCard key={q.data.featured.id} announcement={q.data.featured} /> : null}
         {q.data?.myWin ? (
           <Sticker color={Brand.orange} shadow={Brand.navy}>
             <T variant="heading" color={Brand.navy}>

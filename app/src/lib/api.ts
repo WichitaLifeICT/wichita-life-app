@@ -233,17 +233,17 @@ export async function getHolidayLightsCount(): Promise<number> {
   return count ?? 0;
 }
 
-export async function getActiveAnnouncement(): Promise<Announcement | null> {
+/** The live staff announcement for Today, or for the top of Play (only ones marked for Play). */
+export async function getActiveAnnouncement(place: 'today' | 'play' = 'today'): Promise<Announcement | null> {
   const now = new Date().toISOString();
-  const { data, error } = await db()
+  let q = db()
     .from('announcements')
     .select('id, headline, body, cta_label, cta_url')
     // Staff can read scheduled and ended ones too, so ask for the live ones by date.
     .lte('starts_at', now)
-    .gt('ends_at', now)
-    .order('starts_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .gt('ends_at', now);
+  if (place === 'play') q = q.eq('on_play', true);
+  const { data, error } = await q.order('starts_at', { ascending: false }).limit(1).maybeSingle();
   if (error) throw error;
   return data;
 }
