@@ -97,7 +97,7 @@
     </div>
     <p class="best" id="bestTitle"></p>
     <a class="signin" id="signinTitle" hidden>Sign in to put your scores on the board</a>
-    <p class="fine">A Wichita Life game · Please enjoy responsibly.</p>
+    <p class="fine">A Wichita Life game · Music: “Seneca Street Liquor” by MAXXJAMEZ · Please enjoy responsibly.</p>
   </div>
 
   <div class="screen" id="over" hidden>
@@ -116,7 +116,7 @@
     <h2>Sound</h2>
     <label class="slider"><span>🎵 Music</span><input type="range" id="musicVol" min="0" max="100" step="5" aria-label="Music volume"></label>
     <label class="slider"><span>💥 Sound effects</span><input type="range" id="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"></label>
-    <p class="fine">Saved on this device. Press M on a computer to mute everything.</p>
+    <p class="fine">Music: “Seneca Street Liquor” by MAXXJAMEZ, used with permission.<br>Saved on this device. Press M on a computer to mute everything.</p>
     <button class="play" id="soundDone">Done</button>
   </div>
 
@@ -1002,8 +1002,9 @@ function sfx(name) {
 }
 
 /**
- * Background music. Plays music.mp3 from this folder when there is one (a track Wichita Life has the
- * rights to); otherwise a little arcade loop made right here (C, Am, F, G, eight bars at 132 bpm).
+ * Background music: music.mp3 in this folder, "Seneca Street Liquor" by MAXXJAMEZ (used with permission;
+ * trimmed of its silent ending so it loops, 128 kbps). If it can't load, a little arcade loop made right
+ * here plays instead (C, Am, F, G, eight bars at 132 bpm).
  */
 const Music = (() => {
   const STEP = 60 / 132 / 4;                 // a sixteenth note
@@ -1092,7 +1093,7 @@ const Music = (() => {
       timer = setInterval(tick, 50);
     }
   }
-  return { start };
+  return { start, get source() { return src ? 'song' : timer ? 'loop' : null; } };
 })();
 
 // The Sound panel: a slider each for music and effects.
