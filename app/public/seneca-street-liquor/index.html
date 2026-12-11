@@ -73,6 +73,12 @@
   .list .pts { font-weight: 800; }
   .list .lv { font-size: .78em; opacity: .7; text-align: right; }
   .board-foot { display: flex; flex-direction: column; align-items: center; gap: .45em; padding-bottom: .4em; }
+  .row { display: flex; gap: .5em; flex-wrap: wrap; justify-content: center; }
+
+  /* Sound panel */
+  #sound { background: #0d1826; z-index: 2; }
+  .slider { display: grid; gap: .35em; width: 100%; max-width: 16em; text-align: left; font: 700 1em Poppins, sans-serif; }
+  .slider input { width: 100%; accent-color: var(--yellow); height: 1.6em; }
 </style>
 </head>
 <body>
@@ -85,7 +91,10 @@
     <p class="lead">Help Maxx hop across the road to the store.</p>
     <p class="how">Tap or swipe to hop · arrow keys on a computer</p>
     <button class="play" id="play">Play</button>
-    <button class="ghost" id="boardTitle">🏆 High scores</button>
+    <div class="row">
+      <button class="ghost" id="boardTitle">🏆 High scores</button>
+      <button class="ghost" id="soundTitle">🔊 Sound</button>
+    </div>
     <p class="best" id="bestTitle"></p>
     <a class="signin" id="signinTitle" hidden>Sign in to put your scores on the board</a>
     <p class="fine">A Wichita Life game · Please enjoy responsibly.</p>
@@ -101,6 +110,14 @@
     <button class="ghost" id="boardOver">🏆 High scores</button>
     <button class="ghost" id="share">Share</button>
     <p class="fine" id="copied"></p>
+  </div>
+
+  <div class="screen" id="sound" hidden>
+    <h2>Sound</h2>
+    <label class="slider"><span>🎵 Music</span><input type="range" id="musicVol" min="0" max="100" step="5" aria-label="Music volume"></label>
+    <label class="slider"><span>💥 Sound effects</span><input type="range" id="sfxVol" min="0" max="100" step="5" aria-label="Sound effects volume"></label>
+    <p class="fine">Saved on this device. Press M on a computer to mute everything.</p>
+    <button class="play" id="soundDone">Done</button>
   </div>
 
   <div class="screen" id="board" hidden>
@@ -377,6 +394,7 @@ function resetMax() {
 
 function startGame() {
   unlockAudio();
+  Music.start();
   score = 0;
   lives = 3;
   level = 1;
@@ -852,7 +870,7 @@ function drawHud() {
   }
   ctx.font = '15px "Open Sans", sans-serif';
   ctx.fillStyle = '#fff';
-  ctx.fillText(muted ? '🔇' : '🔊', MUTE_BOX.x + MUTE_BOX.w / 2, 29);
+  ctx.fillText(musicVol || sfxVol ? '🔊' : '🔇', MUTE_BOX.x + MUTE_BOX.w / 2, 29);
   // Time left on this crossing.
   const k = clamp(timeLeft / TIME, 0, 1);
   ctx.fillStyle = 'rgba(255,255,255,.12)';
@@ -935,40 +953,173 @@ function drawHero() {
   drawMax(c, 24, 44, {});
 }
 
-// --- Sound (tiny Web Audio blips; no files) -------------------------------------------------
-let muted = store.get('wl-seneca-muted') === '1';
+// --- Sound: music and effects, each with its own volume (Sound panel; saved on this device) --------
+const savedVol = (k, d) => { const v = store.get(k); return v === null || !Number.isFinite(Number(v)) ? d : clamp(Number(v), 0, 1); };
+let musicVol = savedVol('wl-seneca-music', 0.5);
+let sfxVol = savedVol('wl-seneca-sfx', store.get('wl-seneca-muted') === '1' ? 0 : 0.8);
 let ac = null;
+let musicGain = null;
+let sfxGain = null;
 function unlockAudio() {
-  if (muted) return;
   try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'suspended') ac.resume();
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      musicGain = ac.createGain();
+      sfxGain = ac.createGain();
+      musicGain.connect(ac.destination);
+      sfxGain.connect(ac.destination);
+      applyVolumes();
+    }
+    if (ac.state === 'suspended' && !document.hidden) ac.resume();
   } catch { ac = null; }
 }
-function tone(freq, dur, { type = 'square', vol = 0.05, at = 0, to = null } = {}) {
-  if (muted || !ac) return;
-  const t0 = ac.currentTime + at;
+function applyVolumes() {
+  if (!ac) return;
+  // Squared, so the slider feels even to the ear; music sits under the effects.
+  musicGain.gain.setTargetAtTime(musicVol * musicVol * 0.7, ac.currentTime, 0.05);
+  sfxGain.gain.setTargetAtTime(sfxVol * sfxVol, ac.currentTime, 0.05);
+}
+function tone(freq, dur, { type = 'square', vol = 0.05, at = 0, to = null, out = sfxGain, t0 = null } = {}) {
+  if (!ac || !out) return;
+  const start = t0 ?? ac.currentTime + at;
   const o = ac.createOscillator();
   const g = ac.createGain();
   o.type = type;
-  o.frequency.setValueAtTime(freq, t0);
-  if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + dur);
-  g.gain.setValueAtTime(vol, t0);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g).connect(ac.destination);
-  o.start(t0);
-  o.stop(t0 + dur + 0.02);
+  o.frequency.setValueAtTime(freq, start);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, start + dur);
+  g.gain.setValueAtTime(vol, start);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g).connect(out);
+  o.start(start);
+  o.stop(start + dur + 0.02);
 }
 function sfx(name) {
+  if (!sfxVol) return;
   if (name === 'hop') tone(520, 0.06, { to: 780, vol: 0.035 });
   else if (name === 'crash') { tone(220, 0.35, { type: 'sawtooth', to: 60, vol: 0.06 }); tone(90, 0.3, { type: 'square', vol: 0.04 }); }
   else if (name === 'slow') tone(440, 0.5, { type: 'triangle', to: 180, vol: 0.06 });
   else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, { type: 'triangle', vol: 0.07, at: i * 0.09 }));
 }
+
+/**
+ * Background music. Plays music.mp3 from this folder when there is one (a track Wichita Life has the
+ * rights to); otherwise a little arcade loop made right here (C, Am, F, G, eight bars at 132 bpm).
+ */
+const Music = (() => {
+  const STEP = 60 / 132 / 4;                 // a sixteenth note
+  const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = (n) => 440 * 2 ** ((NOTE[n[0]] + (Number(n[1]) + 1) * 12 - 69) / 12);
+  // The tune, an eighth note per slot ('-' holds the note before).
+  const MELODY = [
+    'E5 G5 C6 G5 A5 G5 E5 -', 'D5 E5 G5 E5 D5 C5 D5 -', 'C5 E5 A5 E5 G5 E5 C5 -', 'B4 C5 E5 C5 B4 A4 B4 -',
+    'A4 C5 F5 C5 A5 G5 F5 -', 'E5 F5 A5 F5 E5 D5 C5 -', 'D5 G5 B5 G5 A5 G5 F5 E5', 'D5 - B4 - G4 - - -',
+  ].map((bar) => bar.split(' '));
+  const BASS = ['C3', 'C3', 'A2', 'A2', 'F2', 'F2', 'G2', 'G2'];
+  let buffer;                                // undefined: not looked for yet; null: no file
+  let src = null;
+  let timer = null;
+  let next = 0;
+  let step = 0;
+  let noise = null;
+  let wanted = false;
+
+  async function loadFile() {
+    try {
+      const res = await fetch('music.mp3');
+      // The site answers a missing file with its home page, so check it's really audio.
+      if (!res.ok || !/audio|octet-stream/.test(res.headers.get('content-type') || '')) throw new Error('none');
+      buffer = await ac.decodeAudioData(await res.arrayBuffer());
+    } catch { buffer = null; }
+  }
+  function hat(t) {
+    if (!noise) {
+      noise = ac.createBuffer(1, ac.sampleRate * 0.05, ac.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const s = ac.createBufferSource();
+    const f = ac.createBiquadFilter();
+    const g = ac.createGain();
+    s.buffer = noise;
+    f.type = 'highpass';
+    f.frequency.value = 7000;
+    g.gain.setValueAtTime(0.025, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+    s.connect(f).connect(g).connect(musicGain);
+    s.start(t);
+    s.stop(t + 0.05);
+  }
+  function play(i, t) {
+    const bar = Math.floor(i / 16);
+    if (i % 2 === 0) {
+      const slots = MELODY[bar];
+      const slot = (i % 16) / 2;
+      const n = slots[slot];
+      if (n !== '-') {
+        let len = 1;
+        while (slot + len < slots.length && slots[slot + len] === '-') len++;
+        tone(hz(n), len * 2 * STEP * 0.92, { type: 'square', vol: 0.05, out: musicGain, t0: t });
+      }
+    }
+    if (i % 4 === 0) {
+      const root = hz(BASS[bar]);
+      tone((i % 8 === 0 ? root : root * 2), STEP * 3.2, { type: 'triangle', vol: 0.11, out: musicGain, t0: t });
+    }
+    if (i % 8 === 0) tone(110, 0.12, { type: 'sine', to: 40, vol: 0.16, out: musicGain, t0: t });
+    if (i % 4 === 2) hat(t);
+  }
+  function tick() {
+    while (next < ac.currentTime + 0.2) {
+      play(step, next);
+      next += STEP;
+      step = (step + 1) % 128;
+    }
+  }
+  async function start() {
+    wanted = true;
+    if (!ac || src || timer) return;
+    if (buffer === undefined) await loadFile();
+    if (!wanted || src || timer) return;
+    if (buffer) {
+      src = ac.createBufferSource();
+      src.buffer = buffer;
+      src.loop = true;
+      src.connect(musicGain);
+      src.start();
+    } else {
+      next = ac.currentTime + 0.05;
+      step = 0;
+      timer = setInterval(tick, 50);
+    }
+  }
+  return { start };
+})();
+
+// The Sound panel: a slider each for music and effects.
+let pausedForSound = false;
+function openSound() {
+  unlockAudio();
+  Music.start();
+  if (state === 'play') { state = 'paused'; pausedForSound = true; }
+  $('musicVol').value = String(Math.round(musicVol * 100));
+  $('sfxVol').value = String(Math.round(sfxVol * 100));
+  $('sound').hidden = false;
+}
+function closeSound() {
+  $('sound').hidden = true;
+  if (pausedForSound) { pausedForSound = false; resume(); }
+}
+function setVolume(which, value) {
+  if (which === 'music') { musicVol = value; store.set('wl-seneca-music', String(value)); }
+  else { sfxVol = value; store.set('wl-seneca-sfx', String(value)); }
+  applyVolumes();
+}
+// M mutes and unmutes everything.
+let beforeMute = null;
 function toggleMute() {
-  muted = !muted;
-  store.set('wl-seneca-muted', muted ? '1' : '0');
-  if (!muted) unlockAudio();
+  unlockAudio();
+  if (musicVol || sfxVol) { beforeMute = [musicVol, sfxVol]; setVolume('music', 0); setVolume('sfx', 0); }
+  else { const [m, s] = beforeMute || [0.5, 0.8]; setVolume('music', m); setVolume('sfx', s); Music.start(); }
 }
 
 // --- Input ----------------------------------------------------------------------------------
@@ -977,6 +1128,11 @@ const KEYS = {
   ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
 };
 window.addEventListener('keydown', (e) => {
+  // With the Sound panel open, keys don't steer Maxx; Enter or Escape closes it.
+  if (!$('sound').hidden) {
+    if (e.code === 'Escape' || e.code === 'Enter') closeSound();
+    return;
+  }
   if (KEYS[e.code]) {
     e.preventDefault();
     if (state === 'paused') return resume();
@@ -1002,7 +1158,7 @@ canvas.addEventListener('pointerup', (e) => {
   const lx = (e.clientX - r.left) / scale;
   const ly = (e.clientY - r.top) / scale;
   const still = Math.max(Math.abs(dx), Math.abs(dy)) < 18;
-  if (still && lx >= MUTE_BOX.x && ly <= MUTE_BOX.y + MUTE_BOX.h) return toggleMute();
+  if (still && lx >= MUTE_BOX.x && ly <= MUTE_BOX.y + MUTE_BOX.h) return openSound();
   if (state === 'paused') return resume();
   if (still) return move(0, -1);
   if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0);
@@ -1011,7 +1167,11 @@ canvas.addEventListener('pointerup', (e) => {
 canvas.addEventListener('pointercancel', () => { down = null; });
 
 function resume() { state = 'play'; last = performance.now(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') state = 'paused'; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') state = 'paused';
+  // No music from a phone in a pocket.
+  if (ac) { if (document.hidden) ac.suspend(); else ac.resume(); }
+});
 window.addEventListener('blur', () => { if (state === 'play') state = 'paused'; });
 
 $('play').onclick = startGame;
@@ -1019,6 +1179,11 @@ $('again').onclick = startGame;
 $('boardTitle').onclick = () => showBoard('title');
 $('boardOver').onclick = () => showBoard('over');
 $('boardBack').onclick = hideBoard;
+$('soundTitle').onclick = openSound;
+$('soundDone').onclick = closeSound;
+$('musicVol').oninput = (e) => { setVolume('music', Number(e.target.value) / 100); if (musicVol) Music.start(); };
+$('sfxVol').oninput = (e) => setVolume('sfx', Number(e.target.value) / 100);
+$('sfxVol').onchange = () => sfx('hop');
 document.querySelectorAll('.tabs button').forEach((b) => { b.onclick = () => loadBoard(b.dataset.tab); });
 for (const id of ['signinTitle', 'signinOver', 'signinBoard']) $(id).href = SIGN_IN;
 $('signinTitle').hidden = !needsSignIn();
