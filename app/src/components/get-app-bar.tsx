@@ -27,7 +27,7 @@ const FROM_PHONE = 'web_bar_phone';
 const CLOSED_KEY = 'wl_app_bar_closed';
 const HIDE_FOR_MS = 30 * 24 * 60 * 60 * 1000;
 const HIDDEN_ON = ['/get', '/mini-golf', '/air-pinball', '/auth-callback', '/sign-in', '/welcome', '/hello'];
-const HIDDEN_UNDER = ['/admin', '/game/', '/golf', '/pinball', '/troll-patrol'];
+const HIDDEN_UNDER = ['/admin', '/game/', '/golf', '/pinball', '/troll-patrol', '/seneca-street-liquor'];
 
 function closedRecently() {
   try {

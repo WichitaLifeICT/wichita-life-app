@@ -30,7 +30,7 @@ export function MemberGameFrame({
   background,
   onShare,
 }: {
-  base: '/golf' | '/pinball' | '/troll-patrol';
+  base: '/golf' | '/pinball' | '/troll-patrol' | '/seneca-street-liquor';
   path?: string;
   /** "Wichita Mini Golf", for the signed-out message. */
   name: string;

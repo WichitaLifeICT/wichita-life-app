@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<!-- Beta: not linked from the app and kept out of search. Share the link by hand. -->
-<meta name="robots" content="noindex, nofollow">
 <title>Seneca Street Liquor — Wichita Life</title>
+<meta name="description" content="Help Max hop across busy traffic to Seneca Street Liquor. A free arcade game from Wichita Life with weekly high scores.">
+<meta property="og:title" content="Seneca Street Liquor — a Wichita Life game">
+<meta property="og:description" content="Help Max hop across busy traffic to Seneca Street Liquor. Can you beat this week's high score?">
+<meta property="og:url" content="https://app.wichitalifeict.com/seneca-street-liquor/">
 <meta name="theme-color" content="#15294A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Open+Sans:wght@600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
@@ -86,7 +88,7 @@
     <button class="ghost" id="boardTitle">🏆 High scores</button>
     <p class="best" id="bestTitle"></p>
     <a class="signin" id="signinTitle" hidden>Sign in to put your scores on the board</a>
-    <p class="fine">A Wichita Life game (beta) · Please enjoy responsibly.</p>
+    <p class="fine">A Wichita Life game · Please enjoy responsibly.</p>
   </div>
 
   <div class="screen" id="over" hidden>
@@ -119,7 +121,7 @@
 <script>
 'use strict';
 /* ==========================================================================================
-   SENECA STREET LIQUOR — a Wichita Life game (beta, not linked from the app)
+   SENECA STREET LIQUOR — a Wichita Life game (Play tab, and app.wichitalifeict.com/seneca-street-liquor/)
    Max hops lane by lane across two busy roads to the store. Each crossing is a level: the
    traffic gets faster, and the clock and three lives keep it honest.
    ========================================================================================== */
@@ -153,7 +155,7 @@ const store = {
 // come from a real game. The website's own sign-in is shared with this page (same site).
 const SUPABASE_URL = 'https://rbxmzybuduluzpvtgfil.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
-const HERE = '/beta/seneca-street-liquor/';
+const HERE = '/seneca-street-liquor/';
 const SIGN_IN = `/sign-in?next=${encodeURIComponent(HERE)}&reason=${encodeURIComponent('Sign in to put your Seneca Street Liquor scores on the board')}`;
 let sbClient = null;
 function client() {
@@ -1024,6 +1026,8 @@ $('share').onclick = async () => {
   const url = location.origin + location.pathname;
   const text = `I scored ${score} getting Max across the road to Seneca Street Liquor. Can you beat it?`;
   try {
+    // Inside the Wichita Life app, the app opens the phone's share sheet.
+    if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'share', text, url })); return; }
     if (navigator.share) { await navigator.share({ title: 'Seneca Street Liquor', text, url }); return; }
     await navigator.clipboard.writeText(`${text} ${url}`);
     $('copied').textContent = 'Link copied';

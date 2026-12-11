@@ -10,14 +10,13 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { track } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { GAMES, gameShareLink, gameUrl, isGameId } from '@/lib/games';
+import { GAMES, gameShareLink, gameUrl, isGameId, SITE_GAMES } from '@/lib/games';
 import { shareLink } from '@/lib/share';
 
-const TROLL_WATER = '#0d1826';
-
 /**
- * A Wichita Life game, full screen. All of them are for members: Wheatle and Crossroads come from the
- * games site; Troll Patrol is a members-only page on the Wichita Life site with its own high scores.
+ * A Wichita Life game, full screen. All of them are for members in the app: Wheatle and Crossroads come
+ * from the games site; Troll Patrol and Seneca Street Liquor are pages on the Wichita Life site with their
+ * own high scores.
  */
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,12 +32,13 @@ export default function GameScreen() {
     setShareStatus(await shareLink(gameShareLink(game.id, profile?.referral_code), game.share));
   };
 
-  // On the website Troll Patrol is its own page.
-  const trollOnWeb = Platform.OS === 'web' && game.id === 'troll';
+  // On the website the arcade games are their own pages.
+  const site = SITE_GAMES[game.id];
+  const pageOnWeb = Platform.OS === 'web' && !!site;
   useEffect(() => {
-    if (trollOnWeb) window.location.replace('/troll-patrol/');
-  }, [trollOnWeb]);
-  if (trollOnWeb) return null;
+    if (pageOnWeb && site) window.location.replace(`${site.base}/`);
+  }, [pageOnWeb, site]);
+  if (pageOnWeb) return null;
 
   return (
     <View style={{ flex: 1, paddingTop: insets.top, backgroundColor: theme.background }}>
@@ -58,9 +58,9 @@ export default function GameScreen() {
           <ClosePill onPress={() => (router.canGoBack() ? router.back() : router.replace('/play'))} />
         </View>
       </View>
-      <View style={{ flex: 1, paddingBottom: game.id === 'troll' ? insets.bottom : 0, backgroundColor: game.id === 'troll' ? TROLL_WATER : undefined }}>
-        {game.id === 'troll' ? (
-          <MemberGameFrame base="/troll-patrol" name="Troll Patrol" background={TROLL_WATER} />
+      <View style={{ flex: 1, paddingBottom: site ? insets.bottom : 0, backgroundColor: site?.background }}>
+        {site ? (
+          <MemberGameFrame base={site.base} name={game.title} background={site.background} />
         ) : session ? (
           <GameFrame url={gameUrl(game.id)} />
         ) : (

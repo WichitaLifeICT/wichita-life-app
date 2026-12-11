@@ -550,6 +550,7 @@ export const config = {
     '/golf/*',
     '/pinball/*',
     '/troll-patrol/*',
+    '/seneca-street-liquor/*',
     '/beta/*',
     '/press/*',
     '/icons/*',
