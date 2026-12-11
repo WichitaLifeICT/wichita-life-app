@@ -32,9 +32,9 @@ export const GAMES: { id: GameId; title: string; emoji: string; blurb: string; c
     id: 'seneca',
     title: 'Seneca Street Liquor',
     emoji: '🚦',
-    blurb: 'Help Max hop across busy traffic to the store. It gets faster every level.',
+    blurb: 'Help Maxx hop across busy traffic to the store. It gets faster every level.',
     cadence: 'Arcade · high scores',
-    share: '🚦 Play Seneca Street Liquor with me: help Max hop across the traffic to the store. Can you beat my score?',
+    share: '🚦 Play Seneca Street Liquor with me: help Maxx hop across the traffic to the store. Can you beat my score?',
   },
 ];
 
