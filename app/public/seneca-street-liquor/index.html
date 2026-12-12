@@ -845,6 +845,22 @@ function drawMax(c, cx, feetY, { lift = 0, stretch = 1, flat = false } = {}) {
 
 // --- HUD and messages -----------------------------------------------------------------------
 const MUTE_BOX = { x: 326, y: 4, w: 32, h: 34 };
+/** A heart centered on (x, y), r wide each side: filled red while you have that life, an outline once it's gone. */
+function drawHeart(x, y, r, full) {
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.95);
+  ctx.bezierCurveTo(x - r * 1.35, y + r * 0.1, x - r * 0.95, y - r * 1.05, x, y - r * 0.35);
+  ctx.bezierCurveTo(x + r * 0.95, y - r * 1.05, x + r * 1.35, y + r * 0.1, x, y + r * 0.95);
+  ctx.closePath();
+  if (full) {
+    ctx.fillStyle = '#ff5a6e';
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = 'rgba(255,255,255,.28)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+}
 function drawHud() {
   ctx.fillStyle = '#15294A';
   ctx.fillRect(0, 0, W, HUD);
@@ -863,11 +879,9 @@ function drawHud() {
   ctx.fillStyle = '#fff';
   ctx.font = '800 17px Poppins, sans-serif';
   ctx.fillText(String(level), 160, 33);
-  ctx.font = '16px "Open Sans", sans-serif';
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = i < lives ? '#ff5a6e' : 'rgba(255,255,255,.18)';
-    ctx.fillText('♥', 250 + i * 20, 29);
-  }
+  // Lives: drawn shapes, not the ♥ character, which phones show as a red emoji whatever its color.
+  // A lost life is just a faint outline.
+  for (let i = 0; i < 3; i++) drawHeart(250 + i * 20, 23, 7.5, i < lives);
   ctx.font = '15px "Open Sans", sans-serif';
   ctx.fillStyle = '#fff';
   ctx.fillText(musicVol || sfxVol ? '🔊' : '🔇', MUTE_BOX.x + MUTE_BOX.w / 2, 29);
