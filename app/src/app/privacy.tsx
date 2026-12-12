@@ -29,7 +29,7 @@ export default function Privacy() {
               'To run your account and the features you use (saves, RSVPs, giveaway entries, plans, friends, the community board).',
               'To run giveaways: count entries, award bonus entries, draw winners and contact the winner by email.',
               'To share meetup details (like the venue) only with people who RSVP’d, and to let our hosts see who’s coming.',
-              'To send notifications you’ve turned on, and to subscribe you to the Wichita Life newsletter when you tap Subscribe or leave “Also send me the Wichita Life newsletter” on when you join.',
+              'To send notifications you’ve turned on, and to subscribe you to the Wichita Life newsletter when you tap Subscribe, leave “Also send me the Wichita Life newsletter” on when you join, or enter your email in the newsletter box on the map. To stop spam sign-ups, that box keeps a scrambled (hashed) version of your internet address for one day.',
               'To keep the community safe: review posts, handle reports and enforce our Terms.',
               'To improve the app using usage statistics.',
             ],

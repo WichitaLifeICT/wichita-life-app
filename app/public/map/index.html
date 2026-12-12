@@ -94,6 +94,15 @@
   .promo-go { margin-top: 4px; }
   .promo-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; background: none;
     font-size: 18px; color: var(--navy); cursor: pointer; }
+  /* Newsletter box (signed-out visitors on the lights map) */
+  .nl-row { display: flex; gap: 8px; margin-top: 4px; }
+  .nl-row[hidden] { display: none; }
+  .nl-row input { flex: 1; min-width: 0; font: 400 16px/1.3 'Open Sans', sans-serif; color: var(--navy); background: #fff;
+    border: 2px solid var(--navy); border-radius: 10px; padding: 10px 12px; }
+  .nl-row .promo-go { margin: 0; cursor: pointer; white-space: nowrap; }
+  .nl-row .promo-go:disabled { opacity: .6; }
+  .nl-fine { font-size: 12px; opacity: .8; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
   .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
   .pop .t { font-size: 15px; }
   .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
@@ -162,6 +171,19 @@
     <div class="s" id="promo-s"></div>
     <a class="promo-go" id="promo-go" href="#">Sign up free</a>
   </div>
+  <!-- Newsletter box for signed-out visitors on the holiday lights map: once a visit, never after they sign up. -->
+  <form class="promo" id="nl" role="dialog" aria-labelledby="nl-t" hidden novalidate>
+    <button type="button" class="promo-x" id="nl-x" aria-label="No thanks">✕</button>
+    <div class="promo-l">🎄 Free Wichita Life newsletter</div>
+    <div class="promo-t" id="nl-t">Get Wichita’s best holiday happenings in your inbox</div>
+    <div class="s" id="nl-s">New light displays, weekend picks and giveaways from Wichita Life.</div>
+    <div class="nl-row" id="nl-row">
+      <input type="email" id="nl-email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" aria-label="Email address">
+      <button type="submit" class="promo-go" id="nl-go">Sign me up</button>
+    </div>
+    <input type="text" name="website" id="nl-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="s nl-fine" id="nl-note" role="status">Free. Unsubscribe anytime.</div>
+  </form>
 </div>
 <script src="/map/leaflet-1.9.4.js"></script>
 <script>
@@ -834,8 +856,60 @@ if (!MEMBER) {
     .then((rows) => { giveaway = rows[0] || null; })
     .catch(() => {});
 }
+// --- Newsletter box ---------------------------------------------------------------------------
+// Anyone not signed in who uses the holiday lights map gets an email box: after they open a spot, or 12
+// seconds in. Once a visit, and never again on this phone or browser after they sign up. It takes the place
+// of the Sign up nudge that visit, so they never get both.
+const NL_KEY = 'wl-newsletter';
+let nlShown = false;
+const nlDone = () => { try { return !!localStorage.getItem(NL_KEY); } catch { return false; } };
+function maybeAskEmail(why) {
+  if (MEMBER || nlShown || mode !== 'lights' || nlDone() || !document.getElementById('promo').hidden) return;
+  nlShown = true;
+  document.getElementById('nl').hidden = false;
+  track('map_email_prompt_shown', { tab: mode, why });
+}
+setTimeout(() => maybeAskEmail('time'), 12000);
+const nlForm = document.getElementById('nl');
+const closeNl = () => { nlForm.hidden = true; };
+document.getElementById('nl-x').addEventListener('click', () => {
+  closeNl();
+  track('map_email_prompt_dismissed', { tab: mode });
+});
+nlForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('nl-email').value.trim();
+  const note = document.getElementById('nl-note');
+  const btn = document.getElementById('nl-go');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { note.textContent = 'That email doesn’t look right.'; return; }
+  btn.disabled = true;
+  note.textContent = 'Signing you up…';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/newsletter-signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify({ email, source: OPENED_FROM === 'messenger' ? 'lights-map-messenger' : 'lights-map', website: document.getElementById('nl-web').value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || '');
+    try { localStorage.setItem(NL_KEY, new Date().toISOString().slice(0, 10)); } catch {}
+    track('map_email_signup', { tab: mode, list: data.list || 'new' });
+    const already = data.list === 'already';
+    document.getElementById('nl-t').textContent = already ? 'You’re already on the list 🎄' : 'You’re in! 🎄';
+    document.getElementById('nl-s').textContent = already ? 'Thanks for reading Wichita Life.' : 'Watch your inbox for a welcome email from Wichita Life.';
+    document.getElementById('nl-row').hidden = true;
+    note.textContent = '';
+    setTimeout(closeNl, 5000);
+  } catch (err) {
+    note.textContent = err.message || 'Couldn’t sign you up right now. Try again in a minute.';
+    btn.disabled = false;
+    track('map_email_signup_failed', { tab: mode });
+  }
+});
+
 function notePinOpen() {
-  if (MEMBER || ++pinOpens !== 3) return;
+  if (!MEMBER && mode === 'lights') maybeAskEmail('opened');
+  if (MEMBER || ++pinOpens !== 3 || nlShown) return;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
   try {
     if (localStorage.getItem('wl-map-promo') === today) return;
