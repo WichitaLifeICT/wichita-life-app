@@ -57,7 +57,8 @@
     font-size: 15px; box-shadow: 2px 2px 0 var(--navy); position: relative; }
   .pin b { position: absolute; top: -7px; right: -8px; background: var(--navy); color: #fff; font: 700 10px/1 Poppins, sans-serif;
     border-radius: 999px; padding: 3px 5px; }
-  .me { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue); }
+  .me { width: 18px; height: 18px; border-radius: 50%; background: var(--blue); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--blue); animation: me-pulse 2.4s ease-out infinite; }
+  @keyframes me-pulse { 0% { box-shadow: 0 0 0 2px var(--blue), 0 0 0 0 rgba(60, 103, 177, .45); } 70% { box-shadow: 0 0 0 2px var(--blue), 0 0 0 14px rgba(60, 103, 177, 0); } 100% { box-shadow: 0 0 0 2px var(--blue), 0 0 0 0 rgba(60, 103, 177, 0); } }
   .leaflet-popup-content { margin: 12px 14px; font-family: 'Open Sans', sans-serif; color: var(--navy); }
   .mapbox-logo { display: block; width: 88px; height: 23px; background: url(/map/mapbox-logo.svg) no-repeat; }
   .rec { margin: 0 16px; padding: 14px 0 calc(env(safe-area-inset-bottom) + 24px); border-top: 2px dashed var(--line); }
@@ -675,22 +676,73 @@ shareBtn.addEventListener('click', async () => {
 });
 map.on('moveend', () => { if (!me) render(false, true); });
 
-// Inside the app, Near me waits for a store build that can ask for location; the list sorts by the map's middle.
-if (QUERY.get('inapp') === '1') document.getElementById('near').hidden = true;
-document.getElementById('near').addEventListener('click', () => {
-  const btn = document.getElementById('near');
-  if (!navigator.geolocation) { btn.textContent = 'No location here'; return; }
-  btn.textContent = 'Finding you…';
-  navigator.geolocation.getCurrentPosition((pos) => {
-    me = [pos.coords.latitude, pos.coords.longitude];
-    if (meMarker) meMarker.remove();
-    meMarker = L.marker(me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false }).addTo(map);
-    map.setView(me, 14);
-    btn.textContent = '📍 Near me ✓';
-    track('map_near_me', { found: true, tab: mode });
-    render(false);
-  }, () => { btn.textContent = 'Location is off'; track('map_near_me', { found: false, tab: mode }); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+// You are here: a blue dot that follows you (with a faint circle for how sure the phone is), and the list
+// sorted by distance from you. Near me turns it on and centers the map on you; tapping it again re-centers.
+// If this browser already allowed location, the dot comes on by itself (without moving the map).
+// Inside the app, only builds that can ask for location (version 1.1+, which add loc=1) show Near me; in
+// older ones the list sorts by the map's middle.
+const nearBtn = document.getElementById('near');
+const canLocate = !!navigator.geolocation && (QUERY.get('inapp') !== '1' || QUERY.get('loc') === '1');
+if (!canLocate && QUERY.get('inapp') === '1') nearBtn.hidden = true;
+let meCircle = null;
+let watchId = null;
+let centerOnFix = false;
+let sortedAt = null;       // where the list was last sorted from, so walking around doesn't reshuffle it constantly
+let wantLocation = false;
+
+function showMe(pos) {
+  me = [pos.coords.latitude, pos.coords.longitude];
+  const acc = Math.min(pos.coords.accuracy || 0, 2000);
+  if (!meMarker) {
+    meMarker = L.marker(me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 2000 }).addTo(map);
+    meCircle = L.circle(me, { radius: acc, weight: 1, color: '#3C67B1', fillColor: '#3C67B1', fillOpacity: 0.1, interactive: false }).addTo(map);
+  } else {
+    meMarker.setLatLng(me);
+    meCircle.setLatLng(me).setRadius(acc);
+  }
+  nearBtn.textContent = '📍 Near me ✓';
+  if (centerOnFix) { centerOnFix = false; map.setView(me, Math.max(map.getZoom(), 14)); }
+  // Re-sort the list once you've moved a couple of blocks.
+  if (!sortedAt || km(sortedAt, me) > 0.25) { sortedAt = me; render(false, true); }
+}
+
+function startLocating({ center, auto }) {
+  if (!canLocate) { nearBtn.textContent = 'No location here'; return; }
+  wantLocation = true;
+  centerOnFix = center;
+  if (watchId !== null) { if (center && me) { centerOnFix = false; map.setView(me, Math.max(map.getZoom(), 14)); } return; }
+  if (!auto) nearBtn.textContent = 'Finding you…';
+  let first = true;
+  watchId = navigator.geolocation.watchPosition((pos) => {
+    if (first) { first = false; track('map_near_me', { found: true, tab: mode, auto: !!auto }); }
+    showMe(pos);
+  }, (err) => {
+    // Phones report short "can't tell right now" hiccups while still following you; only a "no" stops it.
+    if (err.code !== 1) {
+      if (!me && !auto) nearBtn.textContent = 'Still looking…';
+      return;
+    }
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    wantLocation = false;
+    if (!auto) { nearBtn.textContent = 'Location is off'; track('map_near_me', { found: false, tab: mode }); }
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+
+nearBtn.addEventListener('click', () => startLocating({ center: true, auto: false }));
+
+// Save the battery: stop following while the map is in the background, pick it back up after.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  else if (!document.hidden && wantLocation && watchId === null) startLocating({ center: false, auto: true });
 });
+
+// Already allowed on this browser: show the dot right away.
+if (canLocate && navigator.permissions?.query) {
+  navigator.permissions.query({ name: 'geolocation' }).then((p) => {
+    if (p.state === 'granted') startLocating({ center: false, auto: true });
+  }).catch(() => {});
+}
 
 async function load() {
   try {
