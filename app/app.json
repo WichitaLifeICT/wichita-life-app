@@ -3,7 +3,7 @@
     "name": "Wichita Life",
     "slug": "wichita-life",
     "owner": "wichitalifes-team",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "wichitalife",
@@ -14,7 +14,8 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDisplayName": "Wichita Life",
-        "CFBundleName": "Wichita Life"
+        "CFBundleName": "Wichita Life",
+        "NSLocationWhenInUseUsageDescription": "Wichita Life shows where you are on the map and sorts what’s nearby by distance. Your location isn’t saved or shared."
       },
       "usesAppleSignIn": true,
       "appleTeamId": "XD29G3WUJ5",
@@ -25,6 +26,7 @@
     },
     "android": {
       "package": "com.wichitalifeict.app",
+      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"],
       "adaptiveIcon": {
         "backgroundColor": "#F8BE6A",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

@@ -1,3 +1,4 @@
+import * as Application from 'expo-application';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Platform, View } from 'react-native';
@@ -21,6 +22,24 @@ function queryParam(query: string | undefined, key: string) {
   return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : undefined;
 }
 
+/** Whether this installed app (not an over-the-air update) is at least this version, like "1.1.0". */
+function nativeAtLeast(min: string) {
+  const have = (Application.nativeApplicationVersion ?? '0').split('.').map(Number);
+  const want = min.split('.').map(Number);
+  for (let i = 0; i < want.length; i++) {
+    const d = (have[i] || 0) - want[i];
+    if (d) return d > 0;
+  }
+  return true;
+}
+
+/**
+ * Store builds from 1.1.0 can ask for location (iPhone's location message, Android's location permission),
+ * so the map's Near me and you-are-here dot work in them. Older installed versions don't have it, even
+ * after an update, so the map leaves Near me out there.
+ */
+const CAN_LOCATE = Platform.OS !== 'web' && nativeAtLeast('1.1.0');
+
 /**
  * The map: app.wichitalifeict.com/map/ inside the app. It gets this phone's PostHog id so map use
  * counts on the same person (see docs/ANALYTICS.md, "Map"), and member=1 when they're signed in: signed out,
@@ -28,7 +47,7 @@ function queryParam(query: string | undefined, key: string) {
  * and giveaway buttons open the app's sign-in and Play tab (signing in reloads the map as a member);
  * directions and websites open outside. On the website it simply goes to the map page.
  *
- * Near me is hidden in the app (inapp=1) until a store build adds location permission.
+ * Near me (a live you-are-here dot) shows in store builds that can ask for location (loc=1, see CAN_LOCATE).
  */
 export default function NearMe() {
   const theme = useTheme();
@@ -43,6 +62,7 @@ export default function NearMe() {
     ...(id ? { ph: id } : {}),
     // Always says, signed in or not: the map leaves an older app version that doesn't say unlocked.
     ...(Platform.OS === 'web' ? {} : { inapp: '1', member: session ? '1' : '0' }),
+    ...(CAN_LOCATE ? { loc: '1' } : {}),
   })}`;
 
   useEffect(() => {
@@ -87,6 +107,8 @@ export default function NearMe() {
         style={{ flex: 1, backgroundColor: '#FFFAF1' }}
         javaScriptEnabled
         domStorageEnabled
+        // Android: lets the map ask for location (it asks for the app's permission the first time).
+        geolocationEnabled={CAN_LOCATE}
         startInLoadingState
         renderLoading={() => (
           <View style={{ flex: 1, justifyContent: 'center', backgroundColor: '#FFFAF1' }}>
