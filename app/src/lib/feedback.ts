@@ -75,7 +75,8 @@ export function pushTarget(opens: string, groupSlug?: string | null): { path?: s
     if (own) return own[1] && own[1] !== '/' ? { path: own[1] } : {};
     return { url: o };
   }
-  return { path: `/shop?product=${encodeURIComponent(o)}&from=push` };
+  // Anything else is a product handle from an older push: its Shopify page.
+  return { url: `https://wichitalifeshop.myshopify.com/products/${encodeURIComponent(o)}` };
 }
 
 /** Your own feedback and Wichita Life's replies to it, newest conversation first (signed-in members). */

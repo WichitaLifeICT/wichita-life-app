@@ -114,7 +114,8 @@ export default function AdminPush() {
   const sendTopic: PushTopic = mode === 'all' ? 'all' : topic;
   const interests = useMemo(() => (mode === 'topic' ? audience : []), [mode, audience]);
 
-  // What a tap opens: an app screen, a group, a guide, the shop or a product (by its handle), or any link.
+  // What a tap opens: an app screen, a group, a guide, the shop, a product (straight to its Shopify page), or
+  // any link.
   const [opens, setOpens] = useState('app');
   const [linkMode, setLinkMode] = useState(false);
   const products = useQuery(() => getShopProducts().catch(() => []));
@@ -132,7 +133,7 @@ export default function AdminPush() {
     ...(guides.data ?? []).map((g) => ({ id: `/guide/${g.slug}`, label: `📖 ${g.title}` })),
     { id: 'shop', label: '🛍️ The shop' },
     ...(products.data ?? []).map((p) => ({
-      id: p.handle,
+      id: p.url,
       label: `🧩 ${p.title.replace(/\s+-\s+Custom Wichita Life Puzzle$/i, '')}`,
     })),
     { id: LINK, label: '🔗 A link (paste a web address)' },
@@ -180,7 +181,9 @@ export default function AdminPush() {
     if (p.topic) setTopic(p.topic);
     setAudience(p.interests ?? []);
     setGroupId(p.group_id ?? undefined);
-    setOpens(p.opens || 'app');
+    // Older pushes saved a product by its handle (it opened the app's shop page); now it's the Shopify link.
+    const o = (p.opens || 'app').trim();
+    setOpens(/^(app|shop)$|^\/|^https?:\/\//.test(o) ? o : `https://wichitalifeshop.myshopify.com/products/${encodeURIComponent(o)}`);
     setLinkMode(false);
     setAllowReplies(p.allow_replies);
     setTitle(p.title);
