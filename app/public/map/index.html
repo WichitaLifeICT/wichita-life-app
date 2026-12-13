@@ -131,6 +131,8 @@
     <div class="chips" role="toolbar" aria-label="Show">
       <!-- Seasonal: shows only while public.holiday_lights has spots in season. -->
       <button class="chip" data-mode="lights" hidden>🎄 Holiday lights</button>
+      <!-- Seasonal: shows only while public.popup_bars has bars open for the season. -->
+      <button class="chip" data-mode="bars" hidden>🍸 Pop-up bars</button>
       <button class="chip" data-mode="now">Right now</button>
       <button class="chip" data-mode="tonight">Today</button>
       <button class="chip" data-mode="tomorrow">Tomorrow</button>
@@ -171,12 +173,12 @@
     <div class="s" id="promo-s"></div>
     <a class="promo-go" id="promo-go" href="#">Sign up free</a>
   </div>
-  <!-- Newsletter box for signed-out visitors on the holiday lights map: once a visit, never after they sign up. -->
+  <!-- Newsletter box for signed-out visitors on the holiday lights or pop-up bars map: once a visit, never after they sign up. -->
   <form class="promo" id="nl" role="dialog" aria-labelledby="nl-t" hidden novalidate>
     <button type="button" class="promo-x" id="nl-x" aria-label="No thanks">✕</button>
     <div class="promo-l">🎄 Free Wichita Life newsletter</div>
     <div class="promo-t" id="nl-t">Get Wichita’s best holiday happenings in your inbox</div>
-    <div class="s" id="nl-s">New light displays, weekend picks and giveaways from Wichita Life.</div>
+    <div class="s" id="nl-s">New light displays, pop-up bars, weekend picks and giveaways from Wichita Life.</div>
     <div class="nl-row" id="nl-row">
       <input type="email" id="nl-email" name="email" placeholder="you@email.com" autocomplete="email" inputmode="email" aria-label="Email address">
       <button type="submit" class="promo-go" id="nl-go">Sign me up</button>
@@ -223,6 +225,7 @@ function trackOpen(it, action) {
   } else if (it.kind === 'special') track('weekly_opened', { special_id: it.id, kind: it.special_kind, action: action === 'directions' ? 'directions' : 'link', from: 'map' });
   else if (it.kind === 'place') track('eat_opened', { place_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
   else if (it.kind === 'lights') track('lights_opened', { light_id: it.id, title: it.title, area: it.area, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
+  else if (it.kind === 'popup') track('popup_bar_opened', { bar_id: it.id, title: it.title, venue: it.venue, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
   else track('activity_opened', { activity_id: it.id, action: action === 'directions' ? 'directions' : 'website', from: 'map' });
 }
 const APP = 'https://app.wichitalifeict.com';
@@ -235,6 +238,7 @@ const LOOK = {
   place: { icon: '🍽️', color: '#DCE6F6' },
   activity: { icon: '🎳', color: '#D8EEDF' },
   lights: { icon: '🎄', color: '#FFE58F' },
+  popup: { icon: '🍸', color: '#F7D4E3' },
 };
 // Holiday lights, in the same three groups as Wichita Life's Christmas lights map.
 const LIGHT_AREAS = [['shows', '🎄 Big shows'], ['wichita', '🏠 Wichita houses'], ['nearby', '🏡 Around the area']];
@@ -367,6 +371,11 @@ function describe(it, now) {
     return { sub: [it.hours, it.radio ? `📻 ${it.radio}` : null].filter(Boolean).join(' · '), icon: emojiFor(LIGHT_AREAS, [it.area]) || LOOK.lights.icon,
       lines: [it.blurb, it.hours && `🕔 ${it.hours}`, it.cost && `💲 ${it.cost}`, it.radio && `📻 Tune to ${it.radio}`].filter(Boolean) };
   }
+  if (it.kind === 'popup') {
+    // The list shows the bar and when; the pin also has what it's like and the hours.
+    return { sub: [it.venue, it.dates].filter(Boolean).join(' · '), icon: LOOK.popup.icon,
+      lines: [it.venue && `🍸 At ${it.venue}`, it.blurb, it.dates && `📅 ${it.dates}`, it.hours && `🕔 ${it.hours}`].filter(Boolean) };
+  }
   return { sub: it.blurb || it.address || '', icon: emojiFor(DO, it.kinds) || LOOK.activity.icon };
 }
 
@@ -380,6 +389,7 @@ const MODES = {
   eat: { label: 'places to eat', keep: (it) => it.kind === 'place' },
   do: { label: 'things to do', keep: (it) => it.kind === 'activity' },
   lights: { label: 'holiday light spots', keep: (it) => it.kind === 'lights' },
+  bars: { label: 'holiday pop-up bars', keep: (it) => it.kind === 'popup' },
 };
 
 // --- Map --------------------------------------------------------------------------------------
@@ -593,6 +603,8 @@ function renderSub() {
 const REC = {
   lights: { title: 'Know a light display we’re missing?', button: '🎄 Recommend a light display',
     name: 'A house, a street or a show', where: 'Address or street' },
+  bars: { title: 'Know a holiday pop-up bar we’re missing?', button: '🍸 Recommend a pop-up bar',
+    name: 'The bar, and its pop-up’s name', where: 'Address or part of town' },
   eat: { title: 'Know a great place to eat we’re missing?', button: '💡 Recommend a spot',
     name: 'Restaurant name', where: 'Address or part of town' },
   drinks: { title: 'Know a happy hour or trivia night we’re missing?', button: '💡 Recommend a spot',
@@ -669,6 +681,7 @@ document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', ()
 // Share: a link to this tab (from=share, so opens from shared links count as map_from share).
 const SHARE_TEXT = {
   lights: '🎄 Wichita’s Christmas lights map: hours, cost and directions for every display',
+  bars: '🍸 Wichita’s holiday pop-up bars, on a map',
   now: 'What’s happening right now in Wichita, on a map',
   tonight: 'What’s on today in Wichita, on a map',
   tomorrow: 'What’s on tomorrow in Wichita, on a map',
@@ -778,11 +791,13 @@ async function load() {
     document.getElementById('count').textContent = 'Couldn’t load the map. Pull down to try again.';
     return;
   }
-  // The lights tab only shows in season. ?show=lights (or another tab) opens on that tab, for links.
+  // The lights and pop-up bars tabs only show in season. ?show=lights (or another tab) opens on that tab, for links.
   const hasLights = items.some((it) => it.kind === 'lights');
+  const hasBars = items.some((it) => it.kind === 'popup');
   document.querySelector('[data-mode="lights"]').hidden = !hasLights;
+  document.querySelector('[data-mode="bars"]').hidden = !hasBars;
   document.querySelectorAll('header .chips:not(#sub) .chip').forEach((c) => c.classList.toggle('locked', locked(c.dataset.mode)));
-  const usable = (tab) => !!MODES[tab] && (tab !== 'lights' || hasLights);
+  const usable = (tab) => !!MODES[tab] && (tab !== 'lights' || hasLights) && (tab !== 'bars' || hasBars);
   let saved = null;
   let want = null;
   try {
@@ -800,7 +815,7 @@ async function load() {
 }
 
 // --- Members ---------------------------------------------------------------------------------
-// The holiday lights tab is open to everyone; the rest of the map is for members (signing up is free).
+// The holiday lights and pop-up bars tabs are open to everyone; the rest of the map is for members (signing up is free).
 // Signed in? The app opens the map with member=1; on the website, the app's own sign-in on this site (same
 // address) is in this browser's storage. A soft gate: the listings themselves are public.
 const MEMBER = QUERY.get('member') === '1'
@@ -812,7 +827,7 @@ const MEMBER = QUERY.get('member') === '1'
       return Boolean(s && (s.refresh_token || s.user));
     } catch { return false; }
   })();
-const OPEN_TABS = new Set(['lights']);
+const OPEN_TABS = new Set(['lights', 'bars']);
 function locked(tab) { return !MEMBER && !OPEN_TABS.has(tab); }
 const signInUrl = (reason, next) => `${APP}/sign-in?${new URLSearchParams({ reason, next })}`;
 
@@ -857,14 +872,14 @@ if (!MEMBER) {
     .catch(() => {});
 }
 // --- Newsletter box ---------------------------------------------------------------------------
-// Anyone not signed in who uses the holiday lights map gets an email box: after they open a spot, or 12
+// Anyone not signed in who uses the holiday lights or pop-up bars map gets an email box: after they open a spot, or 12
 // seconds in. Once a visit, and never again on this phone or browser after they sign up. It takes the place
 // of the Sign up nudge that visit, so they never get both.
 const NL_KEY = 'wl-newsletter';
 let nlShown = false;
 const nlDone = () => { try { return !!localStorage.getItem(NL_KEY); } catch { return false; } };
 function maybeAskEmail(why) {
-  if (MEMBER || nlShown || mode !== 'lights' || nlDone() || !document.getElementById('promo').hidden) return;
+  if (MEMBER || nlShown || !OPEN_TABS.has(mode) || nlDone() || !document.getElementById('promo').hidden) return;
   nlShown = true;
   document.getElementById('nl').hidden = false;
   track('map_email_prompt_shown', { tab: mode, why });
@@ -888,7 +903,7 @@ nlForm.addEventListener('submit', async (e) => {
     const res = await fetch(`${SUPABASE_URL}/functions/v1/newsletter-signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-      body: JSON.stringify({ email, source: OPENED_FROM === 'messenger' ? 'lights-map-messenger' : 'lights-map', website: document.getElementById('nl-web').value }),
+      body: JSON.stringify({ email, source: `${mode === 'bars' ? 'bars' : 'lights'}-map${OPENED_FROM === 'messenger' ? '-messenger' : ''}`, website: document.getElementById('nl-web').value }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || '');
@@ -908,7 +923,7 @@ nlForm.addEventListener('submit', async (e) => {
 });
 
 function notePinOpen() {
-  if (!MEMBER && mode === 'lights') maybeAskEmail('opened');
+  if (!MEMBER && OPEN_TABS.has(mode)) maybeAskEmail('opened');
   if (MEMBER || ++pinOpens !== 3 || nlShown) return;
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
   try {

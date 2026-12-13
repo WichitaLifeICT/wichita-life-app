@@ -4,12 +4,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { GuideMap } from '@/components/guide-map';
 import { Button, Card, ClosePill, LoadState, Screen, T } from '@/components/ui';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
-import { getGuide } from '@/lib/api';
+import { getGuide, getGuideMapCount } from '@/lib/api';
 import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
@@ -17,8 +18,9 @@ import type { GuideItem } from '@/lib/types';
 import { useWebTitle } from '@/lib/web-title';
 
 /**
- * A local guide written for the app (guides with source 'app'): sections of places, each with a note,
- * an address that opens directions and a link. Guides from wichitalifeict.com open on the web instead.
+ * A local guide written for the app (guides with source 'app'): a map of its spots at the top, then
+ * sections of places, each with a note, an address that opens directions and a link. Guides from
+ * wichitalifeict.com open on the web instead.
  */
 export default function GuideScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
@@ -26,6 +28,8 @@ export default function GuideScreen() {
   const track = useTrack();
   const q = useQuery(() => getGuide(slug), [slug]);
   const guide = q.data;
+  // The map at the top, when at least two of its spots have a pin.
+  const pins = useQuery(() => getGuideMapCount(slug), [slug]);
   useWebTitle(guide?.title);
   const [note, setNote] = useState<string>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
@@ -47,7 +51,9 @@ export default function GuideScreen() {
   const openItem = (item: GuideItem) => {
     if (!item.url) return;
     track('guide_link_opened', { slug, name: item.name });
-    openLink(item.url);
+    // A link to a screen in the app ("/near-me?show=bars" for the pop-up bars map) opens that screen.
+    if (item.url.startsWith('/')) router.push(item.url as never);
+    else openLink(item.url);
   };
 
   return (
@@ -65,6 +71,7 @@ export default function GuideScreen() {
             {guide.image_url ? <Image source={guide.image_url} style={styles.hero} contentFit="cover" /> : null}
             <T variant="title">{guide.title}</T>
             {guide.summary ? <T>{guide.summary}</T> : null}
+            {(pins.data ?? 0) >= 2 ? <GuideMap slug={guide.slug} /> : null}
             {guide.sections.map((s) => (
               <View key={s.title} style={{ gap: Spacing.two }}>
                 <T variant="label">{s.title}</T>

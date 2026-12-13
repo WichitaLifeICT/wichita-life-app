@@ -1,10 +1,11 @@
-// Fills the Mapbox token into the built map pages (dist/map/index.html, and beta maps under dist/beta/),
+// Fills the Mapbox token into the built map pages (dist/map/index.html, the guides' map dist/map/guide/, and
+// beta maps under dist/beta/),
 // after `expo export`. Netlify keeps the token in its MAPBOX_TOKEN setting (Site configuration →
 // Environment variables), not in this repo: GitHub blocks Mapbox tokens from being pushed. It's a public
 // token (pk.…) restricted to app.wichitalifeict.com. Without it the maps still work, on OpenStreetMap's tiles.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-const PAGES = ['../dist/map/index.html', '../dist/beta/wheres-marquis/index.html'];
+const PAGES = ['../dist/map/index.html', '../dist/map/guide/index.html', '../dist/beta/wheres-marquis/index.html'];
 const token = (process.env.MAPBOX_TOKEN ?? '').trim();
 
 if (!/^pk\.[\w-]+\.[\w-]+$/.test(token)) {

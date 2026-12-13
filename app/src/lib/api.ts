@@ -53,6 +53,16 @@ export async function getGuide(slug: string): Promise<GuideWithSections | null> 
   return data ? ({ ...data, sections: data.sections ?? [] } as GuideWithSections) : null;
 }
 
+/**
+ * How many of an app guide's spots have a pin (public.guide_map), so the guide shows its map at the top
+ * only when there's something to map.
+ */
+export async function getGuideMapCount(slug: string): Promise<number> {
+  const { data, error } = await db().rpc('guide_map', { p_slug: slug });
+  if (error) throw error;
+  return ((data as { items?: unknown[] } | null)?.items ?? []).length;
+}
+
 /** In-stock products from the Wichita Life shop, in the store's order (sold-out ones never come back). */
 /** A newsletter story with its full text for the reading screen (html is null until it's synced). */
 export async function getStory(id: string): Promise<{ id: string; title: string; url: string; html: string | null } | null> {

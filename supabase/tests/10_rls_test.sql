@@ -2214,6 +2214,78 @@ do $$ declare n int; begin
 end $$;
 reset role;
 
+-- Holiday pop-up bars: on the map with their bar and dates while open, off after; only staff change them
+insert into public.popup_bars (id, name, venue, address, dates, show_from, show_until, active, lat, lng) values
+  ('test-bar-on', 'Test Pop-Up', 'Test Tavern', '300 Bar St, Wichita, KS', 'Through Dec. 31', current_date - 1, current_date + 1, true, null, null),
+  ('test-bar-over', 'Old Pop-Up', 'Old Tavern', '301 Bar St, Wichita, KS', '', current_date - 30, current_date - 2, true, 37.6, -97.3),
+  ('test-bar-soon', 'Soon Pop-Up', 'Soon Tavern', '302 Bar St, Wichita, KS', '', current_date + 3, current_date + 9, true, 37.6, -97.3),
+  ('test-bar-hidden', 'Hidden Pop-Up', 'Hidden Tavern', '303 Bar St, Wichita, KS', '', current_date - 1, current_date + 5, false, 37.7, -97.3);
+do $$ declare n int; m jsonb; begin
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address = '300 Bar St, Wichita, KS';
+  if n <> 1 then raise exception 'pop-up bar address not queued for a pin'; end if;
+  insert into public.geocodes (address_key, address, lat, lng) values
+    (private.address_key('300 Bar St, Wichita, KS'), '300 Bar St, Wichita, KS', 37.73, -97.33);
+  m := public.map_items();
+  if not (m->'items') @? '$[*] ? (@.kind == "popup" && @.title == "Test Pop-Up" && @.venue == "Test Tavern" && @.lat == 37.73 && @.dates == "Through Dec. 31")'
+    then raise exception 'pop-up bar pin missing'; end if;
+  if (m->'items') @? '$[*] ? (@.title == "Old Pop-Up" || @.title == "Soon Pop-Up")' then raise exception 'pop-up bar shown out of season'; end if;
+  if (m->'items') @? '$[*] ? (@.title == "Hidden Pop-Up")' then raise exception 'hidden pop-up bar shown'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare n int; begin
+  update public.popup_bars set name = 'My Bar' where id = 'test-bar-on';
+  get diagnostics n = row_count;
+  if n > 0 then raise exception 'member edited a pop-up bar'; end if;
+  begin
+    insert into public.popup_bars (name, venue, address, show_until) values ('My Bar', 'My Place', '1 My St, Wichita, KS', current_date);
+    raise exception 'member added a pop-up bar';
+  exception when insufficient_privilege then null; end;
+end $$;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare n int; begin
+  select count(*) into n from public.popup_bars where id = 'test-bar-on';
+  if n <> 1 then raise exception 'visitors cannot see pop-up bars'; end if;
+  select count(*) into n from public.popup_bars where id = 'test-bar-hidden';
+  if n > 0 then raise exception 'visitors see hidden pop-up bars'; end if;
+end $$;
+reset role;
+
+-- A guide's map: its spots with pins, in order (address pins, a spot's own lat/lng); its addresses get
+-- looked up; nothing for a hidden or website guide; anyone can read it
+insert into public.guides (slug, title, url, source, active, archived, sections) values
+  ('test-map-guide', 'Test Map Guide', 'https://app.wichitalifeict.com/guide/test-map-guide', 'app', true, false,
+   '[{"title": "First", "items": [{"name": "Pinned Spot", "note": "Good", "address": "400 Guide St, Wichita, KS", "url": "https://example.com/a"},
+       {"name": "No Address", "note": "Online only"}]},
+     {"title": "Second", "items": [{"name": "Own Pin", "address": "Somewhere odd, KS", "lat": 37.61, "lng": -97.41},
+       {"name": "Not Yet Pinned", "address": "401 Guide St, Wichita, KS"}]}]'::jsonb),
+  ('test-map-hidden', 'Hidden Guide', 'https://app.wichitalifeict.com/guide/test-map-hidden', 'app', false, false,
+   '[{"title": "S", "items": [{"name": "Hidden Spot", "address": "400 Guide St, Wichita, KS"}]}]'::jsonb),
+  ('test-map-site', 'Site Guide', 'https://www.wichitalifeict.com/x', 'site', true, false,
+   '[{"title": "S", "items": [{"name": "Site Spot", "address": "400 Guide St, Wichita, KS"}]}]'::jsonb);
+do $$ declare n int; begin
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address in ('400 Guide St, Wichita, KS', '401 Guide St, Wichita, KS');
+  if n <> 2 then raise exception 'guide addresses not queued for pins (%)', n; end if;
+  select count(*) into n from public.addresses_to_geocode(500) a where a.address = 'Somewhere odd, KS';
+  if n <> 0 then raise exception 'guide spot with its own pin queued'; end if;
+  insert into public.geocodes (address_key, address, lat, lng) values
+    (private.address_key('400 Guide St, Wichita, KS'), '400 Guide St, Wichita, KS', 37.74, -97.34);
+end $$;
+set role anon;
+do $$ declare m jsonb; begin
+  m := public.guide_map('test-map-guide');
+  if m->>'title' <> 'Test Map Guide' then raise exception 'guide map title wrong: %', m; end if;
+  if jsonb_array_length(m->'items') <> 2 then raise exception 'guide map should have 2 pinned spots: %', m; end if;
+  if m->'items'->0->>'name' <> 'Pinned Spot' or (m->'items'->0->>'lat')::float8 <> 37.74 or m->'items'->0->>'section' <> 'First'
+    or m->'items'->0->>'url' <> 'https://example.com/a' then raise exception 'guide map first spot wrong: %', m; end if;
+  if m->'items'->1->>'name' <> 'Own Pin' or (m->'items'->1->>'lng')::float8 <> -97.41 then raise exception 'guide map own pin wrong: %', m; end if;
+  if jsonb_array_length(public.guide_map('test-map-hidden')->'items') <> 0 then raise exception 'hidden guide on a map'; end if;
+  if jsonb_array_length(public.guide_map('test-map-site')->'items') <> 0 then raise exception 'website guide on a map'; end if;
+  if jsonb_array_length(public.guide_map('no-such-guide')->'items') <> 0 then raise exception 'missing guide map not empty'; end if;
+end $$;
+reset role;
+
 -- Comments and likes on your post notify you: bundled, at most hourly for comments and daily for likes;
 -- your own don't count, nor people you blocked; nothing in quiet hours; the switch turns it off.
 -- (Fixed 2030 times so the clock doesn't matter; noon in Wichita is 18:00 UTC in January.)

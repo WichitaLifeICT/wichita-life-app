@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Guide map · Wichita Life</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F7BC6B">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/map/leaflet-1.9.4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<!--
+  The map at the top of an app guide (app/src/app/guide/[slug].tsx): ?slug=<guide> shows that guide's spots
+  (public.guide_map), each pin with its note, Directions and the guide's link. Small and embedded, one finger
+  scrolls the guide past it on phones, so it doesn't drag; ⤢ opens it full screen (&full=1), where it does.
+  Inside the app (?inapp=1) the app opens links and the full screen itself.
+-->
+<style>
+  :root { --orange: #F8BE6A; --red: #DC5B5F; --blue: #3D67AF; --navy: #15294A; --cream: #FFFAF1; --line: #E8DFCF; --muted: #5B6578; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--cream); color: var(--navy);
+    font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  #wrap { display: flex; flex-direction: column; height: 100dvh; }
+  #top { display: none; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+    background: var(--orange); border-bottom: 2px solid var(--navy); }
+  .full #top { display: flex; }
+  #top a { flex: none; text-decoration: none; color: var(--navy); font: 600 14px/1 'Open Sans', sans-serif;
+    border: 2px solid var(--navy); background: #fff; border-radius: 999px; padding: 6px 12px; }
+  #top h1 { margin: 0; font: 700 17px/1.2 Poppins, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #map { flex: 1; min-height: 0; }
+  .pin { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--navy); background: #FFE7B8; display: grid;
+    place-items: center; font-size: 14px; box-shadow: 2px 2px 0 var(--navy); position: relative; }
+  .pin b { position: absolute; top: -7px; right: -8px; background: var(--navy); color: #fff; font: 700 10px/1 Poppins, sans-serif;
+    border-radius: 999px; padding: 3px 5px; }
+  .leaflet-popup-content { margin: 12px 14px; font-family: 'Open Sans', sans-serif; color: var(--navy); }
+  .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .pop .t { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .pop .sec { font: 700 10px/1.2 Poppins, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .pop .s { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .acts a { text-decoration: none; font: 700 12px/1 Poppins, sans-serif; border: 2px solid var(--navy); border-radius: 8px;
+    padding: 6px 9px; color: var(--navy); background: #fff; }
+  .acts a.go { background: var(--red); color: #fff; }
+  .mapbox-logo { display: block; width: 88px; height: 23px; background: url(/map/mapbox-logo.svg) no-repeat; }
+  .big { display: grid; place-items: center; width: 34px; height: 34px; background: #fff; border: 2px solid rgba(0, 0, 0, .2);
+    border-radius: 4px; text-decoration: none; color: var(--navy); font: 700 18px/1 system-ui, sans-serif; background-clip: padding-box; }
+  .full .big { display: none; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; z-index: 500; }
+  #msg:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="top"><a id="back" href="/guides">‹ Guide</a><h1 id="title">Guide map</h1></div>
+  <div id="map" aria-label="Map of the guide’s spots"></div>
+</div>
+<div id="msg">Loading the map…</div>
+<script src="/map/leaflet-1.9.4.js"></script>
+<script>
+const SUPABASE_URL = 'https://rbxmzybuduluzpvtgfil.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
+const APP = 'https://app.wichitalifeict.com';
+const QUERY = new URLSearchParams(location.search);
+const SLUG = (QUERY.get('slug') || '').toLowerCase();
+const FULL = QUERY.get('full') === '1';
+const INAPP = QUERY.get('inapp') === '1';
+if (FULL) document.body.classList.add('full');
+
+// PostHog: the app passes its id (?ph=) so pin taps count on the same person; on the web, an anonymous id.
+const PH_KEY = 'phc_w3N7n3ku3tnsBfgyZKqfpUs9iSH7D7Stk6ZX5mTbWB6E';
+const PH_HOST = 'https://us.i.posthog.com';
+const KNOWN_ID = QUERY.get('ph');
+const PH_ID = KNOWN_ID || (() => {
+  try {
+    let id = localStorage.getItem('wl-map-id');
+    if (!id) { id = `map-${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`; localStorage.setItem('wl-map-id', id); }
+    return id;
+  } catch { return `map-${Math.random().toString(36).slice(2)}`; }
+})();
+function track(event, properties = {}) {
+  const body = JSON.stringify({ api_key: PH_KEY, event, distinct_id: PH_ID, timestamp: new Date().toISOString(),
+    properties: { ...properties, slug: SLUG, full: FULL, $current_url: location.href, $lib: 'wichita-life-guide-map', $process_person_profile: !!KNOWN_ID } });
+  try { fetch(`${PH_HOST}/capture/`, { method: 'POST', body, headers: { 'Content-Type': 'text/plain' }, keepalive: true }).catch(() => {}); } catch {}
+}
+
+// A pin for each guide's kind of spot; anything else gets a plain one.
+const ICONS = { 'holiday-pop-up-bars': '🍸', 'coffee-shops': '☕', donuts: '🍩', pizza: '🍕', 'pizza-styles': '🍕', breakfast: '🥞',
+  margaritas: '🍹', trivia: '🧠', 'live-music': '🎸', bookstores: '📚', 'movie-theaters': '🍿', 'farmers-markets': '🥕',
+  'gluten-free': '🌾', 'performing-arts': '🎭', coworking: '💻', 'splash-pads-and-pools': '💦', 'shop-local-holidays-2026': '🛍️',
+  'experience-gift-guide-2026': '🎁' };
+const ICON = ICONS[SLUG] || '📍';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const touch = window.matchMedia('(pointer: coarse)').matches;
+const map = L.map('map', { zoomControl: false, scrollWheelZoom: FULL, dragging: FULL || !touch })
+  .setView([37.6872, -97.3301], 11);
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+// Same tiles as the main map: Mapbox Streets (token filled in at build, scripts/fill-map-token.mjs), or
+// OpenStreetMap without one or if Mapbox fails.
+const MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
+const osmTiles = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+});
+if (!MAPBOX_TOKEN.startsWith('pk.')) {
+  osmTiles().addTo(map);
+} else {
+  const tiles = L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}{r}?access_token=${MAPBOX_TOKEN}`, {
+    tileSize: 512, zoomOffset: -1, maxZoom: 19,
+    attribution: '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> '
+      + '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>',
+  }).addTo(map);
+  const logo = L.control({ position: 'bottomleft' });
+  logo.onAdd = () => { const a = L.DomUtil.create('a', 'mapbox-logo'); a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox'); return a; };
+  logo.addTo(map);
+  let loaded = false, errors = 0, fellBack = false;
+  tiles.on('tileload', () => { loaded = true; });
+  tiles.on('tileerror', () => {
+    if (loaded || fellBack || ++errors < 4) return;
+    fellBack = true;
+    map.removeLayer(tiles);
+    logo.remove();
+    osmTiles().addTo(map);
+  });
+}
+
+// ⤢ Bigger map: the same map, full screen, where it drags and zooms freely.
+const fullUrl = `${APP}/map/guide/?${new URLSearchParams({ slug: SLUG, full: '1', ...(KNOWN_ID ? { ph: KNOWN_ID } : {}) })}`;
+const big = L.control({ position: 'topleft' });
+big.onAdd = () => {
+  const a = L.DomUtil.create('a', 'big');
+  a.href = fullUrl;
+  a.target = '_top';
+  a.title = 'Bigger map';
+  a.setAttribute('aria-label', 'Open a bigger map');
+  a.textContent = '⤢';
+  a.addEventListener('click', () => track('guide_map_expanded'));
+  return a;
+};
+big.addTo(map);
+if (FULL) {
+  document.getElementById('back').href = `/guide/${encodeURIComponent(SLUG)}`;
+  if (INAPP) document.getElementById('top').style.display = 'none';
+}
+
+const directions = (it) => {
+  const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+  return ios ? `https://maps.apple.com/?daddr=${it.lat},${it.lng}&q=${encodeURIComponent(it.name)}`
+    : `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`;
+};
+// A guide link to a screen in the app ("/near-me?show=bars") opens it on the site.
+const linkOf = (it) => (it.url ? (it.url.startsWith('/') ? APP + it.url : it.url) : null);
+
+const byKey = new Map();
+function popup(group) {
+  return group.map((it) => {
+    const key = String(byKey.size);
+    byKey.set(key, it);
+    const link = linkOf(it);
+    return `<div class="pop">${it.section ? `<div class="sec">${esc(it.section)}</div>` : ''}<div class="t">${esc(it.name)}</div>
+      ${it.note ? `<div class="s">${esc(it.note)}</div>` : ''}
+      <div class="acts"><a class="go" data-key="${key}" data-action="directions" href="${esc(directions(it))}" target="_blank" rel="noopener">Directions</a>${link
+        ? `<a data-key="${key}" data-action="link" href="${esc(link)}" target="_blank" rel="noopener">${esc(it.link_label || 'Website')} ↗</a>` : ''}</div></div>`;
+  }).join('');
+}
+document.getElementById('map').addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('a[data-key]');
+  const it = a && byKey.get(a.dataset.key);
+  if (it) track('guide_map_link_opened', { name: it.name, action: a.dataset.action });
+});
+
+async function load() {
+  const msg = document.getElementById('msg');
+  if (!/^[a-z0-9-]{1,120}$/.test(SLUG)) { msg.textContent = 'No guide picked.'; return; }
+  let data;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/guide_map`, {
+      method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: SLUG }),
+    });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+  } catch {
+    msg.textContent = 'Couldn’t load the map.';
+    return;
+  }
+  const items = data.items || [];
+  if (data.title) {
+    document.getElementById('title').textContent = data.title;
+    document.title = `${data.title} map · Wichita Life`;
+  }
+  msg.textContent = items.length ? '' : 'No spots on the map yet.';
+  // Spots at the same address share a pin.
+  const groups = new Map();
+  for (const it of items) {
+    const k = `${it.lat.toFixed(4)},${it.lng.toFixed(4)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  }
+  for (const group of groups.values()) {
+    const first = group[0];
+    const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15],
+      html: `<div class="pin">${ICON}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
+    L.marker([first.lat, first.lng], { icon, title: first.name }).bindPopup(popup(group), { maxWidth: 260 })
+      .on('popupopen', () => track('guide_map_pin_opened', { name: first.name, spots: group.length }))
+      .addTo(map);
+  }
+  if (items.length) map.fitBounds(L.latLngBounds(items.map((it) => [it.lat, it.lng])).pad(0.15), { maxZoom: 14 });
+  track('guide_map_opened', { spots: items.length, from: INAPP ? 'app' : 'web' });
+}
+load();
+</script>
+</body>
+</html>
