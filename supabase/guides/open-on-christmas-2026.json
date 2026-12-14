@@ -1,0 +1,146 @@
+{
+  "slug": "open-on-christmas-2026",
+  "title": "What's Open on Christmas in Wichita (2026)",
+  "summary": "What's open and closed in Wichita on Christmas Eve (Thu., Dec. 24) and Christmas Day (Fri., Dec. 25): things to do, food, groceries, pharmacies and buses.",
+  "image_url": "https://app.wichitalifeict.com/press/open-on-christmas-2026.jpg",
+  "checked": "2026-12-14: every link opened and checked against the place's or company's own 2026 holiday page (Cracker Barrel, Dillons, the city and the library block automated checks; their facts come from search snippets of their own pages). Restaurants to be added as they post Christmas hours (most post around Dec 18–22). Left out: Denny's and Aldi (no Wichita Christmas hours on their pages), 2024–25 news/blog lists.",
+  "sections": [
+    {
+      "title": "Open on Christmas Day",
+      "intro": "Things to do on Friday, Dec. 25.",
+      "items": [
+        {
+          "name": "Sedgwick County Zoo",
+          "note": "Open Christmas Eve and Christmas Day, 9am–5pm, unless the weather closes it. A good way to walk off breakfast.",
+          "address": "5555 W Zoo Blvd, Wichita, KS 67212",
+          "url": "https://scz.org/faq",
+          "link_label": "Hours"
+        },
+        {
+          "name": "Somewhere in Winter",
+          "note": "The downtown ice rink and winter village's posted schedule has it open Christmas Eve 6–9pm and Christmas night 6–10pm. Free to walk in; book skating or an igloo ahead. Check the page before you go in case holiday hours change.",
+          "address": "250 N St Francis Ave, Wichita, KS 67202",
+          "url": "https://somewhere-fest.com/pages/somewhere-in-winter",
+          "link_label": "Details & tickets"
+        },
+        {
+          "name": "Christmas lights map",
+          "note": "Christmas night is the best night for a lights drive. Every big show and best-lit house around Wichita, with hours and directions.",
+          "url": "/near-me?show=lights&from=guide",
+          "link_label": "Open the lights map"
+        },
+        {
+          "name": "The Lord's Diner",
+          "note": "Serves a free hot meal every day of the year, Christmas included, no questions asked.",
+          "address": "520 N Broadway, Wichita, KS 67214",
+          "url": "https://thelordsdiner.org/",
+          "link_label": "Website"
+        }
+      ]
+    },
+    {
+      "title": "Food",
+      "intro": "Most Wichita restaurants post their Christmas hours the week before. We'll add them here as they do.",
+      "items": [
+        {
+          "name": "Cracker Barrel",
+          "note": "Open until 2pm on Christmas Eve and closed Christmas Day. Heat-and-serve Christmas meals can be picked up Dec. 21–28; order at least 12 hours ahead.",
+          "url": "https://www.crackerbarrel.com/holiday",
+          "link_label": "Holiday meals"
+        }
+      ]
+    },
+    {
+      "title": "Christmas Eve: closing early",
+      "intro": "Thursday, Dec. 24. Get your last-minute shopping done by late afternoon.",
+      "items": [
+        {
+          "name": "Dillons",
+          "note": "Stores and pharmacies close at 6pm Christmas Eve and are closed Christmas Day.",
+          "url": "https://www.dillons.com/f/holiday-hours",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Walmart",
+          "note": "Closes at 6pm Christmas Eve; closed Christmas Day.",
+          "url": "https://corporate.walmart.com/askwalmart/what-are-walmarts-holiday-2026-store-hours",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Target",
+          "note": "Closes by 8pm Christmas Eve (place pickup and Drive Up orders before 6pm); closed Christmas Day.",
+          "url": "https://corporate.target.com/press/fact-sheet/2026/11/holiday-shopping-information",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Sprouts Farmers Market",
+          "note": "7am–7pm Christmas Eve; closed Christmas Day.",
+          "url": "https://www.sprouts.com/faqs/",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Natural Grocers",
+          "note": "Special hours on Christmas Eve (call your store); closed Christmas Day.",
+          "url": "https://www.naturalgrocers.com/holiday-hours-and-severe-weather-closures",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Museum of World Treasures",
+          "note": "Closes at 3pm Christmas Eve; closed Christmas Day.",
+          "address": "835 E 1st St N, Wichita, KS 67202",
+          "url": "https://worldtreasures.org/plan-your-visit",
+          "link_label": "Hours"
+        }
+      ]
+    },
+    {
+      "title": "Pharmacies",
+      "items": [
+        {
+          "name": "Walgreens",
+          "note": "Open Christmas Day. 24-hour stores keep their usual hours; most others are open 8am–6pm. Many pharmacy counters are open 9am–5pm, so check yours.",
+          "url": "https://corporate.walgreens.com/holiday-hub/",
+          "link_label": "Holiday hours"
+        }
+      ]
+    },
+    {
+      "title": "Closed on Christmas Day",
+      "items": [
+        {
+          "name": "Illuminations at Botanica",
+          "note": "Closed Christmas Day, but open Christmas Eve with timed entry from 5:30pm (no golf-cart tours Dec. 24–25). Runs through Jan. 2.",
+          "address": "701 N Amidon St, Wichita, KS 67203",
+          "url": "https://botanica.org/illuminations-faq/",
+          "link_label": "Illuminations FAQ"
+        },
+        {
+          "name": "Exploration Place",
+          "note": "Closed Christmas Day; usually open 10–5 the rest of the week.",
+          "address": "300 N McLean Blvd, Wichita, KS 67203",
+          "url": "https://exploration.org/hours-location/",
+          "link_label": "Hours"
+        },
+        {
+          "name": "Wichita Public Library",
+          "note": "All locations closed Christmas Eve and Christmas Day.",
+          "address": "711 W 2nd St N, Wichita, KS 67203",
+          "url": "https://www.wichitalibrary.org/Locations/Pages/holiday-closings.aspx",
+          "link_label": "Holiday closings"
+        },
+        {
+          "name": "Liquor stores",
+          "note": "Kansas law doesn't allow liquor store sales on Christmas Day. Christmas Eve follows the usual hours.",
+          "url": "https://ksrevenue.gov/abcsaledays.html",
+          "link_label": "Kansas sale days"
+        },
+        {
+          "name": "Wichita Transit buses",
+          "note": "No bus or paratransit service on Christmas Day. City offices are closed too.",
+          "url": "https://www.wichita.gov/1263/Holidays",
+          "link_label": "City holidays"
+        }
+      ]
+    }
+  ]
+}
