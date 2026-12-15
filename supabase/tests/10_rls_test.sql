@@ -1568,6 +1568,40 @@ do $$ begin
   if (select address from public.events where id = 'dddddddd-0000-0000-0000-000000000ee2') <> '1724 W Douglas Ave Ste B, Wichita, KS 67203'
     then raise exception 'updated venue address not used'; end if;
 end $$;
+-- By address: a listing with no real place at a checked venue's street address gets that venue; a listing
+-- with a real venue keeps it; "All over Wichita" counts as no place; two venues at one address → no guess
+do $$ begin
+  if private.street_key('Pathway Church, 2001 N Maize Rd, Wichita, KS 67212, United States') <> '2001 n maize'
+    or private.street_key('2001 North Maize Road') <> '2001 n maize'
+    or private.street_key('711 W. 2nd, Wichita, KS 67203') <> private.street_key('711 W 2nd St N, Wichita, KS 67203')
+    or private.street_key('2244 n greenwich rd suite 500') <> private.street_key('2244 N Greenwich Rd, Wichita, KS 67226')
+    or private.street_key('Wichita, KS 67212') is not null
+    then raise exception 'street_key: %, %', private.street_key('711 W. 2nd'), private.street_key('Wichita, KS 67212'); end if;
+end $$;
+insert into public.events (id, source, source_id, title, starts_at, venue, address, locked_fields) values
+  ('dddddddd-0000-0000-0000-000000000ee5', 'manual', 've5', 'Humbug', now() + interval '1 day', null, '258 N. Fountain Street', '{}'),
+  ('dddddddd-0000-0000-0000-000000000ee6', 'manual', 've6', 'Open mic', now() + interval '1 day', 'Some Bar', '258 N Fountain St, Wichita, KS 67208', '{}'),
+  ('dddddddd-0000-0000-0000-000000000ee7', 'manual', 've7', 'Holiday play at Wichita Community Theatre', now() + interval '1 day', 'Wichita', 'All over Wichita', '{}'),
+  ('dddddddd-0000-0000-0000-000000000ee8', 'manual', 've8', 'Big show', now() + interval '1 day', null, '225 W Douglas Ave', '{}');
+insert into public.venues (name, address, title_pattern) values
+  ('Wichita Community Theatre', '258 N Fountain St, Wichita, KS 67208', 'wichita community theat'),
+  ('Hall A', '225 W Douglas Ave, Wichita, KS 67202', null),
+  ('Hall B', '225 W Douglas Ave, Wichita, KS 67202', null);
+insert into public.events (id, source, source_id, title, starts_at, venue, address, locked_fields) values
+  ('dddddddd-0000-0000-0000-000000000ee9', 'manual', 've9', 'Matinee', now() + interval '2 days', '', '258 North Fountain St', '{}');
+do $$ begin
+  if (select venue from public.events where id = 'dddddddd-0000-0000-0000-000000000ee5') is distinct from 'Wichita Community Theatre'
+    then raise exception 'new venue did not place an earlier listing at its address'; end if;
+  if (select address from public.events where id = 'dddddddd-0000-0000-0000-000000000ee9') <> '258 N Fountain St, Wichita, KS 67208'
+    then raise exception 'listing at a venue''s address not placed'; end if;
+  if (select venue from public.events where id = 'dddddddd-0000-0000-0000-000000000ee6') <> 'Some Bar'
+    then raise exception 'address moved a listing that has a real venue'; end if;
+  if (select venue from public.events where id = 'dddddddd-0000-0000-0000-000000000ee7') is distinct from 'Wichita Community Theatre'
+    then raise exception '"All over Wichita" not treated as no place'; end if;
+  if (select venue from public.events where id = 'dddddddd-0000-0000-0000-000000000ee8') is not null
+    then raise exception 'guessed between two venues at one address'; end if;
+end $$;
+delete from public.events where source_id in ('ve5', 've6', 've7', 've8', 've9');
 -- Members can read venues but not change them
 set role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);

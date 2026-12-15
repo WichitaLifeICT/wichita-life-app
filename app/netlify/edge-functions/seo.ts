@@ -334,6 +334,33 @@ export function guidePage(g: Guide): Page {
   };
 }
 
+/** A venue or address that's just the city, the state or a placeholder ("All over Wichita"). */
+const VAGUE_PLACE = /^(|wichita|west wichita|east wichita|kansas|ks|wichita,? (ks|kansas)|all over wichita|delano|old town|downtown( wichita)?|various( locations)?|tbd|tba)$/i;
+
+/** "330 S Greenwich Rd, Wichita, KS 67207" → a schema.org PostalAddress (Wichita, KS when it can't tell). */
+export function postalAddress(address: string | null) {
+  const m = address?.match(/^(.*?),\s*([^,]+?),\s*(?:KS|Kansas)\.?(?:\s+(\d{5}))?/i);
+  const street = m ? m[1] : address && /^\d/.test(address) ? address.split(',')[0] : null;
+  return {
+    '@type': 'PostalAddress',
+    ...(street ? { streetAddress: street.trim() } : {}),
+    addressLocality: m ? m[2].trim() : 'Wichita',
+    addressRegion: 'KS',
+    ...(m?.[3] ? { postalCode: m[3] } : {}),
+    addressCountry: 'US',
+  };
+}
+
+/**
+ * Where an event is, for Google. Event results need a location, so every event gets one: its venue and
+ * address, or Wichita itself when the listing doesn't say (Search Console flagged "Missing field location").
+ */
+export function eventLocation(e: Pick<EventRow, 'venue' | 'address'>) {
+  const venue = e.venue && !VAGUE_PLACE.test(e.venue.trim()) ? e.venue.trim() : null;
+  const address = e.address && !VAGUE_PLACE.test(e.address.trim()) ? e.address.trim() : null;
+  return { '@type': 'Place', name: venue ?? address ?? 'Wichita, Kansas', address: postalAddress(address) };
+}
+
 export function eventPage(e: EventRow): Page {
   const at = [e.venue, e.address].filter(Boolean).join(', ');
   const line = [when(e), e.venue].filter(Boolean).join(' at ');
@@ -359,7 +386,7 @@ export function eventPage(e: EventRow): Page {
         endDate: e.ends_at && timed ? e.ends_at : undefined,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: e.venue || e.address ? { '@type': 'Place', name: e.venue ?? e.address, address: e.address ?? 'Wichita, KS' } : undefined,
+        location: eventLocation(e),
         image: e.image_url ? [e.image_url] : undefined,
         url: `${SITE}/event/${e.id}`,
         sameAs: e.url ?? undefined,
