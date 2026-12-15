@@ -103,6 +103,16 @@
   .nl-row .promo-go:disabled { opacity: .6; }
   .nl-fine { font-size: 12px; opacity: .8; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  /* Email gate over the holiday maps for visitors who aren't signed in */
+  .gate { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px;
+    background: rgba(21, 41, 74, .6); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+  .gate[hidden] { display: none; }
+  .gate-card { width: 100%; max-width: 420px; background: var(--orange); color: var(--navy); border: 2px solid var(--navy);
+    border-radius: 14px; box-shadow: 4px 4px 0 var(--red); padding: 18px 18px 16px; display: grid; gap: 8px;
+    grid-template-columns: minmax(0, 1fr); }
+  .gate-card .s { color: var(--navy); }
+  .gate-t { font: 700 21px/1.25 Poppins, sans-serif; }
+  .gate-card .wall-alt { color: var(--navy); }
   .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
   .pop .t { font-size: 15px; }
   .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
@@ -186,6 +196,22 @@
     <input type="text" name="website" id="nl-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="s nl-fine" id="nl-note" role="status">Free. Unsubscribe anytime.</div>
   </form>
+  <!-- The holiday maps for visitors who aren't signed in: an email (the newsletter) unlocks them on this phone or
+       browser, or they sign in. Members never see it. -->
+  <div class="gate" id="gate" hidden>
+    <form class="gate-card" id="gate-form" role="dialog" aria-modal="true" aria-labelledby="gate-t" novalidate>
+      <div class="promo-l" id="gate-l">🎄 Free with your email</div>
+      <div class="gate-t" id="gate-t">Unlock Wichita’s Christmas lights map</div>
+      <div class="s" id="gate-s"></div>
+      <div class="nl-row">
+        <input type="email" id="gate-email" name="email" placeholder="Your email" autocomplete="email" inputmode="email" aria-label="Email address" required>
+        <button type="submit" class="promo-go" id="gate-go">Unlock the map</button>
+      </div>
+      <input type="text" name="website" id="gate-web" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="s nl-fine" id="gate-note" role="status">Free. You’ll get the Wichita Life newsletter; unsubscribe anytime.</div>
+      <a class="wall-alt" id="gate-sign-in" href="#">Already a member? Sign in</a>
+    </form>
+  </div>
 </div>
 <script src="/map/leaflet-1.9.4.js"></script>
 <script>
@@ -500,7 +526,9 @@ document.getElementById('map').addEventListener('click', (e) => {
 function render(fit, listOnly = false) {
   const now = wichita();
   const m = MODES[mode];
-  if (locked(mode)) { showWall(); return; }
+  if (locked(mode)) { hideGate(); showWall(); return; }
+  if (gateOn()) { showGate(); return; }
+  hideGate();
   document.getElementById('rec').hidden = false;
   const shown = items.map((it) => ({ it, d: describe(it, now) })).filter(({ it, d }) => m.keep(it, d, now) && narrow(it, d));
   // Things at the same spot share one pin.
@@ -815,7 +843,8 @@ async function load() {
 }
 
 // --- Members ---------------------------------------------------------------------------------
-// The holiday lights and pop-up bars tabs are open to everyone; the rest of the map is for members (signing up is free).
+// The holiday lights and pop-up bars tabs open with just an email (see Email gate); the rest of the map is for
+// members (signing up is free).
 // Signed in? The app opens the map with member=1; on the website, the app's own sign-in on this site (same
 // address) is in this browser's storage. A soft gate: the listings themselves are public.
 const MEMBER = QUERY.get('member') === '1'
@@ -843,7 +872,7 @@ function showWall() {
     <div class="wall-t">🔒 Free for Wichita Life members</div>
     <div class="s">Sign in to see the whole map: today’s events, happy hours and trivia, places to eat and things to do near you. It’s free and takes 10 seconds, no password.</div>
     <a class="wall-go" id="wall-go" href="${esc(signInUrl('Sign in to see the whole map', '/map/'))}">Sign in free</a>
-    ${lightsOpen ? '<button type="button" class="wall-alt" id="wall-lights">Or see the 🎄 Christmas lights map, open to everyone</button>' : ''}
+    ${lightsOpen ? '<button type="button" class="wall-alt" id="wall-lights">Or unlock the 🎄 Christmas lights map with just your email</button>' : ''}
   </div>`;
   document.getElementById('wall-go').addEventListener('click', () => {
     try { localStorage.setItem('wl-map-want', mode); } catch {}
@@ -878,8 +907,78 @@ if (!MEMBER) {
 const NL_KEY = 'wl-newsletter';
 let nlShown = false;
 const nlDone = () => { try { return !!localStorage.getItem(NL_KEY); } catch { return false; } };
+
+// --- Email gate -------------------------------------------------------------------------------
+// Owner, Dec 15: anyone not signed in has to unlock the holiday maps (lights, pop-up bars) first, with just an
+// email. It signs them up for the newsletter (newsletter-signup) and stays unlocked on this phone or browser.
+// If our sign-up is down or busy, the map opens anyway for this visit rather than lock anyone out.
+let visitUnlocked = false;
+const unlocked = () => MEMBER || visitUnlocked || nlDone();
+function gateOn() { return !unlocked() && OPEN_TABS.has(mode); }
+const GATE = {
+  lights: { label: '🎄 Free with your email', title: 'Unlock Wichita’s Christmas lights map',
+    sub: 'Every light show and best-lit house around town, with hours, cost and directions. Just enter your email.' },
+  bars: { label: '🍸 Free with your email', title: 'Unlock Wichita’s holiday pop-up bars map',
+    sub: 'Every Christmas pop-up bar and igloo around town, with dates, hours and directions. Just enter your email.' },
+};
+const gateEl = document.getElementById('gate');
+const gateSeen = new Set();
+function showGate() {
+  layer.clearLayers();
+  markers.clear();
+  document.getElementById('list').innerHTML = '';
+  document.getElementById('rec').hidden = true;
+  document.getElementById('count').textContent = 'Enter your email to see the map';
+  const g = GATE[mode] || GATE.lights;
+  document.getElementById('gate-l').textContent = g.label;
+  document.getElementById('gate-t').textContent = g.title;
+  document.getElementById('gate-s').textContent = g.sub;
+  document.getElementById('gate-sign-in').href = signInUrl('Sign in to see the map', '/map/');
+  document.getElementById('nl').hidden = true;
+  gateEl.hidden = false;
+  if (!gateSeen.has(mode)) {
+    gateSeen.add(mode);
+    track('map_gate_shown', { tab: mode });
+  }
+}
+function hideGate() { gateEl.hidden = true; }
+document.getElementById('gate-sign-in').addEventListener('click', () => {
+  try { localStorage.setItem('wl-map-want', mode); } catch {}
+  track('map_gate_sign_in_tapped', { tab: mode });
+});
+document.getElementById('gate-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = document.getElementById('gate-email').value.trim();
+  const note = document.getElementById('gate-note');
+  const btn = document.getElementById('gate-go');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { note.textContent = 'That email doesn’t look right.'; return; }
+  btn.disabled = true;
+  note.textContent = 'Unlocking…';
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/newsletter-signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+      body: JSON.stringify({ email, source: `${mode === 'bars' ? 'bars' : 'lights'}-map-gate${OPENED_FROM === 'messenger' ? '-messenger' : ''}`,
+        website: document.getElementById('gate-web').value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 400) {
+      note.textContent = data.error || 'That email doesn’t look right.';
+      btn.disabled = false;
+      return;
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    try { localStorage.setItem(NL_KEY, new Date().toISOString().slice(0, 10)); } catch {}
+    track('map_email_signup', { tab: mode, list: data.list || 'new', via: 'gate' });
+  } catch (err) {
+    track('map_email_signup_failed', { tab: mode, via: 'gate', error: String((err && err.message) || err).slice(0, 80) });
+  }
+  visitUnlocked = true;
+  hideGate();
+  render(true);
+});
 function maybeAskEmail(why) {
-  if (MEMBER || nlShown || !OPEN_TABS.has(mode) || nlDone() || !document.getElementById('promo').hidden) return;
+  if (MEMBER || nlShown || visitUnlocked || gateOn() || !OPEN_TABS.has(mode) || nlDone() || !document.getElementById('promo').hidden) return;
   nlShown = true;
   document.getElementById('nl').hidden = false;
   track('map_email_prompt_shown', { tab: mode, why });
