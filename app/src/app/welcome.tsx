@@ -33,8 +33,8 @@ export default function Welcome() {
   const [askPush, setAskPush] = useState(false);
   // Giveaways & deals are promotional, so they're off unless the member turns them on here.
   const [deals, setDeals] = useState(false);
-  // The newsletter box (on the interests step) starts ticked, but only counts once they've seen it:
-  // skipping from the first screen doesn't subscribe anyone.
+  // The newsletter switch starts on and sits on the first screen (owner, Dec 17: new members join the
+  // newsletter by default), so everyone sees it before Let's go or Skip, and can turn it off there.
   const [newsletter, setNewsletter] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -51,7 +51,7 @@ export default function Welcome() {
     setBusy(true);
     // "Not now" counts as asked, so the Android catch-up ask (lib/push.ts) leaves them be.
     if (step === 'notifications') markPushAsked();
-    const subscribe = step !== 'welcome' && newsletter;
+    const subscribe = newsletter;
     track('onboarding_completed', {
       interests: picked,
       notifications,
@@ -109,6 +109,18 @@ export default function Welcome() {
                 </View>
               ))}
             </View>
+            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+              <View style={{ flex: 1 }}>
+                <T variant="cardTitle">Also send me the Wichita Life newsletter</T>
+                <T variant="small">Free, by email. Already subscribed? Nothing changes. Unsubscribe anytime.</T>
+              </View>
+              <Switch
+                accessibilityLabel="Also send me the Wichita Life newsletter"
+                value={newsletter}
+                onValueChange={setNewsletter}
+                trackColor={{ true: Brand.blue, false: theme.line }}
+              />
+            </Card>
             <Button tone="red" label="Let’s go" onPress={() => setStep('interests')} />
           </>
         ) : null}
@@ -124,18 +136,6 @@ export default function Welcome() {
                 <Chip key={i.id} label={i.label} active={picked.includes(i.id)} onPress={() => toggle(i.id)} />
               ))}
             </View>
-            <Card style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
-              <View style={{ flex: 1 }}>
-                <T variant="cardTitle">Also send me the Wichita Life newsletter</T>
-                <T variant="small">Free, by email. Already subscribed? Nothing changes. Unsubscribe anytime.</T>
-              </View>
-              <Switch
-                accessibilityLabel="Also send me the Wichita Life newsletter"
-                value={newsletter}
-                onValueChange={setNewsletter}
-                trackColor={{ true: Brand.blue, false: theme.line }}
-              />
-            </Card>
             <Button
               tone="red"
               label={picked.length ? 'Next' : 'Skip for now'}
