@@ -18,6 +18,8 @@
 //              joins your plan, friends you, or sends you a plan or an event (with their note);
 //              held overnight until 8am                                          (friends, on)
 // Giveaways & deals (opt-in) and big local news are sent by staff from send-push.
+// A push that names events opens them: one opens the event, several open Picked for you
+// (app/picks.tsx) with just those (see picksPath). The weekend guide post opens the post.
 // Cron runs each job at two UTC hours so it lands right in both daylight and standard
 // time; the job only sends during the matching Wichita hour, and only once that day.
 
@@ -130,7 +132,7 @@ async function allRows<T>(query: () => Pageable<T>) {
   }
 }
 
-type AgendaItem = { title: string; at: string; day: string; path: string; plan: boolean };
+type AgendaItem = { title: string; at: string; day: string; path: string; plan: boolean; eventId?: string };
 
 /**
  * Each member's own things between two Wichita days (offsets from today, both included): events
@@ -153,7 +155,7 @@ async function agendaFor(ids: string[], fromDay: number, toDay: number) {
   );
   for (const row of saved) {
     const e = (Array.isArray(row.event) ? row.event[0] : row.event) as { id: string; title: string; starts_at: string };
-    add(row.user_id, { title: e.title, at: e.starts_at, day: dayName(new Date(e.starts_at)), path: `/event/${e.id}`, plan: false });
+    add(row.user_id, { title: e.title, at: e.starts_at, day: dayName(new Date(e.starts_at)), path: `/event/${e.id}`, plan: false, eventId: e.id });
   }
   const from = wichitaDate(fromDay);
   const to = wichitaDate(toDay);
@@ -185,6 +187,20 @@ function agendaLine(items: AgendaItem[]) {
 /** One thing opens it; several open the plans list or the saved list. */
 const agendaPath = (items: AgendaItem[]) =>
   items.length === 1 ? items[0].path : items.some((i) => i.plan) ? '/plans' : '/account';
+
+/**
+ * Where a push that names events opens: one event opens it; several open Picked for you (app/picks.tsx)
+ * with just those. `extra` adds their own saved events first (mine), a way to their plans (plans=1) or
+ * to today's question (q=1). Event IDs are UUIDs, so they go in the address as they are.
+ */
+function picksPath(ids: string[], kind: 'daily' | 'tonight' | 'weekend', extra: { mine?: string[]; plans?: boolean; q?: boolean } = {}) {
+  if (ids.length === 1 && !extra.mine?.length && !extra.plans && !extra.q) return `/event/${ids[0]}`;
+  const params = [`for=${kind}`, `ids=${ids.join(',')}`];
+  if (extra.mine?.length) params.push(`mine=${extra.mine.join(',')}`);
+  if (extra.plans) params.push('plans=1');
+  if (extra.q) params.push('q=1');
+  return `/picks?${params.join('&')}`;
+}
 
 type EventRow = { id: string; title: string; starts_at: string; all_day: boolean; venue: string | null };
 type Plan = { title: string; starts_at: string; all_day: boolean; venue: string | null; path: string };
@@ -330,15 +346,16 @@ async function daily() {
     .limit(1);
   const question = questions?.[0]?.question;
   if (!events.length && !question) return { skipped: 'no events or question today' };
-  const picks = events.slice(0, 3).map((e) => e.title);
+  const picks = events.slice(0, 3);
   const parts = [
-    events.length ? `${events.length} thing${events.length === 1 ? '' : 's'} to do today, including ${listTitles(picks)}.` : '',
+    events.length ? `${events.length} thing${events.length === 1 ? '' : 's'} to do today, including ${listTitles(picks.map((e) => e.title))}.` : '',
     question ? `Today's question: ${question}` : '',
   ];
   return await sendToTopic(adminClient(), 'daily', {
     title: 'Today in Wichita',
     body: parts.filter(Boolean).join(' '),
-    data: { path: question ? '/' : '/events' },
+    // The events it names (and today's question, a tap away); just the question opens Today.
+    data: { path: picks.length ? picksPath(picks.map((e) => e.id), 'daily', { q: !!question }) : '/' },
   });
 }
 
@@ -360,7 +377,7 @@ async function weekend() {
   const db = adminClient();
   const { data: post } = await db
     .from('posts')
-    .select('title')
+    .select('id, title')
     .eq('kind', 'weekend')
     .eq('hidden', false)
     .gte('published_at', wichitaMidnight(0).toISOString())
@@ -378,7 +395,8 @@ async function weekend() {
     body: post
       ? post.title
       : `${events.length} things to do this weekend, including ${listTitles(events.slice(0, 2).map((e) => e.title))}.`,
-    data: { topic: 'weekend', path: post ? '/explore' : '/events' },
+    // The weekend guide itself, or the events it names.
+    data: { topic: 'weekend', path: post ? `/story/${post.id}` : picksPath(events.slice(0, 2).map((e) => e.id), 'weekend') },
   };
 
   const profiles = await forMembers<{ id: string; interests: string[] }>(ids, (batch) =>
@@ -401,20 +419,27 @@ async function weekend() {
       .filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n || a.e.starts_at.localeCompare(b.e.starts_at))
       .slice(0, mine.length ? 2 : 3)
-      .map((x) => x.e.title);
+      .map((x) => x.e);
+    const titles = picks.map((e) => e.title);
+    const pickIds = picks.map((e) => e.id);
     if (picks.length) personalized++;
     if (mine.length) {
       withPlans++;
+      // With picks: their saved events and the picks on one screen (and a way to their plans).
+      const savedIds = mine.flatMap((i) => (i.eventId ? [i.eventId] : []));
       messages.set(p.id, {
         title: 'Your Wichita weekend',
-        body: `On your list: ${agendaLine(mine)}.${picks.length ? ` Also picked for you: ${listTitles(picks)}.` : ''}`,
-        data: { topic: 'weekend', path: agendaPath(mine) },
+        body: `On your list: ${agendaLine(mine)}.${picks.length ? ` Also picked for you: ${listTitles(titles)}.` : ''}`,
+        data: {
+          topic: 'weekend',
+          path: picks.length ? picksPath(pickIds, 'weekend', { mine: savedIds, plans: mine.some((i) => i.plan) }) : agendaPath(mine),
+        },
       });
     } else if (picks.length) {
       messages.set(p.id, {
         title: 'Your Wichita weekend',
-        body: `Picked for you: ${listTitles(picks)}. Make it a plan and send it to friends.`,
-        data: { topic: 'weekend', path: '/' },
+        body: `Picked for you: ${listTitles(titles)}. Make it a plan and send it to friends.`,
+        data: { topic: 'weekend', path: picksPath(pickIds, 'weekend') },
       });
     } else if (post || events.length) {
       messages.set(p.id, generic);
@@ -466,11 +491,11 @@ async function tonight() {
       .map((e) => ({ e, n: interestScore(e, p.interests ?? []) }))
       .sort((a, b) => b.n - a.n || Number(b.e.is_sponsored) - Number(a.e.is_sponsored) || a.e.starts_at.localeCompare(b.e.starts_at))
       .slice(0, 3)
-      .map((x) => `${x.e.title} (${timeLabel(x.e.starts_at, false)})`);
+      .map((x) => x.e);
     messages.set(p.id, {
       title: 'Tonight in Wichita',
-      body: `${listTitles(ranked)}. Add one to a plan and send it to your crew.`,
-      data: { topic: 'weekend', path: '/events' },
+      body: `${listTitles(ranked.map((e) => `${e.title} (${timeLabel(e.starts_at, false)})`))}. Add one to a plan and send it to your crew.`,
+      data: { topic: 'weekend', path: picksPath(ranked.map((e) => e.id), 'tonight') },
     });
   }
   if (!messages.size) return { sent: 0, removed: 0 };

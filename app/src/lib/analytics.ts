@@ -43,6 +43,8 @@ export type AnalyticsEvents = {
   deals_opted_in: { source: 'giveaway' };
   /** `job` and `campaign` come from the server (see push_sent, which it records for every member it reaches). */
   push_opened: { kind: string; job?: string; campaign?: string; target?: string };
+  /** Opened the Picked for you screen a recommendation push opens: `shown` of the `sent` events are still on. */
+  picks_viewed: { for: string; shown: number; sent: number };
   /** Changed a switch on Account → Notifications. */
   notification_pref_changed: { pref: string; on: boolean };
   appearance_changed: { appearance: 'auto' | 'light' | 'dark' };

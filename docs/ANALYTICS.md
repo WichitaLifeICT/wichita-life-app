@@ -39,6 +39,7 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `notification_permission_result` | Answers the phone's notification prompt | `granted`, `source` (`onboarding`, `giveaway`, `settings`, `save_event`, `friends`, `android_catch_up` = the one-time ask for Android phones that were never asked before the Dec 2 fix) |
 | `deals_opted_in` | Taps "Tell me about the next giveaway" after entering | `source` |
 | `push_opened` | Opens the app from a push | `kind`, `job`, `campaign`, `target` |
+| `picks_viewed` | Opens "Picked for you", where the daily, Friday-night and weekend pushes go when they name 2+ events (one event opens the event itself). Taps on the events there count as `event_clicked` from `push` | `for` (daily, tonight, weekend), `shown` (still on), `sent` (named in the push) |
 | `notification_pref_changed` | Flips a switch on Account → Notifications | `pref`, `on` |
 | `sign_in_started` | Taps Apple, Google, Email me a code, or password Sign in | `method`, `reason` (what asked them to sign in) |
 | `sign_in_code_sent` | The sign-in email went out | `resend` |

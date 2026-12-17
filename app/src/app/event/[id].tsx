@@ -15,14 +15,14 @@ import { useTrack } from '@/lib/analytics';
 import { getEvent } from '@/lib/api';
 import { isMusicShow } from '@/lib/arts';
 import { genresOf, isFree, isSponsored } from '@/lib/events';
-import { useAuth, useRequireSignIn } from '@/lib/auth';
+import { useAuth } from '@/lib/auth';
 import { dayHeading, timeLabel } from '@/lib/format';
 import { openLink } from '@/lib/links';
 import { addToCalendar, openDirections } from '@/lib/event-actions';
 import { eventSentToMe, markEventSeen } from '@/lib/friends';
-import { bumpInterest, interestedLabel, useInterestCount } from '@/lib/interest';
-import { getSavedEventIds, setEventSaved } from '@/lib/member';
-import { enablePush, getPushPermission } from '@/lib/push';
+import { interestedLabel, useInterestCount } from '@/lib/interest';
+import { useToggleInterested } from '@/lib/interested';
+import { getSavedEventIds } from '@/lib/member';
 import { useWebTitle } from '@/lib/web-title';
 
 export default function EventDetail() {
@@ -34,7 +34,6 @@ export default function EventDetail() {
   useWebTitle(e?.title);
   const { session, profile } = useAuth();
   const isStaff = !!profile && profile.role !== 'member';
-  const requireSignIn = useRequireSignIn();
   const savedQ = useQuery(async () => (session ? (await getSavedEventIds()).has(id) : false), [id, session?.user.id]);
   const [savedOverride, setSavedOverride] = useState<boolean>();
   const [sharing, setSharing] = useState(false);
@@ -46,23 +45,10 @@ export default function EventDetail() {
     if (sentQ.data?.length) markEventSeen(id).catch(() => {});
   }, [id, sentQ.data]);
 
-  // "Interested" saves the event to their account (with a reminder the evening before) and adds
-  // them to the public count.
+  const toggleInterested = useToggleInterested();
   const toggleSave = () => {
-    if (!requireSignIn('Sign in to mark events you’re interested in')) return;
     const next = !saved;
-    setSavedOverride(next);
-    bumpInterest(id, next ? 1 : -1);
-    track('event_saved', { event_id: id, saved: next });
-    setEventSaved(id, next).catch(() => {
-      setSavedOverride(!next);
-      bumpInterest(id, next ? -1 : 1);
-    });
-    // Reminders go out the evening before; ask for notifications the first time someone saves.
-    if (next)
-      getPushPermission().then((p) => {
-        if (p === 'undetermined') enablePush('save_event');
-      });
+    if (toggleInterested(id, next, () => setSavedOverride(!next))) setSavedOverride(next);
   };
 
   return (

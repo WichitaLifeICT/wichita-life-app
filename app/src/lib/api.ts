@@ -170,6 +170,17 @@ export async function getEvent(id: string): Promise<EventItem | null> {
   return data;
 }
 
+/** These events, in the order given, minus any no longer listed or already over. */
+export async function getEventsByIds(ids: string[]): Promise<EventItem[]> {
+  if (!ids.length) return [];
+  const { data, error } = await db().from('events').select('*').in('id', ids).eq('hidden', false);
+  if (error) throw error;
+  const now = Date.now();
+  const over = (e: EventItem) => (e.ends_at ? Date.parse(e.ends_at) : Date.parse(e.starts_at) + 3 * 3_600_000) < now;
+  const byId = new Map(data.filter((e) => !over(e)).map((e) => [e.id, e]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
 // Staff accounts can also read hidden and filtered rows (for Staff tools), so the
 // public lists below filter them out explicitly rather than relying on access rules.
 /** Feeds sometimes send HTML entities in titles ("&#039;"). */
