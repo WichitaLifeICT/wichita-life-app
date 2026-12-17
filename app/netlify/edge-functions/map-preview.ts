@@ -1,9 +1,9 @@
 /**
  * Link previews and search tags for the map page (app.wichitalifeict.com/map/, a plain page outside the
  * app, so seo.ts skips it). A link shared to Facebook, Messenger (ManyChat), iMessage or Slack shows the
- * tab it opens on: ?show=lights the Christmas lights map, ?show=bars the holiday pop-up bars map, anything
- * else the general "What's near me" map, each with its own title, description and picture. If anything
- * here fails, the page is served unchanged.
+ * tab it opens on: ?show=lights the Christmas lights map, ?show=bars the holiday pop-up bars map,
+ * ?show=cocktails the cocktail bars map, anything else the general "What's near me" map, each with its own
+ * title, description and picture. If anything here fails, the page is served unchanged.
  */
 const SITE = 'https://app.wichitalifeict.com';
 
@@ -21,6 +21,11 @@ const PREVIEWS: Record<string, Omit<Preview, 'url'>> = {
     title: 'Wichita Holiday Pop-Up Bars Map | Wichita Life',
     description: 'Wichita’s Christmas pop-up bars and holiday igloos on one map, with dates, hours and directions.',
     image: `${SITE}/press/pop-up-bars-map.jpg`,
+  },
+  cocktails: {
+    title: 'Wichita Cocktail Bars Map | Wichita Life',
+    description: 'Wichita’s best cocktail bars on one map: speakeasies, a tiki bar, martinis, champagne and more, with directions.',
+    image: `${SITE}/press/cocktails-map.jpg`,
   },
 };
 const GENERAL: Omit<Preview, 'url'> = {

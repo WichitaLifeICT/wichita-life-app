@@ -1,0 +1,136 @@
+{
+  "slug": "cocktail-bars",
+  "title": "The Best Cocktail Bars in Wichita",
+  "summary": "Speakeasies, a tiki bar, a 160-martini menu and a champagne bar: Wichita's best cocktail bars by neighborhood, with a map and directions.",
+  "image_url": "https://app.wichitalifeict.com/press/cocktail-bars.jpg",
+  "checked": "2026-12-17: each bar's own website opened for address and details (Dockum, Bubbles/The Workroom, GROW, Mort's, Public, The Monarch, Final Draft, Goldfinch, The Belmont, iTzcali, The Humidor). Lava & Tonic's site showed an error, so its details come from its own menu and pages via search and the link goes to its Facebook page. Left out for now: Flight 1868 (its own site says little beyond the aviation theme), Walker's Jazz Lounge (its own pages give two addresses), Dreamers Cocktail Lounge and Oliver's Lounge (no official page confirming they're open), Abode in Andover (site down), The Shadows (bills itself as burlesque; owner to decide). Closed in 2026: The James & Rye, Vorshay's, Good Company. The map's Cocktails tab shows every spot in this guide.",
+  "sections": [
+    {
+      "title": "Downtown",
+      "intro": "Three very different bars within a short walk of each other.",
+      "items": [
+        {
+          "name": "Dockum",
+          "note": "A speakeasy tucked under the Ambassador Hotel. The bar makes its own bitters and syrups and squeezes its juice fresh, and local musicians play four nights a week. Opens at 6 p.m. Monday through Saturday. Reservations aren't required, but they're a smart move on weekends.",
+          "address": "104 S Broadway, Wichita, KS 67202",
+          "url": "https://www.dockum.com/",
+          "link_label": "Website & reservations"
+        },
+        {
+          "name": "Bubbles Champagne Bar",
+          "note": "A champagne bar inside The Workroom, pouring bubbly, rotating champagne cocktails and espresso martinis. There's shuffleboard and darts inside and a patio where cigars are allowed. Tables can be booked ahead for a fee.",
+          "address": "523 E Douglas Ave, Wichita, KS 67202",
+          "url": "https://www.theworkroomict.com/bubbles",
+          "link_label": "Website"
+        },
+        {
+          "name": "GROW Plant Bar",
+          "note": "A plant shop with a full coffee and cocktail bar, Botanic, so you can sip while you build something at the plant bar. This winter it's done up as an '80s ski lodge, with $7 cocktails all day on Wednesdays and Thursdays.",
+          "address": "320 S Market St, Wichita, KS 67202",
+          "url": "https://growplantbar.com/events",
+          "link_label": "Website"
+        }
+      ]
+    },
+    {
+      "title": "Old Town",
+      "items": [
+        {
+          "name": "Mort's Martini & Cigar Bar",
+          "note": "Old Town's martini bar since 1996, with more than 160 martinis on the menu, premium cigars and a patio for smoking. Mondays are half-price martinis all day, and there's live music.",
+          "address": "923 E 1st St N, Wichita, KS 67202",
+          "url": "https://mortswichita.com/wichita-mort-s-martini-and-cigar-bar-happy-hours-specials",
+          "link_label": "Specials"
+        },
+        {
+          "name": "Public",
+          "note": "An Old Town restaurant and bar with a cocktail list of its own and a courtyard patio. Through Jan. 2 it's dressed up as The Jingle, its holiday pop-up.",
+          "address": "129 N Rock Island Ave, Wichita, KS 67202",
+          "url": "https://publicbrickyard.com/menu/cocktails/",
+          "link_label": "Cocktail menu"
+        }
+      ]
+    },
+    {
+      "title": "East Douglas & Hyde Park",
+      "items": [
+        {
+          "name": "Lava & Tonic",
+          "note": "Wichita's tiki bar, behind a door with no sign out front (look for the bamboo and the logo). Zombies and Mai Tais are on the menu, and the house favorite is the Teak 9.",
+          "address": "1716 E Douglas Ave, Wichita, KS 67214",
+          "url": "https://www.facebook.com/lavaandtonic/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Goldfinch",
+          "note": "Coffee in the morning, cocktails at night, a few blocks south of Douglas near Hydraulic. Open into the evening most days.",
+          "address": "1640 E Waterman St, Wichita, KS 67211",
+          "url": "https://goldfinchict.com/",
+          "link_label": "Website"
+        }
+      ]
+    },
+    {
+      "title": "Delano",
+      "items": [
+        {
+          "name": "The Monarch",
+          "note": "A Delano bourbon bar and kitchen with a long bourbon menu. Happy hour runs 3 to 6 p.m. Monday through Thursday with $7 select cocktails, plus a late-night happy hour, and there's regular live music.",
+          "address": "579 W Douglas Ave, Wichita, KS 67213",
+          "url": "https://monarchwichita.com/happy-hour-specials/",
+          "link_label": "Happy hour"
+        },
+        {
+          "name": "Final Draft",
+          "note": "A bookstore, coffee shop and bar in one. The bar stocks Wichita-made spirits along with local beer and cider, and there's a private back room for small groups.",
+          "address": "1029 W Douglas Ave, Suite 101, Wichita, KS 67213",
+          "url": "https://www.finaldraftbookstore.com/",
+          "link_label": "Website"
+        }
+      ]
+    },
+    {
+      "title": "College Hill & East Wichita",
+      "items": [
+        {
+          "name": "The Belmont",
+          "note": "A College Hill restaurant whose cocktail program has won awards, with a mocktail list that gets the same care. Expect drinks like bourbon with fig and black walnut bitters.",
+          "address": "3555 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://www.thebelmontks.com/drink-menu",
+          "link_label": "Drink menu"
+        },
+        {
+          "name": "iTzcali Tapas & Tequila",
+          "note": "Tapas and a long tequila and mezcal list, with craft margaritas, palomas and top-shelf \"Millionaire\" margaritas.",
+          "address": "2819 E Central Ave, Wichita, KS 67214",
+          "url": "https://itzcalitequila.com/drink-menu",
+          "link_label": "Drink menu"
+        }
+      ]
+    },
+    {
+      "title": "West Wichita",
+      "items": [
+        {
+          "name": "The Humidor Cocktail Lounge",
+          "note": "A big cigar and cocktail lounge near 21st and Tyler, with a patio overlooking the 7th green at Reflection Ridge and live music Friday and Saturday nights from 8. It's a cigar lounge, so expect smoke. 21 and up.",
+          "address": "8558 W 21st St N, Suite 100, Wichita, KS 67205",
+          "url": "https://www.westsidehumidor1.com/",
+          "link_label": "Website"
+        }
+      ]
+    },
+    {
+      "title": "See them all on the map",
+      "intro": "Every bar in this guide is on the Wichita Life map's Cocktails tab, with directions from wherever you are.",
+      "items": [
+        {
+          "name": "🥃 Cocktail bars map",
+          "note": "Open the map, tap a pin, get directions.",
+          "url": "/near-me?show=cocktails&from=guide",
+          "link_label": "Open the map"
+        }
+      ]
+    }
+  ]
+}

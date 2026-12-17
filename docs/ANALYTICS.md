@@ -122,15 +122,16 @@ at the top of the Events tab, today, announcement; share for a link someone sent
 | `map_wall_shown` | Signed out, a members-only tab shows "Free for Wichita Life members" (every tab but the holiday lights) | `tab` |
 | `map_wall_sign_in_tapped` | Taps Sign in free on it | `tab` |
 | `map_wall_lights_tapped` | Taps "Or unlock the Christmas lights map with just your email" on it | `tab` |
-| `map_gate_shown` | Signed out, the holiday lights or pop-up bars map asks for an email before it opens (once per tab a visit; never again on that phone or browser after they unlock it) | `tab` (lights, bars) |
+| `map_gate_shown` | Signed out, the holiday lights, pop-up bars or cocktail bars map asks for an email before it opens (once per tab a visit; never again on that phone or browser after they unlock it) | `tab` (lights, bars, cocktails) |
 | `map_gate_sign_in_tapped` | Taps "Already a member? Sign in" on it | `tab` |
 | `map_email_signup` | Signs up for the newsletter from the map: the unlock box (`via` gate) or the older newsletter box | `tab`, `list` (new, already, inactive), `via` (gate) |
 | `map_email_signup_failed` | The sign-up didn't go through. From the unlock box, the map opens anyway for that visit | `tab`, `via`, `error` |
 | `popup_bar_opened` | Taps Directions or Website on a pop-up bar pin | `bar_id`, `title`, `venue`, `action` (directions, website), `from` (map) |
+| `cocktail_bar_opened` | Taps Directions or Website on a cocktail bar pin (the Cocktail bars tab, which shows the spots in the cocktail bars guide) | `title`, `area` (the guide's section), `action` (directions, website), `from` (map) |
 | `guide_map_opened` / `guide_map_pin_opened` / `guide_map_link_opened` / `guide_map_expanded` | The map at the top of a guide loads / a pin is opened / Directions or a link is tapped / ⤢ is tapped (map/guide/) | `slug`, `full`, `spots`, `name`, `action` |
 | `map_signup_prompt_shown` | Signed out, after opening 3 pins: the sign-up card with this week's giveaway (once a day) | `giveaway`, `tab` |
 | `map_signup_prompt_tapped` / `map_signup_prompt_dismissed` | Taps Sign up free / ✕ on it | `tab` |
-| `map_tab_changed` | Taps a tab (tonight = Today, tomorrow, weekend, week, now, drinks, eat, do, lights) | `tab` |
+| `map_tab_changed` | Taps a tab (tonight = Today, tomorrow, weekend, week, now, drinks, eat, do, lights, bars, cocktails) | `tab` |
 | `map_filter_changed` | Taps a chip in the second row | `tab`, `pick` (sports, mexican, local, today, shows, * for Anything…), `on` |
 | `lights_opened` | Taps Directions or Website on a holiday lights pin (the lights tab only shows in season) | `light_id`, `title`, `area` (shows, wichita, nearby), `action` (directions, website), `from` (map) |
 | `map_pin_opened` | Opens a pin (on the map or from the list) | `tab`, `kind`, `id`, `title`, `listings` (how many share the pin) |

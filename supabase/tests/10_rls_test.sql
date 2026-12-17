@@ -2320,6 +2320,31 @@ do $$ declare m jsonb; begin
 end $$;
 reset role;
 
+-- The map's Cocktails tab is the cocktail bars guide: its pinned spots, with their section as the area,
+-- note and link; spots without a pin left off; nothing while the guide is down.
+insert into public.guides (slug, title, url, source, active, archived, sections) values
+  ('cocktail-bars', 'Test Cocktails', 'https://app.wichitalifeict.com/guide/cocktail-bars', 'app', true, false,
+   '[{"title": "Old Town", "items": [{"name": "Test Speakeasy", "note": "Hidden door", "address": "400 Guide St, Wichita, KS", "url": "https://example.com/bar"},
+       {"name": "Unpinned Bar", "address": "999 Nowhere St, Wichita, KS"}]},
+     {"title": "Delano", "items": [{"name": "Own Pin Bar", "lat": 37.68, "lng": -97.35}]}]'::jsonb);
+set role anon;
+do $$ declare m jsonb; begin
+  m := public.map_items();
+  if not (m->'items') @? '$[*] ? (@.kind == "cocktail" && @.title == "Test Speakeasy" && @.section == "Old Town" && @.blurb == "Hidden door" && @.website == "https://example.com/bar" && @.lat == 37.74)'
+    then raise exception 'cocktail bar missing from the map: %', m->'items'; end if;
+  if not (m->'items') @? '$[*] ? (@.kind == "cocktail" && @.title == "Own Pin Bar" && @.section == "Delano" && @.lng == -97.35)'
+    then raise exception 'cocktail bar with its own pin missing'; end if;
+  if (m->'items') @? '$[*] ? (@.title == "Unpinned Bar")' then raise exception 'unpinned cocktail bar on the map'; end if;
+end $$;
+reset role;
+update public.guides set active = false where slug = 'cocktail-bars';
+set role anon;
+do $$ begin
+  if (public.map_items()->'items') @? '$[*] ? (@.kind == "cocktail")' then raise exception 'cocktail bars shown while the guide is down'; end if;
+end $$;
+reset role;
+delete from public.guides where slug = 'cocktail-bars';
+
 -- Comments and likes on your post notify you: bundled, at most hourly for comments and daily for likes;
 -- your own don't count, nor people you blocked; nothing in quiet hours; the switch turns it off.
 -- (Fixed 2030 times so the clock doesn't matter; noon in Wichita is 18:00 UTC in January.)
