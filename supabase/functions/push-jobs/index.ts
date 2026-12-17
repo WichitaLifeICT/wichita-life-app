@@ -188,13 +188,24 @@ function agendaLine(items: AgendaItem[]) {
 const agendaPath = (items: AgendaItem[]) =>
   items.length === 1 ? items[0].path : items.some((i) => i.plan) ? '/plans' : '/account';
 
+// A tapped push opens the app the phone already has, and an app update downloaded today only runs from
+// its next start. Picked for you came in the Dec 17 update, so until most phones have it, pushes naming
+// several events keep the screen they opened before (`before`). Safe to remove after that date.
+const PICKS_FROM = Date.parse('2026-12-21T13:00:00Z');
+
 /**
  * Where a push that names events opens: one event opens it; several open Picked for you (app/picks.tsx)
  * with just those. `extra` adds their own saved events first (mine), a way to their plans (plans=1) or
  * to today's question (q=1). Event IDs are UUIDs, so they go in the address as they are.
  */
-function picksPath(ids: string[], kind: 'daily' | 'tonight' | 'weekend', extra: { mine?: string[]; plans?: boolean; q?: boolean } = {}) {
+function picksPath(
+  ids: string[],
+  kind: 'daily' | 'tonight' | 'weekend',
+  before: string,
+  extra: { mine?: string[]; plans?: boolean; q?: boolean } = {},
+) {
   if (ids.length === 1 && !extra.mine?.length && !extra.plans && !extra.q) return `/event/${ids[0]}`;
+  if (Date.now() < PICKS_FROM) return before;
   const params = [`for=${kind}`, `ids=${ids.join(',')}`];
   if (extra.mine?.length) params.push(`mine=${extra.mine.join(',')}`);
   if (extra.plans) params.push('plans=1');
@@ -355,7 +366,7 @@ async function daily() {
     title: 'Today in Wichita',
     body: parts.filter(Boolean).join(' '),
     // The events it names (and today's question, a tap away); just the question opens Today.
-    data: { path: picks.length ? picksPath(picks.map((e) => e.id), 'daily', { q: !!question }) : '/' },
+    data: { path: picks.length ? picksPath(picks.map((e) => e.id), 'daily', question ? '/' : '/events', { q: !!question }) : '/' },
   });
 }
 
@@ -396,7 +407,7 @@ async function weekend() {
       ? post.title
       : `${events.length} things to do this weekend, including ${listTitles(events.slice(0, 2).map((e) => e.title))}.`,
     // The weekend guide itself, or the events it names.
-    data: { topic: 'weekend', path: post ? `/story/${post.id}` : picksPath(events.slice(0, 2).map((e) => e.id), 'weekend') },
+    data: { topic: 'weekend', path: post ? `/story/${post.id}` : picksPath(events.slice(0, 2).map((e) => e.id), 'weekend', '/events') },
   };
 
   const profiles = await forMembers<{ id: string; interests: string[] }>(ids, (batch) =>
@@ -432,14 +443,14 @@ async function weekend() {
         body: `On your list: ${agendaLine(mine)}.${picks.length ? ` Also picked for you: ${listTitles(titles)}.` : ''}`,
         data: {
           topic: 'weekend',
-          path: picks.length ? picksPath(pickIds, 'weekend', { mine: savedIds, plans: mine.some((i) => i.plan) }) : agendaPath(mine),
+          path: picks.length ? picksPath(pickIds, 'weekend', agendaPath(mine), { mine: savedIds, plans: mine.some((i) => i.plan) }) : agendaPath(mine),
         },
       });
     } else if (picks.length) {
       messages.set(p.id, {
         title: 'Your Wichita weekend',
         body: `Picked for you: ${listTitles(titles)}. Make it a plan and send it to friends.`,
-        data: { topic: 'weekend', path: picksPath(pickIds, 'weekend') },
+        data: { topic: 'weekend', path: picksPath(pickIds, 'weekend', '/') },
       });
     } else if (post || events.length) {
       messages.set(p.id, generic);
@@ -495,7 +506,7 @@ async function tonight() {
     messages.set(p.id, {
       title: 'Tonight in Wichita',
       body: `${listTitles(ranked.map((e) => `${e.title} (${timeLabel(e.starts_at, false)})`))}. Add one to a plan and send it to your crew.`,
-      data: { topic: 'weekend', path: picksPath(ranked.map((e) => e.id), 'tonight') },
+      data: { topic: 'weekend', path: picksPath(ranked.map((e) => e.id), 'tonight', '/events') },
     });
   }
   if (!messages.size) return { sent: 0, removed: 0 };
