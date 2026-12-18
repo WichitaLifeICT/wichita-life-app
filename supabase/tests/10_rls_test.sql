@@ -2345,6 +2345,28 @@ end $$;
 reset role;
 delete from public.guides where slug = 'cocktail-bars';
 
+-- Seasonal guides come off the list the night after their last day; their pages stay up. Undated guides,
+-- and ones still running, are left alone. The nightly job runs it.
+insert into public.guides (slug, title, url, source, active, archived, show_until) values
+  ('test-over', 'Over', 'https://app.wichitalifeict.com/guide/test-over', 'app', true, false, date '2020-01-01'),
+  ('test-running', 'Running', 'https://app.wichitalifeict.com/guide/test-running', 'app', true, false, date '2099-01-01'),
+  ('test-undated', 'Undated', 'https://app.wichitalifeict.com/guide/test-undated', 'app', true, false, null);
+do $$ declare n integer; begin
+  n := private.archive_past_guides();
+  if n <> 1 then raise exception 'archived % guides, expected 1', n; end if;
+  if not (select archived and active from public.guides where slug = 'test-over') then raise exception 'past guide not archived, or taken down'; end if;
+  if (select bool_or(archived) from public.guides where slug in ('test-running', 'test-undated')) then raise exception 'current guide archived'; end if;
+  if private.archive_past_guides() <> 0 then raise exception 'archived the same guide twice'; end if;
+  if not exists (select 1 from cron.job where jobname = 'archive-past-guides' and command like '%archive_past_guides%') then raise exception 'nightly guide job missing'; end if;
+end $$;
+set role anon;
+do $$ begin
+  begin perform private.archive_past_guides(); raise exception 'anon could archive guides';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+delete from public.guides where slug in ('test-over', 'test-running', 'test-undated');
+
 -- Comments and likes on your post notify you: bundled, at most hourly for comments and daily for likes;
 -- your own don't count, nor people you blocked; nothing in quiet hours; the switch turns it off.
 -- (Fixed 2030 times so the clock doesn't matter; noon in Wichita is 18:00 UTC in January.)
