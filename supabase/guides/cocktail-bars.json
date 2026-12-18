@@ -3,11 +3,11 @@
   "title": "The Best Cocktail Bars in Wichita",
   "summary": "Speakeasies, a tiki bar, a 160-martini menu and a champagne bar: Wichita's best cocktail bars by neighborhood, with a map and directions.",
   "image_url": "https://app.wichitalifeict.com/press/cocktail-bars.jpg",
-  "checked": "2026-12-17: each bar's own website opened for address and details (Dockum, Bubbles/The Workroom, GROW, Mort's, Public, The Monarch, Final Draft, Goldfinch, The Belmont, iTzcali, The Humidor). Lava & Tonic's site showed an error, so its details come from its own menu and pages via search and the link goes to its Facebook page. Left out for now: Flight 1868 (its own site says little beyond the aviation theme), Walker's Jazz Lounge (its own pages give two addresses), Dreamers Cocktail Lounge and Oliver's Lounge (no official page confirming they're open), Abode in Andover (site down), The Shadows (bills itself as burlesque; owner to decide). Closed in 2026: The James & Rye, Vorshay's, Good Company. The map's Cocktails tab shows every spot in this guide.",
+  "checked": "2026-12-17: each bar's own website opened for address and details (Dockum, Bubbles/The Workroom, GROW, Mort's, Public, The Monarch, Final Draft, Goldfinch, The Belmont, iTzcali, The Humidor). Lava & Tonic's site showed an error, so its details come from its own menu and pages via search and the link goes to its Facebook page. Dec 18: Flight 1868, Dreamers Cocktail Lounge and Oliver's Lounge added on the owner's word (Flight 1868's own site shows the aviation theme; Dreamers has no official site or social page, so no link; Oliver's links to its Facebook page). Left out: Walker's Jazz Lounge (owner: no), Abode in Andover (site down), The Shadows (bills itself as burlesque; owner to decide). Closed in 2026: The James & Rye, Vorshay's, Good Company. The map's Cocktails tab shows every spot in this guide.",
   "sections": [
     {
       "title": "Downtown",
-      "intro": "Three very different bars within a short walk of each other.",
+      "intro": "Four very different bars within a short walk of each other.",
       "items": [
         {
           "name": "Dockum",
@@ -29,6 +29,11 @@
           "address": "320 S Market St, Wichita, KS 67202",
           "url": "https://growplantbar.com/events",
           "link_label": "Website"
+        },
+        {
+          "name": "Dreamers Cocktail Lounge",
+          "note": "A downtown cocktail lounge in the old Marple Theater space on Douglas, where Vorshay's used to be, with craft cocktails and live bands.",
+          "address": "417 E Douglas Ave, Wichita, KS 67202"
         }
       ]
     },
@@ -100,6 +105,20 @@
           "link_label": "Drink menu"
         },
         {
+          "name": "Flight 1868",
+          "note": "An aviation-themed bar in Clifton Square with flight-themed drinks and real airplane seats.",
+          "address": "3700 E Douglas Ave, Suite 40, Wichita, KS 67208",
+          "url": "https://flight1868.com/",
+          "link_label": "Website"
+        },
+        {
+          "name": "Oliver's Lounge",
+          "note": "A two-story lounge in Lincoln Heights Village at Douglas and Oliver, built around craft cocktails with a Rat Pack-era social club feel and live music nights.",
+          "address": "4717 E Douglas Ave, Wichita, KS 67218",
+          "url": "https://www.facebook.com/p/Olivers-Lounge-100092696381930/",
+          "link_label": "Facebook"
+        },
+        {
           "name": "iTzcali Tapas & Tequila",
           "note": "Tapas and a long tequila and mezcal list, with craft margaritas, palomas and top-shelf \"Millionaire\" margaritas.",
           "address": "2819 E Central Ave, Wichita, KS 67214",
@@ -122,7 +141,7 @@
     },
     {
       "title": "See them all on the map",
-      "intro": "Every bar in this guide is on the Wichita Life map's Cocktails tab, with directions from wherever you are.",
+      "intro": "Every bar in this guide is on the Wichita Life map's Cocktail bars tab, with directions from wherever you are.",
       "items": [
         {
           "name": "🥃 Cocktail bars map",

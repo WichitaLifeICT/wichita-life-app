@@ -3,7 +3,7 @@
   "title": "What's Open on Christmas in Wichita (2026)",
   "summary": "What's open and closed in Wichita on Christmas Eve (Thu., Dec. 24) and Christmas Day (Fri., Dec. 25): things to do, food, groceries, pharmacies and buses.",
   "image_url": "https://app.wichitalifeict.com/press/open-on-christmas-2026.jpg",
-  "checked": "2026-12-14: every link opened and checked against the place's or company's own 2026 holiday page (Cracker Barrel, Dillons, the city and the library block automated checks; their facts come from search snippets of their own pages). Restaurants to be added as they post Christmas hours (most post around Dec 18–22). Left out: Denny's and Aldi (no Wichita Christmas hours on their pages), 2024–25 news/blog lists.",
+  "checked": "2026-12-14: every link opened and checked against the place's or company's own 2026 holiday page (Cracker Barrel, Dillons, the city and the library block automated checks; their facts come from search snippets of their own pages). Restaurants to be added as they post Christmas hours (most post around Dec 18–22). Left out: Denny's and Aldi (no Wichita Christmas hours on their pages), 2024–25 news/blog lists. Dec 18: restaurants added from the Wichita Eagle's 2026 Christmas Day list, each also confirmed by a second source: P.F. Chang's (its own 2026 press release, OpenTable), Saltgrass (its own FAQ), Red Lobster (corporate site, OpenTable), Siena (its own FAQ for holiday menus; brunch details from the Eagle and Oazis). Couldn't confirm Christmas hours for IHOP, Saigon, Pho KC, Chiang Mai, Tuptim, KPOT and others on their own pages, so they're left out.",
   "sections": [
     {
       "title": "Open on Christmas Day",
@@ -40,8 +40,36 @@
     },
     {
       "title": "Food",
-      "intro": "Most Wichita restaurants post their Christmas hours the week before. We'll add them here as they do.",
+      "intro": "Restaurants open on Christmas Day. Holiday hours can change, so call or book ahead.",
       "items": [
+        {
+          "name": "Siena Tuscan Steakhouse",
+          "note": "The Ambassador Hotel's steakhouse does a Christmas Day brunch buffet from 11am to 3pm: $60 for adults, $20 for kids 12 and under. Book ahead.",
+          "address": "104 S Broadway, Wichita, KS 67202",
+          "url": "https://www.sienawichita.com/",
+          "link_label": "Website & reservations"
+        },
+        {
+          "name": "P.F. Chang's",
+          "note": "Open 2 to 9pm on Christmas Day for dine-in, takeout and delivery.",
+          "address": "1401 Waterfront Pkwy, Wichita, KS 67206",
+          "url": "https://www.opentable.com/r/pf-changs-wichita",
+          "link_label": "Reservations"
+        },
+        {
+          "name": "Saltgrass Steak House",
+          "note": "Open on Christmas Day with the full menu. Hours vary by location, so call ahead: (316) 330-2820.",
+          "address": "2624 N Greenwich Rd, Wichita, KS 67226",
+          "url": "https://www.saltgrass.com/faqs/",
+          "link_label": "Holiday hours"
+        },
+        {
+          "name": "Red Lobster",
+          "note": "Both Wichita locations, at Towne East and on West Street, are open on Christmas Day. Call for hours or book a table.",
+          "address": "333 S Towne East Mall Dr, Wichita, KS 67207",
+          "url": "https://www.opentable.com/r/red-lobster-wichita",
+          "link_label": "Reservations"
+        },
         {
           "name": "Cracker Barrel",
           "note": "Open until 2pm on Christmas Eve and closed Christmas Day. Heat-and-serve Christmas meals can be picked up Dec. 21–28; order at least 12 hours ahead.",
