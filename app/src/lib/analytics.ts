@@ -180,7 +180,11 @@ export type AnalyticsEvents = {
   poll_voted: { poll_id: string; changed: boolean; daily?: boolean };
   poll_suggested: { poll_id: string };
   /** list: 'new' to the newsletter list, 'rejoined' after unsubscribing, or 'already' subscribed (no change). */
-  newsletter_signup: { source: 'explore' | 'giveaway' | 'onboarding'; list?: 'new' | 'rejoined' | 'already' };
+  newsletter_signup: { source: 'explore' | 'giveaway' | 'onboarding' | 'today'; list?: 'new' | 'rejoined' | 'already' };
+  /** The newsletter invite on Today came into view (members not on the list; once per launch). */
+  newsletter_invite_seen: { days_since_join: number };
+  /** Not now on the newsletter invite. */
+  newsletter_invite_dismissed: { days_since_join: number };
   sign_in_prompt_tapped: { from: string };
   /** Saw "Sign up to enter this week's giveaway" on a phone's first open while signed out (once per phone). */
   signup_intro_viewed: { giveaway: boolean };

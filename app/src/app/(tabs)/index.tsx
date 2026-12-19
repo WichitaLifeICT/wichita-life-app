@@ -4,6 +4,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 
 import { AnnouncementCard } from '@/components/announcement-card';
 import { InterestsPrompt } from '@/components/interests-prompt';
+import { NewsletterInvite } from '@/components/newsletter-invite';
 import { Seen, SeenOnce, scrollTick } from '@/components/seen';
 import { PastPoll, PollCard } from '@/components/poll-card';
 import { Popup } from '@/components/popup';
@@ -467,6 +468,9 @@ export default function TodayScreen() {
             ) : null}
           </View>
         ) : null}
+
+        {/* Members whose email isn't on the newsletter, until they join or tap Not now. */}
+        {session ? <NewsletterInvite key={session.user.id} /> : null}
 
         {feed.length ? (
           <View style={{ gap: Spacing.two + 2 }}>

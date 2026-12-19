@@ -3,6 +3,8 @@
 // Existing subscribers get the bonus too. Uses the BEEHIIV_API_KEY secret.
 // `list` says what this did to the list, for analytics: 'new' (wasn't on it), 'rejoined' (had
 // unsubscribed) or 'already' (already subscribed, so nothing changed).
+// With {"check": true} it only looks the member up (for the newsletter invite on Today) and changes nothing
+// on the list. Either way it records their status in public.newsletter_status ('none' when they aren't on it).
 
 import { adminClient, cors, json } from '../_shared/admin.ts';
 
@@ -32,6 +34,9 @@ Deno.serve(async (req) => {
   const user = auth.user;
   if (!user?.email) return json({ error: 'Sign in with an email address first' }, 401);
   const email = user.email.toLowerCase();
+  const body = ((await req.json().catch(() => null)) ?? {}) as { check?: unknown };
+  const remember = (status: string) =>
+    db.from('newsletter_status').upsert({ user_id: user.id, status, checked_at: new Date().toISOString() });
 
   // Already on the list?
   let status: string | undefined;
@@ -39,6 +44,11 @@ Deno.serve(async (req) => {
   if (found.ok) status = ((await found.json()) as { data: Subscription }).data.status;
   else if (found.status !== 404) return json({ error: `beehiiv ${found.status}` }, 502);
   const list = !status ? 'new' : SUBSCRIBED.includes(status) ? 'already' : 'rejoined';
+
+  if (body.check === true) {
+    await remember(status ?? 'none');
+    return json({ status: status ?? 'none', subscribed: SUBSCRIBED.includes(status ?? '') });
+  }
 
   if (list !== 'already') {
     const created = await beehiiv('/subscriptions', apiKey, {
@@ -55,6 +65,7 @@ Deno.serve(async (req) => {
     status = ((await created.json()) as { data: Subscription }).data.status;
   }
 
+  await remember(status!);
   const subscribed = SUBSCRIBED.includes(status!);
   let bonus = false;
   if (subscribed) {

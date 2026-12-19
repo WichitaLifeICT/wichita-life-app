@@ -119,6 +119,36 @@ export async function subscribeNewsletter(): Promise<NewsletterResult> {
   return data as NewsletterResult;
 }
 
+/** "none" means the email isn't on the newsletter list at all (see public.newsletter_status). */
+type NewsletterCheck = { status: string; subscribed: boolean };
+const DAY_MS = 24 * 60 * 60_000;
+
+/**
+ * Whether Today shows the newsletter invite: members whose email isn't on the list at all, who haven't tapped
+ * Not now. People who unsubscribed aren't asked again. The answer is looked up in beehiiv (through the server)
+ * at most once a day while they're not on it, and not again once they are.
+ */
+export async function shouldInviteToNewsletter(): Promise<boolean> {
+  const { db, id } = await me();
+  const { data } = await db
+    .from('newsletter_status')
+    .select('status, checked_at, dismissed_at')
+    .eq('user_id', id)
+    .maybeSingle();
+  if (data?.dismissed_at || (data && data.status !== 'none')) return false;
+  if (data && Date.now() - Date.parse(data.checked_at) < DAY_MS) return true;
+  const { data: checked, error } = await db.functions.invoke('newsletter-subscribe', { method: 'POST', body: { check: true } });
+  if (error) return false;
+  return (checked as NewsletterCheck).status === 'none';
+}
+
+/** Not now on the newsletter invite: it stays away, on every device. */
+export async function dismissNewsletterInvite() {
+  const { db } = await me();
+  const { error } = await db.rpc('dismiss_newsletter_invite');
+  if (error) throw error;
+}
+
 /** 'friends': the code worked and made them friends; 'ok': it worked but didn't (a staff code, or a block). */
 export type ReferralResult = 'ok' | 'friends' | 'already_claimed' | 'too_late' | 'not_found' | 'own_code' | 'sign_in';
 

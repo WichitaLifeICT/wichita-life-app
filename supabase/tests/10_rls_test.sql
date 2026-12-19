@@ -2367,6 +2367,39 @@ end $$;
 reset role;
 delete from public.guides where slug in ('test-over', 'test-running', 'test-undated');
 
+-- The newsletter invite: members see only their own newsletter status, can't write it (the function does),
+-- and "Not now" dismisses only their own card.
+insert into public.newsletter_status (user_id, status) values
+  ('11111111-1111-1111-1111-111111111111', 'none'), ('22222222-2222-2222-2222-222222222222', 'none');
+set role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
+do $$ begin
+  if (select count(*) from public.newsletter_status) <> 1 then raise exception 'member saw someone else''s newsletter status'; end if;
+  begin
+    insert into public.newsletter_status (user_id, status) values ('33333333-3333-3333-3333-333333333333', 'active');
+    raise exception 'member wrote a newsletter status';
+  exception when insufficient_privilege then null; end;
+  update public.newsletter_status set status = 'active';
+  perform public.dismiss_newsletter_invite();
+end $$;
+reset role;
+do $$ begin
+  if (select status from public.newsletter_status where user_id = '11111111-1111-1111-1111-111111111111') <> 'none'
+    then raise exception 'member changed their own newsletter status'; end if;
+  if (select dismissed_at is null from public.newsletter_status where user_id = '11111111-1111-1111-1111-111111111111')
+    then raise exception 'Not now didn''t dismiss the invite'; end if;
+  if (select dismissed_at is not null from public.newsletter_status where user_id = '22222222-2222-2222-2222-222222222222')
+    then raise exception 'Not now dismissed someone else''s invite'; end if;
+end $$;
+set role anon;
+do $$ begin
+  if exists (select 1 from public.newsletter_status) then raise exception 'anon saw newsletter statuses'; end if;
+  begin perform public.dismiss_newsletter_invite(); raise exception 'anon could dismiss';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+delete from public.newsletter_status;
+
 -- Comments and likes on your post notify you: bundled, at most hourly for comments and daily for likes;
 -- your own don't count, nor people you blocked; nothing in quiet hours; the switch turns it off.
 -- (Fixed 2030 times so the clock doesn't matter; noon in Wichita is 18:00 UTC in January.)
