@@ -1270,6 +1270,26 @@ do $$ begin
   if (select hidden from public.events where source_id = 'vr-3') then raise exception 'staff un-hide of a venue rule was undone'; end if;
 end $$;
 
+-- A matinee and an evening show the same day are both kept, even when another source also lists the
+-- evening one (that copy is still hidden). One show listed at 5 (doors) by one source and 8 by another is
+-- still one show; so is a copy at 2 AM (a time-zone slip).
+insert into public.events (id, source, source_id, title, starts_at, venue) values
+  ('eeeeeeee-0000-0000-0000-000000000021', 'manual', 'mat-1', 'Test Musical', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 14 hours') at time zone 'America/Chicago', 'Test Playhouse'),
+  ('eeeeeeee-0000-0000-0000-000000000022', 'manual', 'mat-2', 'Test Musical', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 19 hours 30 minutes') at time zone 'America/Chicago', 'Test Playhouse'),
+  ('eeeeeeee-0000-0000-0000-000000000023', 'wichitalife_events', 'mat-3', 'Test Musical', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 19 hours 30 minutes') at time zone 'America/Chicago', 'Test Playhouse'),
+  ('eeeeeeee-0000-0000-0000-000000000024', 'manual', 'mat-4', 'Test Concert', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 20 hours') at time zone 'America/Chicago', 'Test Hall'),
+  ('eeeeeeee-0000-0000-0000-000000000025', 'wichitalife_events', 'mat-5', 'Test Concert', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 17 hours') at time zone 'America/Chicago', 'Test Hall'),
+  ('eeeeeeee-0000-0000-0000-000000000026', 'manual', 'mat-6', 'Test Concert', (date_trunc('day', now() at time zone 'America/Chicago') + interval '6 day 2 hours') at time zone 'America/Chicago', 'Test Hall');
+do $$ begin
+  perform private.hide_duplicate_events();
+  if (select hidden from public.events where source_id = 'mat-1') then raise exception 'matinee hidden as a duplicate of the evening show'; end if;
+  if (select count(*) from public.events where source_id in ('mat-2', 'mat-3') and not hidden) <> 1
+    then raise exception 'evening show not shown exactly once'; end if;
+  if (select count(*) from public.events where source_id in ('mat-4', 'mat-5', 'mat-6') and not hidden) <> 1
+    then raise exception 'one concert at two times (doors, time-zone slip) shown more than once'; end if;
+end $$;
+delete from public.events where source_id like 'mat-%';
+
 -- Security round 2: junk push tokens are refused, 5 phones per member, a phone moves to whoever signs in on it
 reset role;
 do $$ begin
