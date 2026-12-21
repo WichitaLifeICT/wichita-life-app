@@ -224,11 +224,24 @@ const SUPABASE_KEY = 'sb_publishable_s7hjBmulNZngD8loif06Rg_HiMGwTd7';
 // The app opens the map with ?ph=<its PostHog id>, so map use lands on the same person. Opened
 // straight from a link, the map keeps its own anonymous id on this browser and doesn't create a
 // person profile for it.
+// People copy the map's address and post it, so ph comes off the address bar as soon as it's read, and a
+// ph on a link opened from another site (Facebook adds fbclid; other sites send a referrer) is ignored:
+// until Dec 21, 2026 one such link counted hundreds of visitors as one person.
 const PH_KEY = 'phc_w3N7n3ku3tnsBfgyZKqfpUs9iSH7D7Stk6ZX5mTbWB6E';
 const PH_HOST = 'https://us.i.posthog.com';
 const QUERY = new URLSearchParams(location.search);
-const KNOWN_ID = QUERY.get('ph');
-const OPENED_FROM = QUERY.get('from') || (KNOWN_ID ? 'app' : 'link');
+const FROM_ELSEWHERE = QUERY.has('fbclid') || QUERY.has('gclid')
+  || (!!document.referrer && (() => { try { return new URL(document.referrer).origin !== location.origin; } catch { return true; } })());
+const KNOWN_ID = FROM_ELSEWHERE ? null : QUERY.get('ph');
+if (QUERY.has('ph')) {
+  try {
+    const clean = new URL(location.href);
+    clean.searchParams.delete('ph');
+    history.replaceState(history.state, '', clean.pathname + clean.search + clean.hash);
+  } catch {}
+}
+// A copied app link (from=today&ph=…) opened from another site is a plain link.
+const OPENED_FROM = (FROM_ELSEWHERE && QUERY.has('ph') ? null : QUERY.get('from')) || (KNOWN_ID ? 'app' : 'link');
 const PH_ID = KNOWN_ID || (() => {
   try {
     let id = localStorage.getItem('wl-map-id');
