@@ -3,13 +3,27 @@
   "title": "New Year's Eve in Wichita (2026)",
   "summary": "Where to ring in 2027 in Wichita: countdown parties, live music, comedy, Thunder hockey, family Noon Year's Eve events and New Year's Day plans.",
   "image_url": "https://app.wichitalifeict.com/press/new-years-eve-2026.jpg",
-  "checked": "2026-12-14: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets and the library calendar block automated checks; their facts come from search snippets of their own pages and our calendar). Left out: Topgolf (NYE party not on its page), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages), NYE dinners (none posted yet). No public NYE fireworks found.",
+  "checked": "checked 2026-12-14, updated 2026-12-22: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets, the library calendar and Festive ICT block automated checks; their facts come from search snippets of their own pages, ticket listings and our calendar). Added Dec 22: The Great Gatsby Champagne Party (date, time and price from its ticket listings, address from Brick & Mortar's own site), Topgolf (now on its own page) and The Ninth Floor (its own event page). Left out: Dave & Buster's (no Wichita listing), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages). No public NYE fireworks found.",
   "show_until": "2027-01-01",
   "sections": [
     {
       "title": "Parties & big nights out",
       "intro": "Thursday, Dec. 31. Check ages and buy tickets ahead; the popular nights sell out.",
       "items": [
+        {
+          "name": "The Great Gatsby Champagne Party · Brick & Mortar",
+          "address": "230 S Topeka St, Wichita, KS 67202",
+          "note": "Festive ICT turns a downtown event hall into a Roaring '20s ballroom, 9pm to 1am, with an Ace of Spades champagne toast at midnight. Dress the part: black tie or your best Gatsby look. Capped at 250 guests; tickets from $75 plus fees, with VIP packages.",
+          "url": "https://www.festiveict.com/great-gatsby-nye",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "New Year's Eve at The Ninth Floor",
+          "address": "100 N Broadway St, Suite 900, Wichita, KS 67202",
+          "note": "Dinner nine floors above downtown, then Lucky People live at 9pm, a DJ, late-night bites and a champagne toast, 6:30pm to 12:30am. $150, or $125 for members. Reservations required, and the club has listed it as sold out, so call (316) 262-6471 first.",
+          "url": "https://ninthfloorwichita.com/event/new-years-eve-celebration/",
+          "link_label": "Reserve"
+        },
         {
           "name": "NYE Party with Bucky Fowler & Southern Charm",
           "note": "Bucky Fowler & Southern Charm play a country New Year's Eve dance at the Wichita Union Stockyards, 7pm to midnight. General admission is $30 online; call the number on the page for reserved seats.",
@@ -23,6 +37,13 @@
           "address": "650 E 2nd St N, Wichita, KS 67202",
           "url": "https://waveict.com/",
           "link_label": "WAVE"
+        },
+        {
+          "name": "New Year's Eve at Topgolf",
+          "address": "2976 N Greenwich Rd, Wichita, KS 67226",
+          "note": "A DJ, heated bays and a buffet from 9pm to 1am. One $299 package covers a bay for up to six; regular bays can be booked too.",
+          "url": "https://topgolf.com/us/wichita/promo/new-years-eve/",
+          "link_label": "Book a bay"
         },
         {
           "name": "New Year's Eve at Gilley's",
