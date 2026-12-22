@@ -89,8 +89,55 @@ const ICONS = { 'holiday-pop-up-bars': '🍸', 'coffee-shops': '☕', donuts: '�
   margaritas: '🍹', trivia: '🧠', 'live-music': '🎸', bookstores: '📚', 'movie-theaters': '🍿', 'farmers-markets': '🥕',
   'gluten-free': '🌾', 'performing-arts': '🎭', coworking: '💻', 'splash-pads-and-pools': '💦', 'shop-local-holidays-2026': '🛍️',
   'experience-gift-guide-2026': '🎁', 'new-years-eve-2026': '🎆', 'winter-break-kids-2026': '⛸️', 'open-on-christmas-2026': '🎄',
-  'cocktail-bars': '🥃', 'january-2027': '📅' };
+  'cocktail-bars': '🥃', 'january-2027': '🎟️' };
 const ICON = ICONS[SLUG] || '📍';
+
+// Guides that are all one kind of spot keep their one pin. Mixed guides (a month's events, New Year's Eve,
+// winter break…) get a pin for each kind of spot: all shows 🎭, all hockey 🏒, all concerts 🎵 (owner, Dec 22).
+// The spot's name is checked first, then its section; nothing matching keeps the guide's pin.
+const ONE_KIND = new Set(['holiday-pop-up-bars', 'coffee-shops', 'donuts', 'pizza', 'pizza-styles', 'breakfast', 'margaritas',
+  'trivia', 'live-music', 'bookstores', 'movie-theaters', 'farmers-markets', 'gluten-free', 'performing-arts', 'coworking',
+  'splash-pads-and-pools', 'cocktail-bars', 'street-addresses']);
+const KINDS = [
+  [/thunder|hockey/i, '🏒'],
+  [/shocker|basketball|wichita state/i, '🏀'],
+  [/wind surge|baseball/i, '⚾'],
+  [/soccer/i, '⚽'],
+  [/rodeo/i, '🤠'],
+  [/kid|noon year|child|family/i, '🧸'],
+  [/pickleball|chicken n pickle|paddle/i, '🏓'],
+  [/golf/i, '⛳'],
+  [/bowl|lucky strike/i, '🎳'],
+  [/skat|ice center|ice rink|somewhere in winter/i, '⛸️'],
+  [/\bcamps?\b/i, '🏕️'],
+  [/stage|theat|musical|broadway|symphony|orchestra|opera|ballet|melodrama|orpheum|roxy/i, '🎭'],
+  [/movie|cinema/i, '🍿'],
+  [/concert|music|\bband\b|bluegrass|rock night|cotillion/i, '🎵'],
+  [/comedy|loony bin|improv/i, '🎤'],
+  [/party|new year'?s eve|\bnye\b|countdown|rave|gatsby|celebration/i, '🥳'],
+  [/expo|convention|home show|bridal|century ii/i, '🎪'],
+  [/zoo|animal|wildlife|aquarium/i, '🦁'],
+  [/museum|science|exploration place|cosmosphere/i, '🏛️'],
+  [/library|book/i, '📚'],
+  [/class|ceramic|pottery|paint|candle/i, '🎨'],
+  [/\bspa\b|aesthetic|wellness|massage/i, '💆'],
+  [/hotel|staycation/i, '🏨'],
+  [/trampoline|sky zone|urban air|bounce|climb|jump|indoor|arcade/i, '🤸'],
+  [/day trip/i, '🚗'],
+  [/pharmac|walgreens|cvs/i, '💊'],
+  [/plant|flower|garden/i, '🪴'],
+  [/cloth|jewel|beauty|boutique/i, '💍'],
+  [/gear|maker|shirt/i, '🧢'],
+  [/home\b|decor/i, '🏠'],
+  [/cat caf/i, '🐱'],
+  [/food|restaurant|diner|dinner|brunch|lunch|breakfast|caf[eé]|grill|steak/i, '🍽️'],
+  [/coffee/i, '☕'],
+  [/brew|bloody|cocktail/i, '🍺'],
+  [/light|illumination|christmas|holiday|santa/i, '🎄'],
+  [/sport|game day/i, '🏟️'],
+];
+const kindOf = (text) => (KINDS.find(([re]) => re.test(text || '')) || [])[1];
+const pinFor = (it) => (ONE_KIND.has(SLUG) ? ICON : kindOf(it.name) || kindOf(it.section) || ICON);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const touch = window.matchMedia('(pointer: coarse)').matches;
@@ -203,7 +250,7 @@ async function load() {
   for (const group of groups.values()) {
     const first = group[0];
     const icon = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15],
-      html: `<div class="pin">${ICON}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
+      html: `<div class="pin">${pinFor(first)}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
     L.marker([first.lat, first.lng], { icon, title: first.name }).bindPopup(popup(group), { maxWidth: 260 })
       .on('popupopen', () => track('guide_map_pin_opened', { name: first.name, spots: group.length }))
       .addTo(map);

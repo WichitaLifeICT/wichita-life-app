@@ -69,12 +69,15 @@ export default function GuideScreen() {
         {guide ? (
           <View style={{ gap: Spacing.three }}>
             {guide.image_url ? <Image source={guide.image_url} style={styles.hero} contentFit="cover" /> : null}
-            <T variant="title">{guide.title}</T>
+            <T variant="heading">{guide.title}</T>
             {guide.summary ? <T>{guide.summary}</T> : null}
             {(pins.data ?? 0) >= 2 ? <GuideMap slug={guide.slug} /> : null}
             {guide.sections.map((s) => (
-              <View key={s.title} style={{ gap: Spacing.two }}>
-                <T variant="label">{s.title}</T>
+              <View key={s.title} style={{ gap: Spacing.two, marginTop: Spacing.two }}>
+                {/* Section names as headings, the size of "This weekend" on Today (owner, Dec 22). */}
+                <T variant="title" accessibilityRole="header">
+                  {s.title}
+                </T>
                 {s.intro ? <T variant="small">{s.intro}</T> : null}
                 {/* A section with no spots yet (like a style Wichita doesn't have): ask for one. */}
                 {s.items.length ? null : (
