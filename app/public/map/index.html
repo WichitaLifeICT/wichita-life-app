@@ -519,7 +519,9 @@ const miles = (k) => { const m = k * 0.621371; return m < 0.1 ? 'here' : `${m < 
 
 function directions(it) {
   const ios = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
-  return ios ? `https://maps.apple.com/?daddr=${it.lat},${it.lng}&q=${encodeURIComponent(it.venue || it.title)}`
+  // Coordinates only: with a name (q=) added, Apple Maps searched for the name and could land on a
+  // same-named place far away (a reader ended up in Oklahoma, Dec 2026).
+  return ios ? `https://maps.apple.com/?daddr=${it.lat},${it.lng}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lng}`;
 }
 function details(it) {
