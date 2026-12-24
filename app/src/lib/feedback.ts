@@ -88,9 +88,19 @@ export async function getMyFeedback(): Promise<MyFeedback[]> {
 }
 
 /** A Spotlight nomination goes to the same staff inbox as feedback, tagged as a nomination. */
-export function nominateSpotlight(input: { who: string; why: string; link?: string; contactEmail?: string }) {
-  const lines = [`Nominee: ${input.who.trim()}`];
+export function nominateSpotlight(input: {
+  who: string;
+  why: string;
+  link?: string;
+  /** Their favorite Wichita spots, for the "top picks" part of a Spotlight. */
+  picks?: string;
+  /** They're nominating themselves. */
+  self?: boolean;
+  contactEmail?: string;
+}) {
+  const lines = [`Nominee: ${input.who.trim()}${input.self ? ' (nominated themselves)' : ''}`];
   if (input.link?.trim()) lines.push(`Link: ${input.link.trim()}`);
   lines.push('', input.why.trim());
+  if (input.picks?.trim()) lines.push('', `Top Wichita picks: ${input.picks.trim()}`);
   return sendFeedback({ kind: 'spotlight', message: lines.join('\n'), contactEmail: input.contactEmail, screen: 'spotlight' });
 }

@@ -1,0 +1,62 @@
+{
+  "slug": "spotlight-hips-brent",
+  "title": "Spotlight: Brent of Hidden In Plain Sight",
+  "summary": "Brent runs Hidden In Plain Sight (HIPS), hiding treasure around Wichita and shining a light on local businesses that deserve to be seen. Here's where Brent's family loves to eat.",
+  "image_url": "https://app.wichitalifeict.com/press/spotlight-hips-brent.jpg?v=20261224",
+  "kind": "spotlight",
+  "checked": "2026-12-24: Brent's own words (sent to Wichita Life) for the intro and picks. HIPS's TikTok (@hiddeninplainsightusa) confirmed as the Wichita treasure-hunt account through search of its own posts; Instagram and Canva links the owner sent couldn't be opened from here, so Instagram isn't linked yet. Each restaurant's address and details checked on its own site via search (Redrock Canyon Grill, Sabor, Red Bird Sandwich Co., Meddy's location page; Astoria's own site astoriawichita.com and its delivery listings). \"Red Rock\" = Redrock Canyon Grill and \"Red Bird\" = Red Bird Sandwich Co., the Wichita places by those names.",
+  "sections": [
+    {
+      "title": "Meet Brent",
+      "intro": "Brent started Hidden In Plain Sight, HIPS for short, with one goal: “find the good around us and share it.” That looks like treasure hunts with clues posted online and real prizes hidden around Wichita, plus spotlights on local businesses that deserve more people walking through the door.",
+      "items": [
+        {
+          "name": "Hidden In Plain Sight on TikTok",
+          "note": "Clues for the next hunt and HIPS's business spotlights.",
+          "url": "https://www.tiktok.com/@hiddeninplainsightusa",
+          "link_label": "@hiddeninplainsightusa"
+        }
+      ]
+    },
+    {
+      "title": "Brent's family favorites",
+      "intro": "In no particular order, the Wichita restaurants Brent's family keeps going back to.",
+      "items": [
+        {
+          "name": "Redrock Canyon Grill",
+          "address": "1844 N Rock Rd, Wichita, KS 67206",
+          "note": "A Southwest-style grill at Bradley Fair with an open kitchen. The wood-fired rotisserie chicken is the one to get.",
+          "url": "https://www.redrockcanyongrill.com/locations/redrock-canyon-grill-wichita/",
+          "link_label": "Website"
+        },
+        {
+          "name": "Sabor Latin Bar & Grille",
+          "address": "309 N Mead St, Wichita, KS 67202",
+          "note": "Central and South American plates in Old Town Square: ceviche, churrasco steak and fresh-fruit mojitos.",
+          "url": "https://www.saborlatinwichita.com/",
+          "link_label": "Website"
+        },
+        {
+          "name": "Astoria Indian Grill",
+          "address": "3242 N Rock Rd, Suite 118, Wichita, KS 67226",
+          "note": "Food from all over India on North Rock Road, from biryani to tandoori and curries. Closed Mondays.",
+          "url": "https://astoriawichita.com/",
+          "link_label": "Website"
+        },
+        {
+          "name": "Red Bird Sandwich Co.",
+          "address": "6440 E Central Ave, Wichita, KS 67206",
+          "note": "Sandwiches named for birds (try the Scarlet Tanager) and a full bar on East Central. Closed Sundays.",
+          "url": "https://www.redbirdsandwichco.com/",
+          "link_label": "Website"
+        },
+        {
+          "name": "Meddy's",
+          "note": "Fresh Mediterranean, from shawarma to falafel, at six spots around Wichita.",
+          "url": "https://www.meddys.com/location/",
+          "link_label": "Locations"
+        }
+      ]
+    }
+  ]
+}

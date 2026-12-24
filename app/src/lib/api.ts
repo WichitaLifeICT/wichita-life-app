@@ -30,12 +30,28 @@ export async function getPosts(limit = 30): Promise<Post[]> {
 export async function getGuides(): Promise<Guide[]> {
   const { data, error } = await db()
     .from('guides')
-    .select('id, slug, title, summary, image_url, url, position, updated_at, source')
+    .select('id, slug, title, summary, image_url, url, position, updated_at, source, kind')
     // The app's own guides only; the website's guides stay on wichitalifeict.com.
     .eq('source', 'app')
     .eq('active', true)
     .eq('archived', false)
+    // Spotlights have their own spot under Explore → Spotlights.
+    .neq('kind', 'spotlight')
     .order('position');
+  if (error) throw error;
+  return data as Guide[];
+}
+
+/** Spotlights: Wichitans, businesses and groups with their favorite places, newest first. */
+export async function getSpotlights(): Promise<Guide[]> {
+  const { data, error } = await db()
+    .from('guides')
+    .select('id, slug, title, summary, image_url, url, position, updated_at, source, kind')
+    .eq('source', 'app')
+    .eq('kind', 'spotlight')
+    .eq('active', true)
+    .eq('archived', false)
+    .order('published_at', { ascending: false });
   if (error) throw error;
   return data as Guide[];
 }
@@ -44,7 +60,7 @@ export async function getGuides(): Promise<Guide[]> {
 export async function getGuide(slug: string): Promise<GuideWithSections | null> {
   const { data, error } = await db()
     .from('guides')
-    .select('id, slug, title, summary, image_url, url, position, updated_at, source, sections')
+    .select('id, slug, title, summary, image_url, url, position, updated_at, source, kind, sections')
     .eq('slug', slug)
     .eq('source', 'app')
     .eq('active', true)

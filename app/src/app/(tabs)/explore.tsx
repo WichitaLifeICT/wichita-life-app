@@ -25,7 +25,7 @@ import { Brand, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTrack } from '@/lib/analytics';
-import { getGuides, getJobs, getPosts, getShopProducts } from '@/lib/api';
+import { getGuides, getJobs, getPosts, getShopProducts, getSpotlights } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { shortDay } from '@/lib/format';
 import { openLink, openStory } from '@/lib/links';
@@ -74,13 +74,15 @@ export default function ExploreScreen() {
   const userId = session?.user.id;
   const q = useQuery(async () => {
     // The shop and jobs rows are a bonus: if they can't load, the rest of Explore still does.
-    const [posts, guides, shop, jobs] = await Promise.all([
+    const [posts, guides, shop, jobs, spotlights] = await Promise.all([
       getPosts(150),
       getGuides(),
       getShopProducts().catch((): ShopProduct[] => []),
       getJobs(3).catch((): Job[] => []),
+      // Spotlight pages (guides with kind 'spotlight'); none on a server that doesn't have them yet.
+      getSpotlights().catch((): Guide[] => []),
     ]);
-    return { posts, guides, shop, jobs };
+    return { posts, guides, shop, jobs, spotlights };
   }, [], { cacheKey: 'explore' });
   const shop = q.data?.shop ?? [];
   const openShop = (product?: ShopProduct) => {
@@ -107,8 +109,8 @@ export default function ExploreScreen() {
       openLink('https://wichitalife.beehiiv.com/subscribe');
     }
   };
-  const openGuide = (g: Guide) => {
-    track('guide_opened', { slug: g.slug });
+  const openGuide = (g: Guide, from?: 'spotlight') => {
+    track('guide_opened', { slug: g.slug, ...(from ? { from } : {}) });
     if (g.source === 'app') router.push(`/guide/${g.slug}`);
     else openLink(g.url);
   };
@@ -205,24 +207,44 @@ export default function ExploreScreen() {
         </ChipRow>
 
         {filter === 'spotlight' ? (
-          <Sticker color={Brand.navy} shadow={Brand.orange}>
-            <T variant="title" color={Brand.white}>
-              {posts.length ? 'Know someone we should feature?' : 'Spotlights are coming'}
-            </T>
-            <T color="#EAF0FA">
-              {posts.length
-                ? 'Nominate a Wichitan, small business, or group doing something great. You can nominate yourself, too.'
-                : 'Stories about the Wichitans, small businesses, and groups that make this city great. Know someone we should feature? Tell us about them.'}
-            </T>
-            <Button
-              tone="orange"
-              label="Nominate someone"
-              onPress={() => {
-                track('spotlight_nominate_opened', { from: 'explore' });
-                router.push('/nominate');
-              }}
-            />
-          </Sticker>
+          <View style={{ gap: Spacing.two + 2 }}>
+            {/* Spotlight pages: a Wichitan, business or group and their favorite places. */}
+            {(q.data?.spotlights ?? []).map((g) => (
+              <PressableCard key={g.id} accessibilityRole="link" onPress={() => openGuide(g, 'spotlight')} style={styles.guideListCard}>
+                {g.image_url ? <Image source={g.image_url} style={styles.guideThumb} contentFit="cover" /> : null}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <T variant="label" color={Brand.orange}>
+                    Spotlight
+                  </T>
+                  <T variant="title" style={{ fontSize: 16, lineHeight: 21 }}>
+                    {g.title}
+                  </T>
+                  {g.summary ? (
+                    <T variant="small" numberOfLines={2}>
+                      {g.summary}
+                    </T>
+                  ) : null}
+                </View>
+              </PressableCard>
+            ))}
+            <Sticker color={Brand.navy} shadow={Brand.orange}>
+              <T variant="title" color={Brand.white}>
+                Be our next Spotlight
+              </T>
+              <T color="#EAF0FA">
+                We feature Wichitans, small businesses and groups doing good, along with their favorite local spots.
+                Nominate yourself or someone you know.
+              </T>
+              <Button
+                tone="orange"
+                label="Nominate yourself or someone else"
+                onPress={() => {
+                  track('spotlight_nominate_opened', { from: 'explore' });
+                  router.push('/nominate');
+                }}
+              />
+            </Sticker>
+          </View>
         ) : null}
 
         <LoadState

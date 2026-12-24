@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GuideMap } from '@/components/guide-map';
 import { Button, Card, ClosePill, LoadState, Screen, T } from '@/components/ui';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -28,6 +28,8 @@ export default function GuideScreen() {
   const track = useTrack();
   const q = useQuery(() => getGuide(slug), [slug]);
   const guide = q.data;
+  // A Spotlight (a person, business or group and their picks) ends with a way to nominate the next one.
+  const spotlight = guide?.kind === 'spotlight';
   // The map at the top, when at least two of its spots have a pin.
   const pins = useQuery(() => getGuideMapCount(slug), [slug]);
   useWebTitle(guide?.title);
@@ -69,6 +71,11 @@ export default function GuideScreen() {
         {guide ? (
           <View style={{ gap: Spacing.three }}>
             {guide.image_url ? <Image source={guide.image_url} style={styles.hero} contentFit="cover" /> : null}
+            {spotlight ? (
+              <T variant="label" color={Brand.orange}>
+                Wichita Life Spotlight
+              </T>
+            ) : null}
             <T variant="heading">{guide.title}</T>
             {guide.summary ? <T>{guide.summary}</T> : null}
             {(pins.data ?? 0) >= 2 ? <GuideMap slug={guide.slug} /> : null}
@@ -110,11 +117,29 @@ export default function GuideScreen() {
                 ))}
               </View>
             ))}
-            <Card style={{ gap: Spacing.two }}>
-              <T variant="cardTitle">What did we miss?</T>
-              <T variant="small">Know a spot that belongs in this guide? Tell us and we’ll check it out.</T>
-              <Button tone="navy" label="Tell us what we missed" onPress={() => suggest()} />
-            </Card>
+            {spotlight ? (
+              <Card style={{ gap: Spacing.two }}>
+                <T variant="cardTitle">Be our next Spotlight</T>
+                <T variant="small">
+                  Know a Wichitan, business or group doing good, or are you one? Nominate yourself or someone else, and
+                  tell us their favorite local spots.
+                </T>
+                <Button
+                  tone="navy"
+                  label="Nominate yourself or someone else"
+                  onPress={() => {
+                    track('spotlight_nominate_opened', { from: `spotlight:${slug}` });
+                    router.push('/nominate');
+                  }}
+                />
+              </Card>
+            ) : (
+              <Card style={{ gap: Spacing.two }}>
+                <T variant="cardTitle">What did we miss?</T>
+                <T variant="small">Know a spot that belongs in this guide? Tell us and we’ll check it out.</T>
+                <Button tone="navy" label="Tell us what we missed" onPress={() => suggest()} />
+              </Card>
+            )}
           </View>
         ) : null}
       </Screen>

@@ -71,7 +71,8 @@ export type AnalyticsEvents = {
   inbox_opened: { unread: number };
   /** Tapped a notification on the Notifications screen. */
   inbox_opened_item: { job: string };
-  guide_opened: { slug: string };
+  /** from: 'spotlight' when opened from Explore → Spotlights. */
+  guide_opened: { slug: string; from?: 'spotlight' };
   /** Tapped a place's link inside an app guide (for telling businesses how many people we sent). */
   guide_link_opened: { slug: string; name: string };
   /** Tapped "What did we miss?" on a guide (or "Know one?" on an empty section of it). */
@@ -176,7 +177,8 @@ export type AnalyticsEvents = {
   /** Replied to a Wichita Life notification that takes replies (the reply goes to staff only). */
   push_replied: { push: string };
   spotlight_nominate_opened: { from: string };
-  spotlight_nominated: { signed_in: boolean };
+  /** self: nominated themselves; picks: shared the nominee's favorite spots. */
+  spotlight_nominated: { signed_in: boolean; self?: boolean; picks?: boolean };
   poll_voted: { poll_id: string; changed: boolean; daily?: boolean };
   poll_suggested: { poll_id: string };
   /** list: 'new' to the newsletter list, 'rejoined' after unsubscribing, or 'already' subscribed (no change). */

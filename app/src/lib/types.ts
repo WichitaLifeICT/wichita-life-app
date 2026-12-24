@@ -162,6 +162,8 @@ export type Guide = {
   updated_at: string | null;
   /** 'site' guides open on wichitalifeict.com; 'app' guides are read in the app (/guide/[slug]). */
   source: 'site' | 'app';
+  /** 'spotlight': a person, business or group and their picks (Explore → Spotlights). Missing on older servers. */
+  kind?: 'guide' | 'spotlight';
 };
 
 /** One place in an app guide. */

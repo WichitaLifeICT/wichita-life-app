@@ -51,7 +51,9 @@ Acquisition → Campaigns, once `APPLE_PROVIDER_TOKEN` is filled in) and the Pla
 | `app_bar_closed` | Closes the website's "Get the free app" bar (computers; hidden for 30 days) | — |
 | `story_opened` | Opens a Wichita Life post | `post_id`, `kind`, `from` |
 | `news_opened` | Opens a local news headline | `source`, `url` |
-| `guide_opened` | Opens a local guide | `slug` |
+| `guide_opened` | Opens a local guide or a Spotlight page | `slug`, `from` (`spotlight` when opened from Explore → Spotlights, from Dec 24, 2026) |
+| `spotlight_nominate_opened` | Opens the Nominate form | `from` (`explore`, or `spotlight:<slug>` from the bottom of a Spotlight page) |
+| `spotlight_nominated` | Sends a Spotlight nomination | `signed_in`, `self` (nominated themselves), `picks` (shared favorite spots); the last two from Dec 24, 2026 |
 | `guide_link_opened` | Taps a place's link inside a guide written for the app (e.g. the experience gift guide) | `slug`, `name` (the place) |
 | `spot_saved` | Saves (or un-saves) a restaurant or thing to do with ♡ Save (picker cards and the Saved spots list) | `kind` (place, activity), `id`, `name`, `saved`, `from` |
 | `game_opened` | Opens a game (`from: link` is a shared mini golf or pinball link that opened the app) | `game`, `from` |
