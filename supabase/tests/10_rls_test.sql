@@ -2548,4 +2548,82 @@ do $$ begin
 end $$;
 reset role;
 
+-- Business directory (private beta): hidden from the public, and from members who aren't beta testers, until
+-- directory_settings.live; members can't make themselves testers; directory-only businesses never show in Explore.
+reset role;
+insert into public.places (id, name, kind, status, source, lat, lng, address) values
+  ('dddddddd-0000-0000-0000-000000000001', 'Test Boutique', 'business', 'listed', 'staff', 37.6890, -97.3280, null),
+  ('dddddddd-0000-0000-0000-000000000002', 'Test Boutique', 'business', 'listed', 'staff', 37.7140, -97.1360, '100 Main St, Andover'),
+  ('dddddddd-0000-0000-0000-000000000003', 'Far East Shop', 'business', 'listed', 'staff', 37.6900, -97.2100, null),
+  ('dddddddd-0000-0000-0000-000000000004', 'Test Café', 'cafe', 'active', 'staff', 37.6850, -97.3500, '900 W Douglas Ave, Wichita');
+do $$ begin
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000001') <> 'old-town'
+    then raise exception 'pin in Old Town not assigned to Old Town'; end if;
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000002') <> 'andover'
+    then raise exception 'Andover address not assigned to Andover'; end if;
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000003') <> 'east-wichita'
+    then raise exception 'east-side pin not in East Wichita'; end if;
+  if (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000001') <> 'test-boutique'
+    or (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000002') <> 'test-boutique-andover'
+    then raise exception 'second location of a name didn''t get its neighborhood in its slug'; end if;
+  if (select c.slug from public.places p join public.directory_categories c on c.id = p.directory_category_id where p.id = 'dddddddd-0000-0000-0000-000000000004') <> 'coffee-shops'
+    then raise exception 'new café not filed under Coffee Shops'; end if;
+end $$;
+-- Featured only when claimed + a featured plan + paid or comped; staff can force it either way.
+update public.places set claim_status = 'claimed', plan = 'featured_monthly', payment_status = 'comped'
+  where id = 'dddddddd-0000-0000-0000-000000000001';
+do $$ begin
+  if not (select is_featured from public.places where id = 'dddddddd-0000-0000-0000-000000000001') then raise exception 'comped Featured listing not featured'; end if;
+end $$;
+update public.places set featured_override = false where id = 'dddddddd-0000-0000-0000-000000000001';
+do $$ begin
+  if (select is_featured from public.places where id = 'dddddddd-0000-0000-0000-000000000001') then raise exception 'staff override didn''t turn Featured off'; end if;
+end $$;
+update public.places set featured_override = null, payment_status = 'pending_manual' where id = 'dddddddd-0000-0000-0000-000000000001';
+do $$ begin
+  if (select is_featured from public.places where id = 'dddddddd-0000-0000-0000-000000000001') then raise exception 'unpaid listing featured'; end if;
+end $$;
+
+set role anon;
+do $$ begin
+  if exists (select 1 from public.neighborhoods) or exists (select 1 from public.directory_categories) then raise exception 'directory visible before launch'; end if;
+  if exists (select 1 from public.places where status = 'listed') then raise exception 'directory-only business visible to the public'; end if;
+  if (public.directory_status() ->> 'open')::boolean then raise exception 'directory open to the public before launch'; end if;
+  begin
+    update public.directory_settings set live = true;
+    if exists (select 1 from public.directory_settings where live) then raise exception 'anon switched the directory on'; end if;
+  exception when insufficient_privilege then null; end;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if exists (select 1 from public.neighborhoods) then raise exception 'directory visible to a member before launch'; end if;
+  update public.profiles set beta_tester = true where id = auth.uid();
+  raise exception 'member made themselves a beta tester';
+exception
+  when insufficient_privilege then null;
+  when check_violation then null;
+end $$;
+reset role;
+do $$ begin
+  if (select beta_tester from public.profiles where id = '22222222-2222-2222-2222-222222222222') then raise exception 'member is a beta tester'; end if;
+end $$;
+update public.profiles set beta_tester = true where id = '22222222-2222-2222-2222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if not exists (select 1 from public.neighborhoods) then raise exception 'beta tester can''t see the directory'; end if;
+  if not (public.directory_status() ->> 'open')::boolean then raise exception 'directory closed to a beta tester'; end if;
+end $$;
+reset role;
+update public.profiles set beta_tester = false where id = '22222222-2222-2222-2222-222222222222';
+update public.directory_settings set live = true;
+set role anon;
+do $$ begin
+  if not exists (select 1 from public.neighborhoods) then raise exception 'directory hidden after launch'; end if;
+end $$;
+reset role;
+update public.directory_settings set live = false;
+delete from public.places where id::text like 'dddddddd-%';
+
 select 'all security tests passed' as result;
