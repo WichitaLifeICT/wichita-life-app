@@ -2555,7 +2555,9 @@ insert into public.places (id, name, kind, status, source, lat, lng, address) va
   ('dddddddd-0000-0000-0000-000000000001', 'Test Boutique', 'business', 'listed', 'staff', 37.6890, -97.3280, null),
   ('dddddddd-0000-0000-0000-000000000002', 'Test Boutique', 'business', 'listed', 'staff', 37.7140, -97.1360, '100 Main St, Andover'),
   ('dddddddd-0000-0000-0000-000000000003', 'Far East Shop', 'business', 'listed', 'staff', 37.6900, -97.2100, null),
-  ('dddddddd-0000-0000-0000-000000000004', 'Test Café', 'cafe', 'active', 'staff', 37.6850, -97.3500, '900 W Douglas Ave, Wichita');
+  ('dddddddd-0000-0000-0000-000000000004', 'Test Café', 'cafe', 'active', 'staff', 37.6850, -97.3500, '900 W Douglas Ave, Wichita'),
+  ('dddddddd-0000-0000-0000-000000000005', 'Harry St Shop', 'business', 'listed', 'staff', 37.6600, -97.4000, '3000 W Harry St, Wichita, KS 67213'),
+  ('dddddddd-0000-0000-0000-000000000006', 'No Pin Shop', 'business', 'listed', 'staff', null, null, '1 Somewhere St, Wichita, KS 67213');
 do $$ begin
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000001') <> 'old-town'
     then raise exception 'pin in Old Town not assigned to Old Town'; end if;
@@ -2563,6 +2565,11 @@ do $$ begin
     then raise exception 'Andover address not assigned to Andover'; end if;
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000003') <> 'east-wichita'
     then raise exception 'east-side pin not in East Wichita'; end if;
+  -- A district's ZIP only places businesses without a pin (67213 reaches far beyond Delano).
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000005') <> 'west-wichita'
+    then raise exception 'pin outside Delano went to Delano by ZIP'; end if;
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000006') <> 'delano'
+    then raise exception 'unpinned 67213 address not placed in Delano'; end if;
   if (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000001') <> 'test-boutique'
     or (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000002') <> 'test-boutique-andover'
     then raise exception 'second location of a name didn''t get its neighborhood in its slug'; end if;
