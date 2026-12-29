@@ -85,7 +85,8 @@ export default function GuideScreen() {
                 <T variant="title" accessibilityRole="header">
                   {s.title}
                 </T>
-                {s.intro ? <T variant="small">{s.intro}</T> : null}
+                {/* A Spotlight's intros are the person's story, so they read at full size (owner, Dec 29). */}
+                {s.intro ? <T variant={spotlight ? 'body' : 'small'}>{s.intro}</T> : null}
                 {/* A section with no spots yet (like a style Wichita doesn't have): ask for one. */}
                 {s.items.length ? null : (
                   <View style={{ flexDirection: 'row' }}>

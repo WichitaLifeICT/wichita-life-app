@@ -39,7 +39,7 @@ const COVERS = [
   {
     file: 'spotlight-hips-brent', theme: 'spotlight', brand: 'Wichita Life Spotlight',
     title: ['Brent of Hidden', 'In Plain Sight'], sub: 'Treasure hunts, local shout-outs and Brent’s family favorites',
-    emoji: ['🔎', '🍽️'], photo: null,
+    emoji: ['🔎', '🍽️'], photo: 'people/hips-ks.jpg', zoom: 1.12, // the logo is a circle on black: fill the frame with it
   },
 ];
 
@@ -51,7 +51,7 @@ function page(c) {
   const t = THEMES[c.theme];
   const photo = c.photo && fs.existsSync(path.join(PRESS, c.photo)) ? `file://${path.join(PRESS, c.photo)}` : null;
   const art = photo
-    ? `<div class="photo" style="background-image:url('${photo}')"></div>`
+    ? `<div class="photo" style="background-image:url('${photo}');background-size:${c.zoom ? `${c.zoom * 100}%` : 'cover'}"></div>`
     : `<div class="e">${c.emoji.map(esc).join('<br>')}</div>`;
   return `<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:P;src:url(file://${FONTS}/poppins/700Bold/Poppins_700Bold.ttf);font-weight:700}
