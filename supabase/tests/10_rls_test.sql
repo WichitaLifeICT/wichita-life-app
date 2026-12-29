@@ -2557,7 +2557,10 @@ insert into public.places (id, name, kind, status, source, lat, lng, address) va
   ('dddddddd-0000-0000-0000-000000000003', 'Far East Shop', 'business', 'listed', 'staff', 37.6900, -97.2100, null),
   ('dddddddd-0000-0000-0000-000000000004', 'Test Café', 'cafe', 'active', 'staff', 37.6850, -97.3500, '900 W Douglas Ave, Wichita'),
   ('dddddddd-0000-0000-0000-000000000005', 'Harry St Shop', 'business', 'listed', 'staff', 37.6600, -97.4000, '3000 W Harry St, Wichita, KS 67213'),
-  ('dddddddd-0000-0000-0000-000000000006', 'No Pin Shop', 'business', 'listed', 'staff', null, null, '1 Somewhere St, Wichita, KS 67213');
+  ('dddddddd-0000-0000-0000-000000000006', 'No Pin Shop', 'business', 'listed', 'staff', null, null, '1 Somewhere St, Wichita, KS 67213'),
+  ('dddddddd-0000-0000-0000-000000000007', 'Maize Rd Shop', 'business', 'listed', 'staff', 37.7230, -97.4620, '2835 N Maize Rd, Wichita, KS 67205'),
+  ('dddddddd-0000-0000-0000-000000000008', 'The Twin Spot', 'business', 'listed', 'staff', 37.7000, -97.2500, null),
+  ('dddddddd-0000-0000-0000-000000000009', 'Twin Spot', 'business', 'listed', 'osm', 37.7002, -97.2501, null);
 do $$ begin
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000001') <> 'old-town'
     then raise exception 'pin in Old Town not assigned to Old Town'; end if;
@@ -2565,6 +2568,11 @@ do $$ begin
     then raise exception 'Andover address not assigned to Andover'; end if;
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000003') <> 'east-wichita'
     then raise exception 'east-side pin not in East Wichita'; end if;
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000007') <> 'west-wichita'
+    then raise exception 'a Maize Rd address in Wichita went to the town of Maize'; end if;
+  if not (select directory_visible from public.places where id = 'dddddddd-0000-0000-0000-000000000008')
+    or (select directory_visible from public.places where id = 'dddddddd-0000-0000-0000-000000000009')
+    then raise exception 'an imported second copy of a place shows in the directory'; end if;
   -- A district's ZIP only places businesses without a pin (67213 reaches far beyond Delano).
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000005') <> 'west-wichita'
     then raise exception 'pin outside Delano went to Delano by ZIP'; end if;
