@@ -3,7 +3,7 @@
   "title": "New Year's Eve in Wichita (2026)",
   "summary": "Where to ring in 2027 in Wichita: countdown parties, live music, comedy, Thunder hockey, family Noon Year's Eve events and New Year's Day plans.",
   "image_url": "https://app.wichitalifeict.com/press/new-years-eve-2026.jpg?v=20261224",
-  "checked": "checked 2026-12-14, updated 2026-12-22: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets, the library calendar and Festive ICT block automated checks; their facts come from search snippets of their own pages, ticket listings and our calendar). Added Dec 22: The Great Gatsby Champagne Party (date, time and price from its ticket listings, address from Brick & Mortar's own site), Topgolf (now on its own page) and The Ninth Floor (its own event page). Left out: Dave & Buster's (no Wichita listing), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages). No public NYE fireworks found.",
+  "checked": "checked 2026-12-14, updated 2026-12-22: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets, the library calendar and Festive ICT block automated checks; their facts come from search snippets of their own pages, ticket listings and our calendar). Added Dec 22: The Great Gatsby Champagne Party (date, time and price from its ticket listings, address from Brick & Mortar's own site), Topgolf (now on its own page) and The Ninth Floor (its own event page). Left out: Dave & Buster's (no Wichita listing), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages). No public NYE fireworks found. Updated 2026-12-29 (owner's list plus a search for more): GROW, Mosley Street Melodrama, Lucky Strike/Bowlero, Museum of World Treasures, Exploration Place, Next Stop Comedy and River City's Miracle dates checked on their own pages; Club Rodeo and the bar crawl from their organizers' Eventbrite listings; The Rusty Nail, Dockum, Mortdecai's, Jerry's and The Night A'Fore aren't on the venues' own sites, so each was matched across Visit Wichita and a second listing (Mortdecai's also in our calendar, posted by the venue), linked to the venue's own page. Tinsel Town runs to Jan. 3 on Nortons' page. Left out: Walker's (no New Year's show on its ticket site), Dave & Buster's and Dreamers (ticket pages couldn't be opened), Candle Club (members only).",
   "show_until": "2027-01-01",
   "sections": [
     {
@@ -58,6 +58,41 @@
           "address": "923 E 1st St N, Wichita, KS 67202",
           "url": "https://mortswichita.com/wichita-mort-s-martini-and-cigar-bar-events",
           "link_label": "Events"
+        },
+        {
+          "name": "Studio 54 Glitz & Glam Party · The Rusty Nail",
+          "note": "Sequins encouraged: a selfie wall and DJ WooZ on the dance floor from 9pm. No cover; 21+.",
+          "address": "1155 S Washington Ave, Wichita, KS",
+          "url": "https://www.facebook.com/therustynailict/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Flight Night NYE: Destination 2027 · Dockum",
+          "note": "The speakeasy under the Ambassador Hotel goes Roaring '20s from 6pm: live music, specialty cocktails, a special menu and a captain's toast at midnight. Reservations required and '20s attire encouraged. Password: clear for takeoff.",
+          "address": "104 S Broadway, Wichita, KS 67202",
+          "url": "https://www.dockum.com/",
+          "link_label": "Reserve"
+        },
+        {
+          "name": "New Year's Eve at Club Rodeo",
+          "note": "A Gatsby-themed night at the south-side nightclub, 7pm to 2am, with a balloon drop and cash giveaways at midnight. 18+ to get in, 21+ to drink.",
+          "address": "3426 E MacArthur Rd, Wichita, KS",
+          "url": "https://www.eventbrite.com/e/new-years-eve-at-club-rodeo-wichita-tickets-2007725866112",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "Ball Drop bowling · Lucky Strike or Bowlero Northrock",
+          "note": "Four hours of unlimited bowling on your own lanes, 9pm to 1am, with party food and a midnight toast for 21+. Same package at Bowlero Northrock (3232 N Rock Rd). Bookings close at 6pm on Dec. 31.",
+          "address": "11413 E 13th St N, Wichita, KS",
+          "url": "https://www.luckystrikeent.com/location/lucky-strike-wichita/nye",
+          "link_label": "Book"
+        },
+        {
+          "name": "Wichita New Year's Eve Bar Crawl",
+          "note": "A wristband crawl through downtown bars with drink specials, starting with check-in at Tor Brewing from 6pm. 21+.",
+          "address": "222 S Commerce St, Wichita, KS 67202",
+          "url": "https://www.eventbrite.com/e/wichita-new-years-eve-bar-crawl-2027-tickets-2004010158330",
+          "link_label": "Tickets"
         }
       ]
     },
@@ -84,6 +119,41 @@
           "address": "8406 W Central Ave, Wichita, KS 67212",
           "url": "https://wichita.loonybincomedy.com/ComicInfo/bf89a811-3387-44c7-81ae-15a4216a4fed/bb17db1f-8d39-434b-87b2-479fa2d2ffa3/New_Year_s_Eve/Wichita_Loony_Bin",
           "link_label": "Tickets"
+        },
+        {
+          "name": "New Year's Eve Spectacular · Mosley Street Melodrama",
+          "note": "Dinner theater looking back at the best of the 2026 season: plated dinner from 6:15pm, show at 8pm, done by about 10pm so you can head somewhere else for midnight. $140 a couple, with dessert, sparkling wine and party favors.",
+          "address": "234 N Mosley St, Wichita, KS 67202",
+          "url": "https://www.mosleystreet.com/specialevents",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "New Year's Eve Comedy · Artichoke Sandwichbar East",
+          "note": "Next Stop Comedy brings a stand-up lineup at 8pm (doors 6:30), then a DJ. Early-bird tickets $37.",
+          "address": "2959 N Rock Rd, Wichita, KS 67226",
+          "url": "https://www.nextstopcomedy.com/events/artichoke-sandwichbar-east-2026-12-31",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "Scaren Karen · Mortdecai's Tavern & Eatery",
+          "note": "The east-side bar's New Year's Eve party with '70s-to-early-'90s rock from Scaren Karen at 9pm.",
+          "address": "330 S Greenwich Rd, Wichita, KS",
+          "url": "https://www.facebook.com/mortdecais/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "Suite 68 · Jerry's Bar & Grill",
+          "note": "West Wichita's dance bar rings in 2027 with Suite 68 playing Top 40 and dance hits from 9pm.",
+          "address": "630 N Robin Rd, Wichita, KS 67212",
+          "url": "https://www.facebook.com/JerrysBarandGrill/",
+          "link_label": "Facebook"
+        },
+        {
+          "name": "The Night A'Fore · Artichoke Sandwichbar East",
+          "note": "Get a head start on Wednesday, Dec. 30: Celtic band Knocknasheega's yearly Scottish send-off to the old year. Check the band's page for the time.",
+          "address": "2959 N Rock Rd, Wichita, KS 67226",
+          "url": "https://knocknasheega.com/",
+          "link_label": "Band's site"
         }
       ]
     },
@@ -91,6 +161,20 @@
       "title": "Family-friendly & early",
       "intro": "Count down at noon and still make bedtime.",
       "items": [
+        {
+          "name": "Little Explorers: New Year's Noise Maker · Museum of World Treasures",
+          "note": "A quiet 9–10am session for ages 2–5 and their grown-ups: make a noisemaker, hear a story and explore the museum. Kids 5 and under free, everyone else $7.",
+          "address": "835 E 1st St N, Wichita, KS 67202",
+          "url": "https://worldtreasures.org/events/calendar/little-explorers-new-years-noise-maker",
+          "link_label": "Details"
+        },
+        {
+          "name": "Daytime & Sunset Bash · Lucky Strike or Bowlero Northrock",
+          "note": "Two hours of unlimited bowling and kid-friendly food: noon–2pm, 2:30–4:30pm or 5:30–7:30pm. Book online up to three hours ahead.",
+          "address": "11413 E 13th St N, Wichita, KS",
+          "url": "https://www.luckystrikeent.com/location/lucky-strike-wichita/nye",
+          "link_label": "Book"
+        },
         {
           "name": "Noon Year's Eve Kids Balloon Drop · Chicken N Pickle",
           "note": "A noon countdown and balloon drop on the indoor rooftop for kids 12 and under, 11:30am–1pm. $10 per child, kids' meal included.",
@@ -148,6 +232,17 @@
       ]
     },
     {
+      "title": "Last call for holiday pop-ups",
+      "items": [
+        {
+          "name": "Holiday pop-up bars' last night",
+          "note": "Miracle on Mosley Street at River City Brewing and Sparky's at Larcher's Market close for the season on New Year's Eve. Tinsel Town at Nortons keeps going through Jan. 3.",
+          "url": "https://app.wichitalifeict.com/guide/holiday-pop-up-bars",
+          "link_label": "Pop-up bar guide"
+        }
+      ]
+    },
+    {
       "title": "New Year's Day",
       "intro": "Friday, Jan. 1.",
       "items": [
@@ -171,6 +266,27 @@
           "address": "5555 W Zoo Blvd, Wichita, KS 67212",
           "url": "https://scz.org/faq",
           "link_label": "Hours"
+        },
+        {
+          "name": "New Year's Day at GROW",
+          "note": "Walk in noon to 8pm: an '80s movie cocktail flight (three half-size drinks, $24.50), $10 vision boards, and free coloring and crafts for kids.",
+          "address": "320 S Market St, Wichita, KS 67202",
+          "url": "https://growplantbar.com/events",
+          "link_label": "Details"
+        },
+        {
+          "name": "New Year's Day Bash · Lucky Strike or Bowlero Northrock",
+          "note": "Two hours of unlimited bowling with shoes, a special menu and soda, from 11am.",
+          "address": "11413 E 13th St N, Wichita, KS",
+          "url": "https://www.luckystrikeent.com/location/lucky-strike-wichita/nye",
+          "link_label": "Book"
+        },
+        {
+          "name": "Exploration Place",
+          "note": "The science center is open New Year's Eve and New Year's Day, 10am–5pm.",
+          "address": "300 N McLean Blvd, Wichita, KS 67203",
+          "url": "https://exploration.org/",
+          "link_label": "Website"
         }
       ]
     }
