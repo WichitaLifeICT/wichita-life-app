@@ -47,17 +47,20 @@ Deno.serve(async (req) => {
   if (rows.length < 100) return json({ error: `Only ${rows.length} places came back; not updating` }, 502);
 
   const db = adminClient();
-  const { data: existing, error: readErr } = await db.from('places').select('osm_id, name, chain, lat, lng');
+  const { data: all, error: readErr } = await db.from('places').select('osm_id, name, chain, lat, lng, kind');
   if (readErr) return json({ error: readErr.message }, 500);
-  const known = new Set((existing ?? []).filter((r) => r.osm_id).map((r) => r.osm_id));
+  // Every OpenStreetMap id on the list (so nothing is added twice), but only food places for the rest:
+  // the directory's shops and services (kind 'business', from sync-directory) are left alone.
+  const known = new Set((all ?? []).filter((r) => r.osm_id).map((r) => r.osm_id));
+  const existing = (all ?? []).filter((r) => r.kind !== 'business');
   // Names staff already marked local (Wichita-born chains like Spangles) stay local at new locations too.
-  const local = new Set((existing ?? []).filter((r) => !r.chain).map((r) => r.name.toLowerCase()));
+  const local = new Set(existing.filter((r) => !r.chain).map((r) => r.name.toLowerCase()));
   const chains = chainNames(rows);
   const now = new Date().toISOString();
 
   const mapDetails = ({ branded: _b, ...r }: (typeof rows)[number]) => ({ ...r, synced_at: now });
   // Places already on the list (any status) and the new ones so far, to catch the same restaurant twice.
-  const spots = [...(existing ?? [])];
+  const spots = [...existing];
   const fresh = rows
     .filter((r) => !known.has(r.osm_id))
     // National chains start hidden: the app is for local spots. Staff can show one in Staff tools → Places.
@@ -65,7 +68,7 @@ Deno.serve(async (req) => {
     .map((r) => {
       const chain = !local.has(r.name.toLowerCase()) && (r.branded || chains.has(r.name.toLowerCase()));
       const twin = spots.some((s) => sameSpot(s, r));
-      spots.push({ osm_id: r.osm_id, name: r.name, chain, lat: r.lat, lng: r.lng });
+      spots.push({ osm_id: r.osm_id, name: r.name, chain, lat: r.lat, lng: r.lng, kind: r.kind });
       return { ...mapDetails(r), chain, status: chain || twin ? 'hidden' : 'active', source: 'osm' };
     });
   const updates = rows.filter((r) => known.has(r.osm_id)).map(mapDetails);
@@ -81,6 +84,6 @@ Deno.serve(async (req) => {
 
   // Places that dropped off the map may have closed. Don't hide them automatically; report the count.
   const seen = new Set(rows.map((r) => r.osm_id));
-  const gone = [...known].filter((id) => !seen.has(id)).length;
+  const gone = existing.filter((r) => r.osm_id && !seen.has(r.osm_id)).length;
   return json({ places: rows.length, added: fresh.length, updated: updates.length, missing_from_map: gone });
 });

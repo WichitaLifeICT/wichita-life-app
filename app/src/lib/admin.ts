@@ -713,6 +713,8 @@ export async function getAdminPlaces(): Promise<Place[]> {
       await db()
         .from('places')
         .select('id, name, kind, cuisine, categories, address, website, phone, opening_hours, chain, status, local_pick, note, source')
+        // Restaurants only: the directory's shops and services (kind 'business') get their own staff screen.
+        .neq('kind', 'business')
         .order('name')
         .range(from, from + 999),
     ) as Place[];
