@@ -14,7 +14,8 @@ import { type DirCard, type DirHome, listDirectory } from '@/lib/directory';
 export function BusinessRow({ b, from }: { b: DirCard; from: string }) {
   const theme = useTheme();
   const track = useTrack();
-  const where = [b.category, b.neighborhood].filter(Boolean).join(' · ');
+  // A bank with branches shows how many locations instead of one branch's neighborhood.
+  const where = [b.category, b.locations ? `${b.locations} locations` : b.neighborhood].filter(Boolean).join(' · ');
   return (
     <PressableCard
       accessibilityRole="link"
@@ -42,7 +43,7 @@ export function BusinessRow({ b, from }: { b: DirCard; from: string }) {
           <T variant="small" numberOfLines={2} style={{ color: theme.text }}>
             {b.blurb}
           </T>
-        ) : b.address ? (
+        ) : b.address && !b.locations ? (
           <T variant="small" numberOfLines={1}>
             {b.address}
           </T>
@@ -101,8 +102,11 @@ export function BetaNote({ live }: { live: boolean }) {
   );
 }
 
-/** The sticker at the end of directory pages: "Own a business here? Featured from $29/mo", or "Is this your business?". */
-export function GetFeatured({ price, from, name }: { price?: number | null; from: string; name?: string }) {
+/**
+ * The sticker at the end of directory pages: "Own a Wichita business? Claim your listing", or "Is this your business?".
+ * Claiming is free for now (Featured pricing is hidden until it launches).
+ */
+export function GetFeatured({ from, name }: { from: string; name?: string }) {
   const track = useTrack();
   return (
     <Sticker color={Brand.navy} shadow={Brand.orange}>
@@ -111,12 +115,12 @@ export function GetFeatured({ price, from, name }: { price?: number | null; from
       </T>
       <T color="#EAF0FA">
         {name
-          ? `Claim ${name}’s listing to keep its details right${price ? `, and get Featured from $${price}/mo` : ''}.`
-          : `Make sure your listing is right, and get Featured at the top of your category${price ? ` from $${price}/mo` : ''}.`}
+          ? `Claim ${name}’s listing for free to keep its hours, photos and details right.`
+          : 'Claim your listing for free to keep your hours, photos and details right.'}
       </T>
       <Button
         tone="orange"
-        label={name ? 'Claim this listing' : 'Get featured'}
+        label={name ? 'Claim this listing' : 'Claim your listing'}
         onPress={() => {
           track('directory_get_featured', { from });
           router.push({
@@ -124,8 +128,8 @@ export function GetFeatured({ price, from, name }: { price?: number | null; from
             params: {
               from: `directory:${from}`,
               ask: name
-                ? `Is ${name} your business? Tell us your name and role there, and the best way to reach you, and we’ll help you claim the listing and get Featured.`
-                : 'Tell us your business’s name, and the best way to reach you, and we’ll help you get Featured in the directory.',
+                ? `Is ${name} your business? Tell us your name and role there, and the best way to reach you, and we’ll help you claim the listing. It’s free.`
+                : 'Tell us your business’s name, and the best way to reach you, and we’ll help you claim your listing. It’s free.',
             },
           });
         }}

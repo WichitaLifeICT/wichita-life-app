@@ -12,8 +12,8 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, getBusiness, openedText, PRICES } from '@/lib/directory';
-import { openDirections } from '@/lib/event-actions';
+import { bizUrl, type DirBusiness, type DirLocation, getBusiness, openedText, PRICES } from '@/lib/directory';
+import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
 import { useWebTitle } from '@/lib/web-title';
@@ -33,6 +33,8 @@ export default function BusinessScreen() {
   const b = data && !('redirect' in data) ? (data as DirBusiness) : undefined;
   const [note, setNote] = useState<string>();
   const opened = b ? openedText(b) : null;
+  // A bank with branches: its page lists every location instead of one branch's address and hours.
+  const locations = b?.location_list ?? null;
   useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
@@ -76,8 +78,9 @@ export default function BusinessScreen() {
                     {b.category}
                   </T>
                 ) : null}
-                {b.category && b.neighborhood ? <T variant="small"> · </T> : null}
-                {b.neighborhood ? (
+                {locations ? <T variant="small"> · {locations.length} locations</T> : null}
+                {b.category && b.neighborhood && !locations ? <T variant="small"> · </T> : null}
+                {b.neighborhood && !locations ? (
                   <T
                     variant="small"
                     accessibilityRole="link"
@@ -99,15 +102,23 @@ export default function BusinessScreen() {
 
             <Highlights b={b} years={opened?.years ?? null} since={opened ? b.opened_on!.slice(0, 4) : null} />
 
+            {b.parent ? (
+              <PressableLine
+                text={`One of ${b.parent.locations} ${b.parent.name} locations`}
+                link="See all"
+                onPress={() => router.push({ pathname: '/biz/[slug]', params: { slug: b.parent!.slug } })}
+              />
+            ) : null}
+
             {b.description || b.blurb ? <T>{b.description || b.blurb}</T> : null}
 
             <View style={styles.actions}>
-              {b.address || b.lat ? (
+              {!locations && (b.address || b.lat) ? (
                 <Button
                   small
                   tone="red"
                   label="Directions"
-                  onPress={act('directions', () => openDirections({ title: b.name, venue: b.name, address: b.address ?? '' }))}
+                  onPress={act('directions', () => openDirectionsTo(b.name, b.address, b.lat, b.lng))}
                 />
               ) : null}
               {b.phone ? <Button small tone="ghost" label="Call" onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
@@ -116,15 +127,30 @@ export default function BusinessScreen() {
             </View>
 
             <Card style={{ gap: Spacing.two }}>
-              {b.address ? <Info label="Address" value={b.address} onPress={act('directions', () => openDirections({ title: b.name, venue: b.name, address: b.address! }))} /> : null}
+              {b.address && !locations ? <Info label="Address" value={b.address} onPress={act('directions', () => openDirectionsTo(b.name, b.address, b.lat, b.lng))} /> : null}
               {b.phone ? <Info label="Phone" value={b.phone} onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
               {b.website ? <Info label="Website" value={shortUrl(b.website)} onPress={act('website', () => openLink(b.website!))} /> : null}
-              {b.opening_hours ? <Info label="Hours" value={b.opening_hours.replace(/;\s*/g, '\n')} /> : null}
+              {b.opening_hours && !locations ? <Info label="Hours" value={b.opening_hours.replace(/;\s*/g, '\n')} /> : null}
               {opened ? <Info label="Opened" value={`${opened.label}${opened.years ? ` · ${opened.years} year${opened.years === 1 ? '' : 's'}` : ''}`} /> : null}
-              {!b.address && !b.phone && !b.website && !b.opening_hours && !opened ? (
+              {!locations && !b.address && !b.phone && !b.website && !b.opening_hours && !opened ? (
                 <T variant="small">We don’t have contact details for this business yet.</T>
               ) : null}
             </Card>
+
+            {locations ? (
+              <View style={{ gap: Spacing.two }}>
+                <T variant="title">Locations ({locations.length})</T>
+                {locations.map((l) => (
+                  <LocationCard
+                    key={l.slug}
+                    l={l}
+                    name={b.name}
+                    self={l.slug === b.slug}
+                    onAction={(action) => track('directory_business_action', { slug: l.slug, action })}
+                  />
+                ))}
+              </View>
+            ) : null}
 
             {b.food ? <ReviewsSection b={b} onChanged={q.refresh} /> : null}
 
@@ -165,7 +191,7 @@ export default function BusinessScreen() {
             </T>
           </View>
         ) : null}
-        {b && !b.claimed ? <GetFeatured price={b.price_monthly} from={`business:${b.slug}`} name={b.name} /> : null}
+        {b && !b.claimed ? <GetFeatured from={`business:${b.slug}`} name={b.name} /> : null}
       </Screen>
     </SafeAreaView>
   );
@@ -210,6 +236,62 @@ function Highlights({ b, years, since }: { b: DirBusiness; years: number | null;
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** "One of 10 Emprise Bank locations · See all", on a branch's page. */
+function PressableLine({ text, link, onPress }: { text: string; link: string; onPress: () => void }) {
+  const theme = useTheme();
+  return (
+    <T variant="small">
+      {text} ·{' '}
+      <T variant="small" accessibilityRole="link" style={{ color: theme.link, fontFamily: Fonts.display }} onPress={onPress}>
+        {link} ›
+      </T>
+    </T>
+  );
+}
+
+/** One branch on a main listing's page: where it is, its hours, Directions and Call, and its own page. */
+function LocationCard({ l, name, self, onAction }: { l: DirLocation; name: string; self: boolean; onAction: (a: string) => void }) {
+  const hours = l.opening_hours?.replace(/;\s*/g, '\n');
+  return (
+    <Card style={{ gap: Spacing.one }}>
+      <T variant="cardTitle">{l.neighborhood ?? name}</T>
+      <T variant="small">{l.address ?? 'Street address not listed yet; Directions uses the map pin.'}</T>
+      {hours ? (
+        <T variant="small" numberOfLines={3}>
+          {hours}
+        </T>
+      ) : null}
+      <View style={styles.actions}>
+        {l.address || l.lat ? (
+          <Button
+            small
+            tone="red"
+            label="Directions"
+            onPress={() => {
+              onAction('directions');
+              openDirectionsTo(name, l.address, l.lat, l.lng);
+            }}
+          />
+        ) : null}
+        {l.phone ? (
+          <Button
+            small
+            tone="ghost"
+            label="Call"
+            onPress={() => {
+              onAction('call');
+              Linking.openURL(`tel:${l.phone!.replace(/[^\d+]/g, '')}`);
+            }}
+          />
+        ) : null}
+        {self ? null : (
+          <Button small tone="ghost" label="Details" onPress={() => router.push({ pathname: '/biz/[slug]', params: { slug: l.slug } })} />
+        )}
+      </View>
+    </Card>
   );
 }
 

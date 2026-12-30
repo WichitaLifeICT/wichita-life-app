@@ -64,7 +64,7 @@ export default function DirectoryCategoryScreen() {
             />
           </View>
         ) : null}
-        {home ? <GetFeatured price={home.settings.price_monthly} from={`category:${slug}`} /> : null}
+        {home ? <GetFeatured from={`category:${slug}`} /> : null}
       </Screen>
     </SafeAreaView>
   );

@@ -213,7 +213,7 @@ export default function DirectoryScreen() {
             )}
           </View>
         ) : null}
-        {home && !searchOn ? <GetFeatured price={home.settings.price_monthly} from="home" /> : null}
+        {home && !searchOn ? <GetFeatured from="home" /> : null}
       </Screen>
     </SafeAreaView>
   );

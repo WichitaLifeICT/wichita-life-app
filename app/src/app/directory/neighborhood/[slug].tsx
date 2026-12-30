@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured } from '@/components/directory';
 import { BackBar, LoadState, Screen, Sticker, T } from '@/components/ui';
-import { Brand, Spacing } from '@/constants/theme';
+import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -22,6 +22,10 @@ export default function DirectoryNeighborhoodScreen() {
   const q = useQuery(() => getDirectoryHome(), [session?.user.id]);
   const home = q.data;
   const hood = home?.neighborhoods.find((n) => n.slug === slug);
+  // Clifton Square sits inside College Hill: each page points to the other.
+  const partOf = hood?.parent ? home?.neighborhoods.find((n) => n.slug === hood.parent) : undefined;
+  const inside = home?.neighborhoods.filter((n) => hood && n.parent === hood.slug) ?? [];
+  const open = (to: string) => router.push({ pathname: '/directory/neighborhood/[slug]', params: { slug: to } });
   useWebTitle(hood ? `${hood.name} businesses` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
@@ -50,10 +54,31 @@ export default function DirectoryNeighborhoodScreen() {
                 {hood.count.toLocaleString()} {hood.count === 1 ? 'place' : 'places'} in the directory
               </T>
             </Sticker>
+            {partOf ? (
+              <T variant="small">
+                Part of{' '}
+                <T variant="small" accessibilityRole="link" style={{ color: theme.link, fontFamily: Fonts.display }} onPress={() => open(partOf.slug)}>
+                  {partOf.name} ›
+                </T>
+              </T>
+            ) : null}
+            {inside.length ? (
+              <T variant="small">
+                Includes{' '}
+                {inside.map((n, i) => (
+                  <T key={n.slug} variant="small">
+                    {i ? ', ' : ''}
+                    <T variant="small" accessibilityRole="link" style={{ color: theme.link, fontFamily: Fonts.display }} onPress={() => open(n.slug)}>
+                      {n.name} ({n.count}) ›
+                    </T>
+                  </T>
+                ))}
+              </T>
+            ) : null}
             <DirectoryBrowse key={hood.slug} home={home} neighborhood={hood.slug} />
           </View>
         ) : null}
-        {home ? <GetFeatured price={home.settings.price_monthly} from={`neighborhood:${slug}`} /> : null}
+        {home ? <GetFeatured from={`neighborhood:${slug}`} /> : null}
       </Screen>
     </SafeAreaView>
   );

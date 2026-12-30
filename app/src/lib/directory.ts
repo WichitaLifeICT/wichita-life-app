@@ -7,7 +7,8 @@ import { supabase } from '@/lib/supabase';
 
 export type DirSettings = { live: boolean; price_monthly: number; price_yearly: number; neighborhood_min: number };
 export type DirCategory = { slug: string; name: string; group: string; parent: string | null; icon: string | null; count: number };
-export type DirNeighborhood = { slug: string; name: string; kind: 'district' | 'suburb' | 'area'; count: number };
+/** `parent`: the bigger neighborhood an area sits inside (Clifton Square is in College Hill); its count includes the area. */
+export type DirNeighborhood = { slug: string; name: string; kind: 'district' | 'suburb' | 'area'; count: number; parent?: string | null };
 export type DirHome = { total: number; settings: DirSettings; categories: DirCategory[]; neighborhoods: DirNeighborhood[] };
 
 /** A business as lists show it. */
@@ -32,6 +33,8 @@ export type DirCard = {
   reviews: number;
   /** The price per person most reviewers picked, 1 ($) to 4 ($$$$). */
   price: number | null;
+  /** On a main listing with branches (a bank): how many locations, itself included. */
+  locations?: number | null;
 };
 export type DirList = { total: number; items: DirCard[] };
 
@@ -57,6 +60,22 @@ export type DirBusiness = DirCard & {
   dishes: { dish: string; count: number }[];
   /** Newest first, with your own on top. Staff also see hidden ones. */
   review_list: Review[];
+  /** A main listing's locations, itself included (null for a single location). */
+  location_list?: DirLocation[] | null;
+  /** On a branch's page: the main listing it belongs to. */
+  parent?: { slug: string; name: string; locations: number } | null;
+};
+
+/** One location of a business with several (a bank branch). */
+export type DirLocation = {
+  slug: string;
+  neighborhood: string | null;
+  address: string | null;
+  phone: string | null;
+  website: string | null;
+  opening_hours: string | null;
+  lat: number | null;
+  lng: number | null;
 };
 
 export type Review = {

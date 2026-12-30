@@ -108,5 +108,6 @@
 - [ ] Spanish: the app's own text in Spanish (follows the phone's language, with a switch in Account), Spanish store listing, Spanish pushes; listings stay in their original language at first, then auto-translate event and story summaries with a "translated" note
 
 ## Later
+- **Featured pricing hidden (Dec 30, 2026).** Claiming a listing is free for now; the $29/month Featured price no longer shows anywhere in the app. Prices stay in `directory_settings` for when paid Featured launches.
 - Your spots: a month calendar on Been there, with the days you went filled in; tap a day to see that day's reviews (built Dec 30, 2026, then parked to keep the page simple; `app/src/components/month-calendar.tsx` is still used by the review form's "Pick a day")
 - Perks and a member card, ticket sales for your own events, scavenger hunts, a daily trivia game, premium "Insider" tier

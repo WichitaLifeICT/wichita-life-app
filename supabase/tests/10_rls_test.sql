@@ -2624,6 +2624,45 @@ do $$ declare h jsonb; l jsonb; b jsonb; begin
   b := public.directory_business((select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000009'));
   if b->>'redirect' is distinct from (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000008') then raise exception 'second copy did not point to the listed one: %', b; end if;
 end $$;
+reset role;
+-- One header for a business with several locations: lists show the main listing once, with a count; its page lists
+-- every location; the branch still shows on its neighborhood's page and links back.
+update public.places set parent_id = 'dddddddd-0000-0000-0000-000000000001' where id = 'dddddddd-0000-0000-0000-000000000002';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare l jsonb; b jsonb; begin
+  l := public.directory_list(null, null, 'Test Boutique');
+  if (l->>'total')::int <> 1 or (l->'items'->0->>'slug') <> 'test-boutique' or (l->'items'->0->>'locations')::int <> 2
+    then raise exception 'search didn''t show one Test Boutique with 2 locations: %', l; end if;
+  l := public.directory_list(null, (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id
+                                     where p.id = 'dddddddd-0000-0000-0000-000000000002'));
+  if not exists (select 1 from jsonb_array_elements(l->'items') i where i->>'slug' = 'test-boutique-andover')
+    then raise exception 'branch missing from its neighborhood page: %', l; end if;
+  b := public.directory_business('test-boutique');
+  if jsonb_array_length(b->'location_list') <> 2 or b->'parent' <> 'null'::jsonb then raise exception 'main listing locations wrong: %', b->'location_list'; end if;
+  b := public.directory_business('test-boutique-andover');
+  if b->'parent'->>'slug' <> 'test-boutique' or (b->'parent'->>'locations')::int <> 2 or b->'location_list' <> 'null'::jsonb
+    then raise exception 'branch page doesn''t link its main listing: %', b->'parent'; end if;
+end $$;
+reset role;
+update public.places set parent_id = null where id = 'dddddddd-0000-0000-0000-000000000002';
+-- A neighborhood's page takes in the smaller areas inside it.
+update public.neighborhoods set parent_id = (select id from public.neighborhoods where slug = 'old-town') where slug = 'clifton-square';
+update public.places set neighborhood_id = (select id from public.neighborhoods where slug = 'clifton-square')
+  where id = 'dddddddd-0000-0000-0000-000000000004';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare l jsonb; h jsonb; begin
+  l := public.directory_list(null, 'old-town');
+  if not exists (select 1 from jsonb_array_elements(l->'items') i where i->>'name' = 'Test Café') then raise exception 'parent neighborhood missing a business in an area inside it: %', l; end if;
+  l := public.directory_list(null, 'clifton-square');
+  if not exists (select 1 from jsonb_array_elements(l->'items') i where i->>'name' = 'Test Café') then raise exception 'area lost its own business'; end if;
+  if exists (select 1 from jsonb_array_elements(l->'items') i where i->>'name' = 'Test Boutique') then raise exception 'area shows its parent''s businesses'; end if;
+  h := public.directory_home();
+  if (select n->>'parent' from jsonb_array_elements(h->'neighborhoods') n where n->>'slug' = 'clifton-square') <> 'old-town' then raise exception 'area doesn''t name its parent'; end if;
+end $$;
+reset role;
+update public.neighborhoods set parent_id = null where slug = 'clifton-square';
 -- Reviews with a recommended dish: food and drink spots only, one per member, members can't hide them.
 reset role;
 update public.profiles set beta_tester = true where id = '22222222-2222-2222-2222-222222222222';

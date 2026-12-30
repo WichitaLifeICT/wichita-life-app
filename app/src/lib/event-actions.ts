@@ -24,6 +24,16 @@ export function addToCalendar(e: EventItem) {
   return Linking.openURL(`${env.supabaseUrl}/functions/v1/event-ics?id=${e.id}`);
 }
 
+/** Directions to a place: its address when we have one, else its map pin (bank branches often have only a pin). */
+export function openDirectionsTo(name: string, address: string | null, lat?: number | null, lng?: number | null) {
+  if (address || lat == null || lng == null) return openDirections({ title: name, venue: name, address: address ?? '' });
+  return Linking.openURL(
+    Platform.OS === 'ios'
+      ? `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(name)}`
+      : `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+  );
+}
+
 /** Apple Maps on iPhone, Google Maps everywhere else. */
 export function openDirections(e: Pick<EventItem, 'title' | 'venue' | 'address'>) {
   const place = [e.venue, e.address].filter(Boolean).join(', ') || e.title;
