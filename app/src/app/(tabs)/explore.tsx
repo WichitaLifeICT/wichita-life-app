@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ActivityPicker } from '@/components/activity-picker';
@@ -31,6 +31,7 @@ import { shortDay } from '@/lib/format';
 import { openLink, openStory } from '@/lib/links';
 import { subscribeNewsletter } from '@/lib/member';
 import { getDirectoryStatus } from '@/lib/directory';
+import { onDirectoryPreviewChanged } from '@/lib/directory-preview';
 import { getPolls } from '@/lib/polls';
 import { SHOP_URL } from '@/lib/shop';
 import type { Guide, Job, Post, ShopProduct } from '@/lib/types';
@@ -92,8 +93,10 @@ export default function ExploreScreen() {
   };
   // Votes reload on their own when you sign in or vote, without refetching stories.
   const polls = useQuery(() => getPolls().catch(() => ({ current: null, past: [] })), [userId]);
-  // The business directory shows here only for those it's open to (staff and beta testers until launch).
+  // The business directory shows here only for those it's open to (staff, beta testers and preview links until launch).
   const directory = useQuery(() => getDirectoryStatus().catch(() => ({ open: false, live: false })), [userId]);
+  const refreshDirectory = directory.refresh;
+  useEffect(() => onDirectoryPreviewChanged(refreshDirectory), [refreshDirectory]);
   // Sections someone folded away stay folded on this device.
   const folds = useFolds('explore');
   const votesOpen = folds.isOpen('votes');

@@ -95,7 +95,7 @@ export function BetaNote({ live }: { live: boolean }) {
     <View style={styles.beta}>
       <Tag label="Preview" tone="blue" />
       <T variant="small" style={{ color: Brand.navy, flex: 1 }}>
-        Only staff and beta testers can see the directory until it launches.
+        Sneak peek: the directory isn’t public yet. Something wrong or missing? Tap Tell us on any listing.
       </T>
     </View>
   );

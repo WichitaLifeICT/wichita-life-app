@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
+import { previewFetch } from '@/lib/directory-preview';
 import { env, isSupabaseConfigured } from '@/lib/env';
 
 /** Null until EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY are set. */
@@ -18,6 +19,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
         // Sign-in links and Google return a one-time code that this device exchanges for a session.
         flowType: 'pkce',
       },
+      // Adds a directory preview link's code to database requests, when this device has one.
+      global: { fetch: previewFetch },
     })
   : null;
 

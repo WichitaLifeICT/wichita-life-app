@@ -2731,4 +2731,28 @@ reset role;
 update public.directory_settings set live = false;
 delete from public.places where id::text like 'dddddddd-%';
 
+-- Preview links: a visitor with no account sees the directory only with a code that's on.
+insert into private.directory_preview_links (label, code_hash)
+values ('test', encode(sha256(convert_to('testcode123', 'UTF8')), 'hex'));
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if (public.directory_status() ->> 'open')::boolean then raise exception 'directory open to a visitor with no link'; end if;
+  perform set_config('request.headers', '{"x-directory-preview":"wrongcode"}', false);
+  if (public.directory_status() ->> 'open')::boolean then raise exception 'a wrong preview code opened the directory'; end if;
+  perform set_config('request.headers', '{"x-directory-preview":"testcode123"}', false);
+  if not (public.directory_status() ->> 'open')::boolean then raise exception 'a preview link didn''t open the directory'; end if;
+  if not exists (select 1 from public.neighborhoods) then raise exception 'preview visitor can''t see neighborhoods'; end if;
+end $$;
+reset role;
+update private.directory_preview_links set revoked_at = now();
+set role anon;
+do $$ begin
+  if (public.directory_status() ->> 'open')::boolean then raise exception 'a turned-off preview link still works'; end if;
+  perform set_config('request.headers', '', false);
+  if (public.directory_status() ->> 'open')::boolean then raise exception 'empty headers opened the directory'; end if;
+end $$;
+reset role;
+delete from private.directory_preview_links;
+
 select 'all security tests passed' as result;

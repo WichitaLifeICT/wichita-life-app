@@ -11,6 +11,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { type DirCategory, getDirectoryHome, listDirectory, QUICK_FILTERS } from '@/lib/directory';
+import { onDirectoryPreviewChanged } from '@/lib/directory-preview';
 import { useWebTitle } from '@/lib/web-title';
 
 /** Groups of categories, in the order the front page lists them. */
@@ -25,6 +26,9 @@ export default function DirectoryScreen() {
   const track = useTrack();
   const { session } = useAuth();
   const q = useQuery(() => getDirectoryHome(), [session?.user.id]);
+  const { refresh } = q;
+  // Opened from a preview link while the app was already running: check again with the code.
+  useEffect(() => onDirectoryPreviewChanged(refresh), [refresh]);
   const home = q.data;
   const [query, setQuery] = useState('');
   // Category groups fold to keep the page short; Eat & drink starts open.
