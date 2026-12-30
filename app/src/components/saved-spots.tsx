@@ -158,25 +158,26 @@ export function SpotCard({ spot }: { spot: SavedSpot }) {
 const FIRST = 3;
 
 /**
- * Your saved spots (To try and saved businesses): the newest few, with "See all" opening Your spots (everything, and
- * your review history). On Explore it only shows once you've saved something (`empty` unset); Account shows a hint.
+ * One of your lists, the newest few: To try (places to eat and drink, things to do) or Saved (other businesses, like a
+ * plumber or a dentist), kept apart. "See all" opens that tab of Your spots. Shows only once the list has something,
+ * unless `empty` gives a hint to show instead.
  */
-export function SavedSpotsList({ empty, from }: { empty?: string; from: string }) {
+export function SavedSpotsList({ empty, from, list = 'to_try' }: { empty?: string; from: string; list?: SpotList }) {
   const { session } = useAuth();
   const userId = session?.user.id;
   const q = useQuery(() => (userId ? getSavedSpots() : Promise.resolve([])), [userId]);
   const { refresh } = q;
   useEffect(() => onSavedSpotsChanged(refresh), [refresh]);
 
-  const spots = q.data ?? [];
+  const spots = (q.data ?? []).filter((s) => s.list === list);
   if (!userId || (!spots.length && !empty)) return null;
   const shown = spots.slice(0, FIRST);
   return (
     <View style={{ gap: Spacing.two }}>
       <SectionHeader
-        title="✓ Your saved spots"
+        title={list === 'saved' ? '✓ Saved businesses' : '✓ Your To try list'}
         action={spots.length > FIRST ? `See all ${spots.length}` : 'Your spots'}
-        onAction={() => router.push({ pathname: '/my-spots', params: { from } })}
+        onAction={() => router.push({ pathname: '/my-spots', params: { from, tab: list } })}
       />
       {spots.length ? null : <T variant="small">{empty}</T>}
       {shown.map((s) => (
