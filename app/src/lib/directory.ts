@@ -30,6 +30,8 @@ export type DirCard = {
   /** Members' star average (one decimal) and how many reviews; null / 0 before the first. */
   rating: number | null;
   reviews: number;
+  /** The price per person most reviewers picked, 1 ($) to 4 ($$$$). */
+  price: number | null;
 };
 export type DirList = { total: number; items: DirCard[] };
 
@@ -49,6 +51,8 @@ export type DirBusiness = DirCard & {
   opened_precision: 'day' | 'month' | 'year' | null;
   /** A place to eat or drink, so members can review it and add it to their To try list. */
   food: boolean;
+  /** How many reviewers picked a price. */
+  price_votes: number;
   /** Members' most-recommended dishes, most first. */
   dishes: { dish: string; count: number }[];
   /** Newest first, with your own on top. Staff also see hidden ones. */
@@ -61,10 +65,47 @@ export type Review = {
   body: string | null;
   dish: string | null;
   created_at: string;
+  /** YYYY-MM-DD, when they went (if they said). */
+  visited_on: string | null;
+  price: number | null;
   name: string;
   mine: boolean;
   hidden: boolean;
 };
+
+/** What each price level means per person. */
+export const PRICES = [
+  { level: 1, sign: '$', label: 'Under $15' },
+  { level: 2, sign: '$$', label: '$15–30' },
+  { level: 3, sign: '$$$', label: '$30–60' },
+  { level: 4, sign: '$$$$', label: '$60+' },
+] as const;
+export const priceSign = (n: number | null | undefined) => (n ? '$'.repeat(n) : null);
+
+/** Today in Wichita, as YYYY-MM-DD. */
+export function todayCentral(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+/** The YYYY-MM-DD `n` days after (or before, if negative) a YYYY-MM-DD day. */
+export function shiftDay(day: string, n: number) {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n, 12)).toISOString().slice(0, 10);
+}
+
+/** "Sat, Dec 27" (or "Dec 27, 2025" when it isn't this year) from YYYY-MM-DD. */
+export function dayLabel(day: string, opts: { weekday?: boolean } = {}) {
+  const [y, m, d] = day.split('-').map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d, 12));
+  const thisYear = Number(todayCentral().slice(0, 4)) === y;
+  return date.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    weekday: opts.weekday ? 'short' : undefined,
+    month: 'short',
+    day: 'numeric',
+    year: thisYear ? undefined : 'numeric',
+  });
+}
 
 export type DirFilter = { category?: string; neighborhood?: string; query?: string; local?: boolean; limit?: number; offset?: number };
 
@@ -110,10 +151,17 @@ export async function getBusiness(slug: string): Promise<DirBusiness | { redirec
 }
 
 /** Leave or change your review of a place (one each). Stars are required; the words and the dish aren't. */
-export async function saveReview(placeId: string, userId: string, r: { rating: number; body: string; dish: string }) {
+export async function saveReview(
+  placeId: string,
+  userId: string,
+  r: { rating: number; body: string; dish: string; visited_on: string | null; price: number | null },
+) {
   const { error } = await db()
     .from('place_reviews')
-    .upsert({ place_id: placeId, user_id: userId, rating: r.rating, body: r.body, dish: r.dish }, { onConflict: 'place_id,user_id' });
+    .upsert(
+      { place_id: placeId, user_id: userId, rating: r.rating, body: r.body, dish: r.dish, visited_on: r.visited_on, price: r.price },
+      { onConflict: 'place_id,user_id' },
+    );
   if (error) throw error;
 }
 

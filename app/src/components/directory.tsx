@@ -35,6 +35,7 @@ export function BusinessRow({ b, from }: { b: DirCard; from: string }) {
           <T variant="small" style={{ fontFamily: Fonts.display, color: theme.text }}>
             <T variant="small" style={{ color: Brand.orange, fontFamily: Fonts.display }}>★</T> {Number(b.rating).toFixed(1)} · {b.reviews}{' '}
             {b.reviews === 1 ? 'review' : 'reviews'}
+            {b.price ? ` · ${'$'.repeat(b.price)}` : ''}
           </T>
         ) : null}
         {b.blurb ? (

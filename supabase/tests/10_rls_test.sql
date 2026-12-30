@@ -2645,6 +2645,20 @@ do $$ declare b jsonb; begin
   b := public.directory_business((select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000004'));
   if (b->>'reviews')::int <> 1 or b->'dishes'->0->>'dish' <> 'Honey latte' or b->'review_list'->0->>'body' <> 'Great latte'
     or not (b->>'food')::boolean then raise exception 'review not on the page: %', b; end if;
+  update public.place_reviews set visited_on = current_date - 3, price = 2 where user_id = auth.uid();
+  begin
+    update public.place_reviews set visited_on = current_date + 5 where user_id = auth.uid();
+    raise exception 'review dated in the future';
+  exception when check_violation then null; end;
+  b := public.my_spots();
+  if jsonb_array_length(b->'reviews') <> 1 or (b->'reviews'->0->>'price')::int <> 2
+    or (b->'reviews'->0->>'visited_on')::date <> current_date - 3 or b->'reviews'->0->>'slug' is null
+    then raise exception 'my_spots missing the review: %', b; end if;
+  insert into public.saved_spots (place_id) values ('dddddddd-0000-0000-0000-000000000001');
+  if not exists (select 1 from jsonb_array_elements(public.my_spots()->'to_try') t where t->>'ref_id' = 'dddddddd-0000-0000-0000-000000000001')
+    then raise exception 'To try list dropped a directory-only place'; end if;
+  if (private.directory_card((select p from public.places p where p.id = 'dddddddd-0000-0000-0000-000000000004'))->>'price')::int <> 2
+    then raise exception 'price not on the card'; end if;
   if private.review_name('  Sam   Taylor Jones ') <> 'Sam T.' or private.review_name('Sam') <> 'Sam' or private.review_name(' ') <> 'A member'
     then raise exception 'review names show too much'; end if;
 end $$;
@@ -2665,6 +2679,10 @@ reset role;
 set role anon;
 do $$ begin
   if exists (select 1 from public.place_reviews) then raise exception 'visitors can read the reviews table'; end if;
+exception when insufficient_privilege then null; end $$;
+do $$ begin
+  perform public.my_spots();
+  raise exception 'visitors can call my_spots';
 exception when insufficient_privilege then null; end $$;
 reset role;
 select set_config('request.jwt.claim.sub', '', false);

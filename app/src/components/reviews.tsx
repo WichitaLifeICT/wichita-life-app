@@ -2,12 +2,24 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Field, T, Tag } from '@/components/ui';
+import { addMonths, monthOf, MonthCalendar } from '@/components/month-calendar';
+import { Button, Card, Chip, ChipRow, Field, T, Tag } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth, useRequireSignIn } from '@/lib/auth';
-import { deleteReview, type DirBusiness, type Review, saveReview, setReviewHidden } from '@/lib/directory';
+import {
+  dayLabel,
+  deleteReview,
+  type DirBusiness,
+  PRICES,
+  priceSign,
+  type Review,
+  saveReview,
+  setReviewHidden,
+  shiftDay,
+  todayCentral,
+} from '@/lib/directory';
 
 const FIRST = 5;
 
@@ -20,8 +32,10 @@ export function ratingText(rating: number | null, count: number) {
   return `${Number(rating).toFixed(1)} ★ · ${count} review${count === 1 ? '' : 's'}`;
 }
 
-const when = (iso: string) =>
+const posted = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', year: 'numeric' });
+/** "Went Sat, Dec 27", or when it was posted if they didn't say. */
+const when = (r: Pick<Review, 'visited_on' | 'created_at'>) => (r.visited_on ? `Went ${dayLabel(r.visited_on, { weekday: true })}` : posted(r.created_at));
 
 /**
  * Members' reviews of a place to eat or drink: the star average, the dishes people recommend most, your own
@@ -148,13 +162,14 @@ export function ReviewsSection({ b, onChanged }: { b: DirBusiness; onChanged: ()
   );
 }
 
-function ReviewCard({ r, actions }: { r: Review; actions?: React.ReactNode }) {
+export function ReviewCard({ r, actions }: { r: Review; actions?: React.ReactNode }) {
   return (
     <Card style={{ gap: Spacing.one, opacity: r.hidden ? 0.6 : 1 }}>
       <View style={styles.top}>
         <T style={{ color: Brand.orange, fontFamily: Fonts.display }}>{stars(r.rating)}</T>
         <T variant="small" style={{ flexShrink: 1 }} numberOfLines={1}>
-          {r.mine ? 'Your review' : r.name} · {when(r.created_at)}
+          {r.mine ? 'Your review' : r.name} · {when(r)}
+          {r.price ? ` · ${priceSign(r.price)}` : ''}
         </T>
         {r.hidden ? <Tag label="Hidden" tone="blue" /> : null}
       </View>
@@ -177,6 +192,15 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
   const [rating, setRating] = useState(mine?.rating ?? 0);
   const [dish, setDish] = useState(mine?.dish ?? '');
   const [body, setBody] = useState(mine?.body ?? '');
+  // Fixed when the form opens, so a re-render doesn't move "today".
+  const [{ today, yesterday }] = useState(() => {
+    const t = todayCentral();
+    return { today: t, yesterday: shiftDay(t, -1) };
+  });
+  const [visited, setVisited] = useState<string | null>(mine ? mine.visited_on : today);
+  const [picking, setPicking] = useState(false);
+  const [month, setMonth] = useState(monthOf(mine?.visited_on ?? today));
+  const [price, setPrice] = useState<number | null>(mine?.price ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -186,8 +210,8 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
     setBusy(true);
     setError(undefined);
     try {
-      await saveReview(b.id, session.user.id, { rating, body, dish });
-      track('review_saved', { slug: b.slug, rating, dish: !!dish.trim(), words: !!body.trim(), edit: !!mine });
+      await saveReview(b.id, session.user.id, { rating, body, dish, visited_on: visited, price });
+      track('review_saved', { slug: b.slug, rating, dish: !!dish.trim(), words: !!body.trim(), edit: !!mine, dated: !!visited, price: !!price });
       onDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That didn’t save. Try again.');
@@ -213,6 +237,45 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
           ))}
         </View>
       </View>
+      <View style={{ gap: Spacing.one }}>
+        <T variant="label">When did you go?</T>
+        <ChipRow>
+          <Chip label="Today" active={visited === today} onPress={() => (setVisited(today), setPicking(false))} />
+          <Chip label="Yesterday" active={visited === yesterday} onPress={() => (setVisited(yesterday), setPicking(false))} />
+          <Chip
+            label={visited && visited !== today && visited !== yesterday ? dayLabel(visited, { weekday: true }) : 'Pick a day'}
+            active={picking || (!!visited && visited !== today && visited !== yesterday)}
+            onPress={() => setPicking((p) => !p)}
+          />
+          <Chip label="Rather not say" active={!visited} onPress={() => (setVisited(null), setPicking(false))} />
+        </ChipRow>
+        {picking ? (
+          <MonthCalendar
+            month={month}
+            onMonth={setMonth}
+            selected={visited}
+            maxDay={today}
+            minMonth={addMonths(monthOf(today), -36)}
+            onSelect={(d) => {
+              setVisited(d);
+              setPicking(false);
+            }}
+          />
+        ) : null}
+      </View>
+      <View style={{ gap: Spacing.one }}>
+        <T variant="label">Price per person (optional)</T>
+        <ChipRow>
+          {PRICES.map((p) => (
+            <Chip
+              key={p.level}
+              label={`${p.sign}  ${p.label}`}
+              active={price === p.level}
+              onPress={() => setPrice(price === p.level ? null : p.level)}
+            />
+          ))}
+        </ChipRow>
+      </View>
       <Field
         label="What should people order? (optional)"
         placeholder="The dish or drink you’d tell a friend to get"
@@ -230,7 +293,7 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
         style={{ minHeight: 90, textAlignVertical: 'top' }}
       />
       {error ? <T variant="small" style={{ color: Brand.red }}>{error}</T> : null}
-      <T variant="small">Your first name shows with your review.</T>
+      <T variant="small">Your first name and last initial show with your review.</T>
       <View style={styles.row}>
         <Button label={busy ? 'Saving…' : mine ? 'Save changes' : 'Post review'} disabled={busy} onPress={save} />
         <Button tone="ghost" label="Cancel" disabled={busy} onPress={() => onDone(false)} />

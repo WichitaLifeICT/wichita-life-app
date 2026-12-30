@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BetaNote, BusinessRow, CategoryTile, DirectoryClosed, GetFeatured, TileGrid } from '@/components/directory';
-import { BackBar, Button, Chip, ChipRow, Field, LoadState, Screen, SectionHeader, Sticker, T } from '@/components/ui';
+import { BackBar, Button, Chip, ChipRow, Field, LoadState, PressableCard, Screen, SectionHeader, Sticker, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -93,6 +93,20 @@ export default function DirectoryScreen() {
               autoCorrect={false}
               clearButtonMode="while-editing"
             />
+
+            {session && !searchOn ? (
+              <PressableCard
+                accessibilityRole="link"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}
+                onPress={() => router.push({ pathname: '/my-spots', params: { from: 'directory' } })}>
+                <T style={{ fontSize: 24 }}>⭐</T>
+                <View style={{ flex: 1 }}>
+                  <T variant="cardTitle">Your spots</T>
+                  <T variant="small">Your To try list and the places you’ve reviewed</T>
+                </View>
+                <T variant="cardTitle">›</T>
+              </PressableCard>
+            ) : null}
 
             {searchOn ? (
               <View style={{ gap: Spacing.two }}>

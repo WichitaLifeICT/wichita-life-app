@@ -222,7 +222,7 @@ export default function Account() {
               </View>
             ) : null}
 
-            <SavedSpotsList empty="Tap ♡ Save on a restaurant or something to do on Explore and it shows up here." />
+            <SavedSpotsList from="account" empty="Tap ＋ To try on a restaurant or something to do and it shows up here. Your reviews are in Your spots too." />
 
             {profile ? <CalendarSync /> : null}
 

@@ -4,15 +4,15 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured } from '@/components/directory';
-import { ratingText, ReviewsSection } from '@/components/reviews';
+import { ReviewsSection } from '@/components/reviews';
 import { SaveSpotButton } from '@/components/saved-spots';
 import { BackBar, Button, Card, Chip, LoadState, Screen, T, Tag } from '@/components/ui';
-import { Fonts, Spacing } from '@/constants/theme';
+import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, getBusiness, openedText } from '@/lib/directory';
+import { bizUrl, type DirBusiness, getBusiness, openedText, PRICES } from '@/lib/directory';
 import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
@@ -33,7 +33,6 @@ export default function BusinessScreen() {
   const b = data && !('redirect' in data) ? (data as DirBusiness) : undefined;
   const [note, setNote] = useState<string>();
   const opened = b ? openedText(b) : null;
-  const rated = b ? ratingText(b.rating, b.reviews) : null;
   useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
@@ -96,8 +95,9 @@ export default function BusinessScreen() {
                 {b.local_pick ? <Tag label="Wichita Life pick" tone="blue" /> : null}
                 {opened?.anniversary ? <Tag label={`🎉 ${opened.anniversary} year${opened.anniversary === 1 ? '' : 's'} this month`} /> : null}
               </View>
-              {rated ? <T variant="small" style={{ fontFamily: Fonts.display }}>{rated}</T> : null}
             </View>
+
+            <Highlights b={b} years={opened?.years ?? null} since={opened ? b.opened_on!.slice(0, 4) : null} />
 
             {b.description || b.blurb ? <T>{b.description || b.blurb}</T> : null}
 
@@ -171,6 +171,48 @@ export default function BusinessScreen() {
   );
 }
 
+/** The rating card (big average, stars, how many reviews) beside quick facts: price per person and years open. */
+function Highlights({ b, years, since }: { b: DirBusiness; years: number | null; since: string | null }) {
+  const theme = useTheme();
+  const price = b.price ? PRICES[b.price - 1] : null;
+  if (!b.reviews && !price && !since) return null;
+  return (
+    <View style={styles.highlights}>
+      {b.reviews ? (
+        <View style={[styles.rating, { backgroundColor: theme.card, borderColor: Brand.orange }]}>
+          <T style={{ fontFamily: Fonts.display, fontSize: 34, lineHeight: 38, color: theme.heading }}>{Number(b.rating).toFixed(1)}</T>
+          <T style={{ color: Brand.orange, fontFamily: Fonts.display, fontSize: 18, letterSpacing: 1 }}>
+            {'★'.repeat(Math.round(b.rating ?? 0))}
+            <T style={{ color: theme.outline, fontSize: 18 }}>{'★'.repeat(5 - Math.round(b.rating ?? 0))}</T>
+          </T>
+          <T variant="small">
+            {b.reviews} {b.reviews === 1 ? 'review' : 'reviews'}
+          </T>
+        </View>
+      ) : null}
+      {price || since ? (
+        <View style={[styles.facts, { backgroundColor: theme.card, borderColor: theme.line }]}>
+          {price ? (
+            <View>
+              <T variant="cardTitle">
+                {price.sign} <T variant="small">{price.label} a person</T>
+              </T>
+            </View>
+          ) : null}
+          {since ? (
+            <View>
+              <T variant="cardTitle">
+                Since {since}
+                {years ? <T variant="small"> · {years} {years === 1 ? 'year' : 'years'}</T> : null}
+              </T>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 function Info({ label, value, onPress }: { label: string; value: string; onPress?: () => void }) {
   const theme = useTheme();
   const body = (
@@ -192,4 +234,7 @@ const styles = StyleSheet.create({
   where: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  highlights: { flexDirection: 'row', gap: Spacing.two, alignItems: 'stretch' },
+  rating: { borderWidth: 2, borderRadius: 14, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center', minWidth: 120 },
+  facts: { flex: 1, borderWidth: 1.5, borderRadius: 14, padding: Spacing.three - 2, gap: Spacing.one, justifyContent: 'center' },
 });

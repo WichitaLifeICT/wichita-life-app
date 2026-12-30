@@ -17,6 +17,26 @@ export type SavedSpot = {
   about: string | null;
   address: string | null;
   website: string | null;
+  /** Its directory page, when the directory is open to you and it's listed there. */
+  slug?: string | null;
+};
+
+/** A review you left, for your history. */
+export type MyReview = {
+  id: string;
+  place_id: string;
+  name: string;
+  slug: string | null;
+  category: string | null;
+  neighborhood: string | null;
+  rating: number;
+  body: string | null;
+  dish: string | null;
+  price: number | null;
+  /** YYYY-MM-DD, when you went (if you said). */
+  visited_on: string | null;
+  created_at: string;
+  hidden: boolean;
 };
 
 function db() {
@@ -50,45 +70,48 @@ export async function setSpotSaved(kind: SpotKind, id: string, saved: boolean) {
   listeners.forEach((fn) => fn());
 }
 
-type Row = {
+type SpotRow = {
   id: string;
-  place: { id: string; name: string; address: string | null; website: string | null; cuisine: string[]; kind: Place['kind'] } | null;
-  activity: { id: string; name: string; address: string; website: string | null; blurb: string } | null;
+  kind: SpotKind;
+  ref_id: string;
+  name: string;
+  slug?: string | null;
+  category?: string | null;
+  neighborhood?: string | null;
+  cuisine?: string[] | null;
+  place_kind?: Place['kind'];
+  about?: string | null;
+  address: string | null;
+  website: string | null;
 };
+
+/**
+ * Your To try list (newest first) and the reviews you've left (newest visit first). Places listed only in the
+ * directory come through too, which reading the places table directly would miss.
+ */
+export async function getMySpots(): Promise<{ toTry: SavedSpot[]; reviews: MyReview[] }> {
+  const { data, error } = await db().rpc('my_spots');
+  if (error) throw error;
+  const d = (data as { to_try: SpotRow[]; reviews: MyReview[] } | null) ?? { to_try: [], reviews: [] };
+  return {
+    toTry: d.to_try.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      ref_id: r.ref_id,
+      name: r.name,
+      about:
+        r.kind === 'activity'
+          ? (r.about ?? null)
+          : (r.category ?? (r.place_kind ? cuisineLabel({ cuisine: r.cuisine ?? [], kind: r.place_kind }) : null) ?? null),
+      address: r.address,
+      website: r.website,
+      slug: r.slug ?? null,
+    })),
+    reviews: d.reviews,
+  };
+}
 
 /** Your saved spots, newest first. Ones that closed or came off the list drop out. */
 export async function getSavedSpots(): Promise<SavedSpot[]> {
-  const { data, error } = await db()
-    .from('saved_spots')
-    .select('id, place:places(id, name, address, website, cuisine, kind), activity:activities(id, name, address, website, blurb)')
-    .order('created_at', { ascending: false })
-    .returns<Row[]>();
-  if (error) throw error;
-  return (data ?? []).flatMap((r): SavedSpot[] => {
-    if (r.place)
-      return [
-        {
-          id: r.id,
-          kind: 'place',
-          ref_id: r.place.id,
-          name: r.place.name,
-          about: cuisineLabel(r.place),
-          address: r.place.address,
-          website: r.place.website,
-        },
-      ];
-    if (r.activity)
-      return [
-        {
-          id: r.id,
-          kind: 'activity',
-          ref_id: r.activity.id,
-          name: r.activity.name,
-          about: r.activity.blurb || null,
-          address: r.activity.address || null,
-          website: r.activity.website,
-        },
-      ];
-    return [];
-  });
+  return (await getMySpots()).toTry;
 }

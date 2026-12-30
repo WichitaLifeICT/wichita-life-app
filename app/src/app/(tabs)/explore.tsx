@@ -182,7 +182,7 @@ export default function ExploreScreen() {
 
         <ActivityPicker />
 
-        <SavedSpotsList />
+        <SavedSpotsList from="explore" />
 
         {q.data?.guides.length ? (
           <View style={{ gap: Spacing.two }}>
