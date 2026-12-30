@@ -2599,8 +2599,36 @@ do $$ begin
   if (select is_featured from public.places where id = 'dddddddd-0000-0000-0000-000000000001') then raise exception 'unpaid listing featured'; end if;
 end $$;
 
+-- The directory's screens read through three functions: beta testers (and staff) see listings, filters and pages
+-- before launch.
+update public.profiles set beta_tester = true where id = '33333333-3333-3333-3333-333333333333';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare h jsonb; l jsonb; b jsonb; begin
+  h := public.directory_home();
+  if h is null or jsonb_array_length(h->'categories') < 50 or jsonb_array_length(h->'neighborhoods') < 20 then raise exception 'directory home missing for staff: %', h; end if;
+  if (select (c->>'count')::int from jsonb_array_elements(h->'categories') c where c->>'slug' = 'coffee-shops') < 1 then raise exception 'coffee shop count missing'; end if;
+  l := public.directory_list('coffee-shops');
+  if not exists (select 1 from jsonb_array_elements(l->'items') i where i->>'name' = 'Test Café') then raise exception 'category list missing a café: %', l; end if;
+  l := public.directory_list(null, 'old-town');
+  if not exists (select 1 from jsonb_array_elements(l->'items') i where i->>'name' = 'Test Boutique') then raise exception 'neighborhood list missing a shop'; end if;
+  l := public.directory_list(null, null, 'twin');
+  if (l->>'total')::int <> 1 then raise exception 'search showed both copies of a place: %', l; end if;
+  l := public.directory_list(null, null, '100%');
+  if (l->>'total')::int <> 0 then raise exception 'a %% in a search matched everything'; end if;
+  b := public.directory_business('test-boutique');
+  if b->>'name' <> 'Test Boutique' or b->>'neighborhood_slug' <> 'old-town' then raise exception 'business page wrong: %', b; end if;
+  b := public.directory_business((select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000009'));
+  if b->>'redirect' is distinct from (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000008') then raise exception 'second copy did not point to the listed one: %', b; end if;
+end $$;
+reset role;
+update public.profiles set beta_tester = false where id = '33333333-3333-3333-3333-333333333333';
+select set_config('request.jwt.claim.sub', '', false);
+
 set role anon;
 do $$ begin
+  if public.directory_home() is not null or public.directory_list('coffee-shops') is not null or public.directory_business('test-boutique') is not null
+    then raise exception 'directory functions answered the public before launch'; end if;
   if exists (select 1 from public.neighborhoods) or exists (select 1 from public.directory_categories) then raise exception 'directory visible before launch'; end if;
   if exists (select 1 from public.places where status = 'listed') then raise exception 'directory-only business visible to the public'; end if;
   if (public.directory_status() ->> 'open')::boolean then raise exception 'directory open to the public before launch'; end if;

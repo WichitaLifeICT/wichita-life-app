@@ -190,6 +190,20 @@ export type AnalyticsEvents = {
   sign_in_prompt_tapped: { from: string };
   /** Saw "Sign up to enter this week's giveaway" on a phone's first open while signed out (once per phone). */
   signup_intro_viewed: { giveaway: boolean };
+  /** The business directory (private beta until launch). from: where the tap came from (search, a category, a business…). */
+  directory_opened: Record<string, never>;
+  directory_opened_from: { from: 'explore' };
+  directory_search: { query: string; results: number };
+  directory_quick_filter: { label: string };
+  directory_filter: { from: string; category?: string; neighborhood?: string; local?: boolean };
+  directory_category_opened: { slug: string; hood: string | null };
+  directory_neighborhood_opened: { slug: string };
+  directory_business_opened: { slug: string; from: string; featured: boolean };
+  directory_business_viewed: { slug: string; featured: boolean; claimed: boolean };
+  /** Directions, call or website on a business page (for telling businesses how many people we sent). */
+  directory_business_action: { slug: string; action: string };
+  /** "Get featured" / "Claim it" on the bar at the bottom of directory pages. */
+  directory_get_featured: { from: string };
 };
 
 export type SignInMethod = 'apple' | 'google' | 'email' | 'password';

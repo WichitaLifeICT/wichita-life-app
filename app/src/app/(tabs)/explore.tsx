@@ -30,6 +30,7 @@ import { useAuth } from '@/lib/auth';
 import { shortDay } from '@/lib/format';
 import { openLink, openStory } from '@/lib/links';
 import { subscribeNewsletter } from '@/lib/member';
+import { getDirectoryStatus } from '@/lib/directory';
 import { getPolls } from '@/lib/polls';
 import { SHOP_URL } from '@/lib/shop';
 import type { Guide, Job, Post, ShopProduct } from '@/lib/types';
@@ -91,6 +92,8 @@ export default function ExploreScreen() {
   };
   // Votes reload on their own when you sign in or vote, without refetching stories.
   const polls = useQuery(() => getPolls().catch(() => ({ current: null, past: [] })), [userId]);
+  // The business directory shows here only for those it's open to (staff and beta testers until launch).
+  const directory = useQuery(() => getDirectoryStatus().catch(() => ({ open: false, live: false })), [userId]);
   // Sections someone folded away stay folded on this device.
   const folds = useFolds('explore');
   const votesOpen = folds.isOpen('votes');
@@ -133,6 +136,23 @@ export default function ExploreScreen() {
           </View>
           <T variant="cardTitle">›</T>
         </PressableCard>
+
+        {directory.data?.open ? (
+          <PressableCard
+            accessibilityRole="button"
+            onPress={() => {
+              track('directory_opened_from', { from: 'explore' });
+              router.push('/directory');
+            }}
+            style={styles.mapCard}>
+            <T style={{ fontSize: 30 }}>📇</T>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T variant="cardTitle">Business directory{directory.data.live ? '' : ' (preview)'}</T>
+              <T variant="small">Every Wichita business by category and neighborhood.</T>
+            </View>
+            <T variant="cardTitle">›</T>
+          </PressableCard>
+        ) : null}
 
         {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
         {polls.data?.current || polls.data?.past.length ? (
