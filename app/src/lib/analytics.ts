@@ -196,9 +196,11 @@ export type AnalyticsEvents = {
   directory_opened_from: { from: 'explore' };
   directory_search: { query: string; results: number };
   directory_quick_filter: { label: string };
-  directory_filter: { from: string; category?: string; neighborhood?: string; local?: boolean };
+  directory_filter: { from: string; category?: string; neighborhood?: string; local?: boolean; map?: boolean };
   directory_category_opened: { slug: string; hood: string | null };
   directory_neighborhood_opened: { slug: string };
+  directory_map_opened: { category: string | null; neighborhood: string | null; business: string | null; pins: number };
+  directory_map_action: { slug: string; action: string; from: string };
   directory_business_opened: { slug: string; from: string; featured: boolean };
   directory_business_viewed: { slug: string; featured: boolean; claimed: boolean };
   /** Directions, call or website on a business page (for telling businesses how many people we sent). */

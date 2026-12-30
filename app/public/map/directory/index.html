@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Directory map · Wichita Life</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F7BC6B">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/map/leaflet-1.9.4.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<!--
+  The business directory's map (app/src/components/directory-map.tsx). It only draws: the app looks up the pins
+  (public.directory_map, which needs the app's sign-in or preview link) and hands them over, in the app with
+  injected script (window.wlDirMap) and on the web with postMessage from the page around this iframe. Taps go
+  back the same way (Details, Directions, ⤢ bigger map), so the app opens its own screens.
+  ?embed=1: small and inside a page, so one finger scrolls the page past it on phones (no dragging) and ⤢ shows.
+-->
+<style>
+  :root { --orange: #F8BE6A; --red: #DC5B5F; --blue: #3D67AF; --navy: #15294A; --cream: #FFFAF1; --line: #E8DFCF; --muted: #5B6578; --green: #2F7D4F; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--cream); color: var(--navy);
+    font-family: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .pin { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--navy); background: #FFE7B8; display: grid;
+    place-items: center; font-size: 13px; box-shadow: 2px 2px 0 var(--navy); position: relative; }
+  .pin.feat { background: var(--orange); width: 34px; height: 34px; font-size: 16px; }
+  .pin b { position: absolute; top: -7px; right: -8px; background: var(--navy); color: #fff; font: 700 10px/1 Poppins, sans-serif;
+    border-radius: 999px; padding: 3px 5px; }
+  .leaflet-popup-content { margin: 12px 14px; font-family: 'Open Sans', sans-serif; color: var(--navy); }
+  .pop + .pop { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+  .pop .sec { font: 700 10px/1.2 Poppins, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .pop .t { font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .pop .s { font-size: 13px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+  .pop .tag { display: inline-block; margin-top: 4px; font: 700 10px/1 Poppins, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--green); background: #E3F2E8; border-radius: 6px; padding: 3px 6px; }
+  .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .acts button { cursor: pointer; font: 700 12px/1 Poppins, sans-serif; border: 2px solid var(--navy); border-radius: 8px;
+    padding: 6px 9px; color: var(--navy); background: #fff; }
+  .acts button.go { background: var(--red); color: #fff; }
+  .mapbox-logo { display: block; width: 88px; height: 23px; background: url(/map/mapbox-logo.svg) no-repeat; }
+  .big { display: none; place-items: center; width: 34px; height: 34px; background: #fff; border: 2px solid rgba(0, 0, 0, .2);
+    border-radius: 4px; color: var(--navy); font: 700 18px/1 system-ui, sans-serif; background-clip: padding-box; cursor: pointer; padding: 0; }
+  .embed .big { display: grid; }
+  #msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; pointer-events: none; z-index: 500; }
+  #msg:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="map" aria-label="Map of businesses"></div>
+<div id="msg">Loading the map…</div>
+<script src="/map/leaflet-1.9.4.js"></script>
+<script>
+const QUERY = new URLSearchParams(location.search);
+const EMBED = QUERY.get('embed') === '1';
+if (EMBED) document.body.classList.add('embed');
+
+// Back to the app: injected script in the app's WebView, postMessage to the page around the iframe on the web.
+function send(msg) {
+  if (window.ReactNativeWebView) window.ReactNativeWebView.postMessage(JSON.stringify(msg));
+  else if (window.parent !== window) window.parent.postMessage({ source: 'wl-dir-map', ...msg }, location.origin);
+}
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const touch = window.matchMedia('(pointer: coarse)').matches;
+const map = L.map('map', { zoomControl: false, scrollWheelZoom: !EMBED, dragging: !EMBED || !touch })
+  .setView([37.6872, -97.3301], 11);
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+// Same tiles as the other maps: Mapbox Streets (token filled in at build, scripts/fill-map-token.mjs), or
+// OpenStreetMap without one or if Mapbox fails.
+const MAPBOX_TOKEN = '__MAPBOX_TOKEN__';
+const osmTiles = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+});
+if (!MAPBOX_TOKEN.startsWith('pk.')) {
+  osmTiles().addTo(map);
+} else {
+  const tiles = L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}{r}?access_token=${MAPBOX_TOKEN}`, {
+    tileSize: 512, zoomOffset: -1, maxZoom: 19,
+    attribution: '<a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> '
+      + '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>',
+  }).addTo(map);
+  const logo = L.control({ position: 'bottomleft' });
+  logo.onAdd = () => { const a = L.DomUtil.create('a', 'mapbox-logo'); a.href = 'https://www.mapbox.com/'; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', 'Mapbox'); return a; };
+  logo.addTo(map);
+  let loaded = false, errors = 0, fellBack = false;
+  tiles.on('tileload', () => { loaded = true; });
+  tiles.on('tileerror', () => {
+    if (loaded || fellBack || ++errors < 4) return;
+    fellBack = true;
+    map.removeLayer(tiles);
+    logo.remove();
+    osmTiles().addTo(map);
+  });
+}
+
+// ⤢ on a small map: the app opens the full-screen one.
+const big = L.control({ position: 'topleft' });
+big.onAdd = () => {
+  const b = L.DomUtil.create('button', 'big');
+  b.type = 'button';
+  b.title = 'Bigger map';
+  b.setAttribute('aria-label', 'Open a bigger map');
+  b.textContent = '⤢';
+  L.DomEvent.on(b, 'click', (e) => { L.DomEvent.stop(e); send({ action: 'expand' }); });
+  return b;
+};
+big.addTo(map);
+
+const layer = L.layerGroup().addTo(map);
+const bySlug = new Map();
+function popup(group) {
+  return group.map((it) => `<div class="pop">${it.category || it.neighborhood
+      ? `<div class="sec">${esc([it.category, it.neighborhood].filter(Boolean).join(' · '))}</div>` : ''}
+    <div class="t">${esc(it.name)}</div>
+    ${it.address ? `<div class="s">${esc(it.address)}</div>` : ''}
+    ${it.local ? '<span class="tag">Locally owned</span>' : ''}
+    <div class="acts"><button type="button" class="go" data-slug="${esc(it.slug)}" data-action="open">Details</button><button type="button" data-slug="${esc(it.slug)}" data-action="directions">Directions</button></div></div>`).join('');
+}
+document.getElementById('map').addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('button[data-slug]');
+  if (b && bySlug.has(b.dataset.slug)) send({ action: b.dataset.action, slug: b.dataset.slug });
+});
+
+// Draw the pins the app handed over: { items: [{ slug, name, lat, lng, icon, category, neighborhood, address, local, featured }] }.
+window.wlDirMap = (data) => {
+  const items = (data && data.items) || [];
+  layer.clearLayers();
+  bySlug.clear();
+  document.getElementById('msg').textContent = items.length ? '' : 'No places on the map here yet.';
+  // Places at the same spot (a shopping center's shops, sometimes) share a pin.
+  const groups = new Map();
+  for (const it of items) {
+    if (typeof it.lat !== 'number' || typeof it.lng !== 'number') continue;
+    bySlug.set(it.slug, it);
+    const k = `${it.lat.toFixed(4)},${it.lng.toFixed(4)}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  }
+  for (const group of groups.values()) {
+    const first = group[0];
+    const feat = group.some((it) => it.featured);
+    const size = feat ? 34 : 28;
+    const icon = L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: `<div class="pin${feat ? ' feat' : ''}">${esc(first.icon || '📍')}${group.length > 1 ? `<b>${group.length}</b>` : ''}</div>` });
+    L.marker([first.lat, first.lng], { icon, title: first.name, zIndexOffset: feat ? 1000 : 0 })
+      .bindPopup(popup(group), { maxWidth: 260 })
+      .on('popupopen', () => send({ action: 'pin', slug: first.slug }))
+      .addTo(layer);
+  }
+  if (bySlug.size) map.fitBounds(L.latLngBounds([...bySlug.values()].map((it) => [it.lat, it.lng])).pad(0.12), { maxZoom: 15 });
+};
+window.addEventListener('message', (e) => {
+  if (e.origin === location.origin && e.data && e.data.source === 'wl-dir-map-data') window.wlDirMap(e.data);
+});
+send({ action: 'ready' });
+</script>
+</body>
+</html>

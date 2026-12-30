@@ -126,6 +126,22 @@ export function dayLabel(day: string, opts: { weekday?: boolean } = {}) {
   });
 }
 
+/** A pin on the directory map: every location gets one (each bank branch too). */
+export type DirPin = {
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+  icon: string | null;
+  category: string | null;
+  neighborhood: string | null;
+  address: string | null;
+  local: boolean;
+  featured: boolean;
+};
+/** What a tap on the map asks for: a business's page, directions to it, or the bigger map. */
+export type DirMapAction = { action: 'open' | 'directions' | 'pin' | 'expand'; slug?: string };
+
 export type DirFilter = { category?: string; neighborhood?: string; query?: string; local?: boolean; limit?: number; offset?: number };
 
 /** Directory pages show this many at a time; "Show more" loads the next. */
@@ -160,6 +176,18 @@ export async function listDirectory(f: DirFilter): Promise<DirList | null> {
   });
   if (error) throw error;
   return (data as DirList) ?? null;
+}
+
+/** Map pins for a category and/or neighborhood (and Locally owned), or one business's locations. */
+export async function getDirectoryMap(f: { category?: string; neighborhood?: string; local?: boolean; business?: string }) {
+  const { data, error } = await db().rpc('directory_map', {
+    p_category: f.category ?? null,
+    p_neighborhood: f.neighborhood ?? null,
+    p_local: !!f.local,
+    p_business: f.business ?? null,
+  });
+  if (error) throw error;
+  return (data as { items: DirPin[] } | null) ?? null;
 }
 
 /** A business page, or `{ redirect }` when the slug belongs to a second copy of a place (go to the listed one). */

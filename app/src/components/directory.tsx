@@ -138,6 +138,14 @@ export function GetFeatured({ from, name }: { from: string; name?: string }) {
   );
 }
 
+/** The map screen's filters and title for what a list is showing: "Coffee Shops in Delano", "Old Town · Locally owned". */
+function mapParams(home: DirHome, category: string | undefined, hood: string | undefined, local: boolean) {
+  const c = home.categories.find((x) => x.slug === category)?.name;
+  const n = home.neighborhoods.find((x) => x.slug === hood)?.name;
+  const title = [c && n ? `${c} in ${n}` : c || n || 'Wichita businesses', local ? 'Locally owned' : null].filter(Boolean).join(' · ');
+  return { ...(category ? { category } : {}), ...(hood ? { neighborhood: hood } : {}), ...(local ? { local: '1' } : {}), title };
+}
+
 /**
  * The list behind a category page or a neighborhood page: chips to narrow it (the other filter, plus
  * Locally owned), then the businesses, Featured first, with "Show more".
@@ -236,13 +244,20 @@ export function DirectoryBrowse({
           ))}
         </ChipRow>
       )}
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
         <Chip
           label={local ? '✓ Locally owned' : 'Locally owned'}
           active={local}
           onPress={() => {
             track('directory_filter', { from, local: !local });
             setLocal(!local);
+          }}
+        />
+        <Chip
+          label="🗺️ Map"
+          onPress={() => {
+            track('directory_filter', { from, map: true });
+            router.push({ pathname: '/directory/map', params: mapParams(home, category, hood, local) });
           }}
         />
       </View>

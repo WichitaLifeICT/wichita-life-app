@@ -1,9 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { DirectoryMap } from '@/components/directory-map';
 import { ReviewsSection } from '@/components/reviews';
 import { SaveSpotButton } from '@/components/saved-spots';
 import { BackBar, Button, Card, Chip, LoadState, Screen, T, Tag } from '@/components/ui';
@@ -12,7 +13,8 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, type DirLocation, getBusiness, openedText, PRICES } from '@/lib/directory';
+import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, openedText, PRICES } from '@/lib/directory';
+import { runMapAction } from '@/lib/directory-map';
 import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
@@ -35,6 +37,16 @@ export default function BusinessScreen() {
   const opened = b ? openedText(b) : null;
   // A bank with branches: its page lists every location instead of one branch's address and hours.
   const locations = b?.location_list ?? null;
+  // Its locations as map pins (the ones with a pin).
+  const pins = useMemo<DirPin[]>(
+    () =>
+      b && locations
+        ? locations
+            .filter((l) => l.lat != null && l.lng != null)
+            .map((l) => ({ slug: l.slug, name: b.name, lat: l.lat!, lng: l.lng!, icon: null, category: null, neighborhood: l.neighborhood, address: l.address, local: !b.chain, featured: false }))
+        : [],
+    [b, locations],
+  );
   useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
@@ -140,6 +152,21 @@ export default function BusinessScreen() {
             {locations ? (
               <View style={{ gap: Spacing.two }}>
                 <T variant="title">Locations ({locations.length})</T>
+                {pins.length > 1 ? (
+                  <DirectoryMap
+                    pins={pins}
+                    height={220}
+                    onAction={(a) => {
+                      if (a.action === 'expand') {
+                        track('directory_business_action', { slug: b.slug, action: 'map' });
+                        router.push({ pathname: '/directory/map', params: { business: b.slug, title: `${b.name} locations` } });
+                        return;
+                      }
+                      if (a.slug && a.action !== 'pin') track('directory_map_action', { slug: a.slug, action: a.action, from: `business:${b.slug}` });
+                      runMapAction(a, pins);
+                    }}
+                  />
+                ) : null}
                 {locations.map((l) => (
                   <LocationCard
                     key={l.slug}

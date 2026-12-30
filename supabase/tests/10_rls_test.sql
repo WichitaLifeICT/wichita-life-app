@@ -2646,6 +2646,28 @@ do $$ declare l jsonb; b jsonb; begin
 end $$;
 reset role;
 update public.places set parent_id = null where id = 'dddddddd-0000-0000-0000-000000000002';
+-- The directory map: closed to the public until launch; a business's map shows all its locations.
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ begin
+  if public.directory_map() is not null then raise exception 'directory map open to the public before launch'; end if;
+end $$;
+reset role;
+update public.places set parent_id = 'dddddddd-0000-0000-0000-000000000001' where id = 'dddddddd-0000-0000-0000-000000000002';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare m jsonb; begin
+  m := public.directory_map(p_business => 'test-boutique-andover');
+  if jsonb_array_length(m->'items') <> 2 then raise exception 'a branch''s map should show the whole family: %', m; end if;
+  m := public.directory_map(p_neighborhood => (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id
+                                                where p.id = 'dddddddd-0000-0000-0000-000000000002'));
+  if not exists (select 1 from jsonb_array_elements(m->'items') i where i->>'slug' = 'test-boutique-andover') then
+    raise exception 'a branch is missing from its neighborhood map'; end if;
+  m := public.directory_map(p_category => 'no-such-category');
+  if jsonb_array_length(m->'items') <> 0 then raise exception 'unknown category should be empty'; end if;
+end $$;
+reset role;
+update public.places set parent_id = null where id = 'dddddddd-0000-0000-0000-000000000002';
 -- A neighborhood's page takes in the smaller areas inside it.
 update public.neighborhoods set parent_id = (select id from public.neighborhoods where slug = 'old-town') where slug = 'clifton-square';
 update public.places set neighborhood_id = (select id from public.neighborhoods where slug = 'clifton-square')
