@@ -48,6 +48,5 @@ Each line: **name**: why it's out · where to check.
 
 ## New Year's Eve 2026 (left out Dec 29)
 - Walker's @ Works (Walker's Jazz Lounge, now at Somewhere Works, 235 N Emporia): no New Year's Eve show on tickets.walkersjazzlounge.com; Visit Wichita's "Old Town" blurb predates the move. Check their ticket site next December.
-- Dave & Buster's New Year's Eve (early family session and late-night party, tickets on Fever): their pages couldn't be opened from here.
 - Dreamers Cocktail Lounge New Year's Eve party (DJ, champagne toast, Eventbrite): no direct event page found.
 - Holiday Hideaway (Chicken N Pickle): its page no longer gives an end date, so it isn't named in the guide's "last night" item.

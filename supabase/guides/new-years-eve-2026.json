@@ -3,7 +3,7 @@
   "title": "New Year's Eve in Wichita (2026)",
   "summary": "Where to ring in 2027 in Wichita: countdown parties, live music, comedy, Thunder hockey, family Noon Year's Eve events and New Year's Day plans.",
   "image_url": "https://app.wichitalifeict.com/press/new-years-eve-2026.jpg?v=20261224",
-  "checked": "checked 2026-12-14, updated 2026-12-22: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets, the library calendar and Festive ICT block automated checks; their facts come from search snippets of their own pages, ticket listings and our calendar). Added Dec 22: The Great Gatsby Champagne Party (date, time and price from its ticket listings, address from Brick & Mortar's own site), Topgolf (now on its own page) and The Ninth Floor (its own event page). Left out: Dave & Buster's (no Wichita listing), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages). No public NYE fireworks found. Updated 2026-12-29 (owner's list plus a search for more): GROW, Mosley Street Melodrama, Lucky Strike/Bowlero, Museum of World Treasures, Exploration Place, Next Stop Comedy and River City's Miracle dates checked on their own pages; Club Rodeo and the bar crawl from their organizers' Eventbrite listings; The Rusty Nail, Dockum, Mortdecai's, Jerry's and The Night A'Fore aren't on the venues' own sites, so each was matched across Visit Wichita and a second listing (Mortdecai's also in our calendar, posted by the venue), linked to the venue's own page. Tinsel Town runs to Jan. 3 on Nortons' page. Left out: Walker's (no New Year's show on its ticket site), Dave & Buster's and Dreamers (ticket pages couldn't be opened), Candle Club (members only).",
+  "checked": "checked 2026-12-14, updated 2026-12-22: every link opened; times and prices checked on each venue's or organizer's own page (WAVE, Shockers tickets, the library calendar and Festive ICT block automated checks; their facts come from search snippets of their own pages, ticket listings and our calendar). Added Dec 22: The Great Gatsby Champagne Party (date, time and price from its ticket listings, address from Brick & Mortar's own site), Topgolf (now on its own page) and The Ninth Floor (its own event page). Left out: Dave & Buster's (no Wichita listing), Candle Club (members only), Mortdecai's and The Rusty Nail (times not on their own pages). No public NYE fireworks found. Updated 2026-12-29 (owner's list plus a search for more): GROW, Mosley Street Melodrama, Lucky Strike/Bowlero, Museum of World Treasures, Exploration Place, Next Stop Comedy and River City's Miracle dates checked on their own pages; Club Rodeo and the bar crawl from their organizers' Eventbrite listings; The Rusty Nail, Dockum, Mortdecai's, Jerry's and The Night A'Fore aren't on the venues' own sites, so each was matched across Visit Wichita and a second listing (Mortdecai's also in our calendar, posted by the venue), linked to the venue's own page. Tinsel Town runs to Jan. 3 on Nortons' page. Rechecked once the blocked sites were allowed: Club Rodeo and the bar crawl on their Eventbrite pages, Next Stop Comedy's own page ($37 with fees), Knocknasheega's own site (Dec 30), and Dave & Buster's Wichita listing on Fever (its ticket partner; both sessions added). The Rusty Nail's site still refuses automated checks. Left out: Walker's (nothing for New Year's on its ticket site), Dreamers (no event page found), Candle Club (members only).",
   "show_until": "2027-01-01",
   "sections": [
     {
@@ -75,7 +75,7 @@
         },
         {
           "name": "New Year's Eve at Club Rodeo",
-          "note": "A Gatsby-themed night at the south-side nightclub, 7pm to 2am, with a balloon drop and cash giveaways at midnight. 18+ to get in, 21+ to drink.",
+          "note": "A Gatsby-themed night at the south-side nightclub, 7pm to 2am, with a balloon drop and cash giveaways at midnight. Tickets from about $31; 18+ to get in, 21+ to drink.",
           "address": "3426 E MacArthur Rd, Wichita, KS",
           "url": "https://www.eventbrite.com/e/new-years-eve-at-club-rodeo-wichita-tickets-2007725866112",
           "link_label": "Tickets"
@@ -89,9 +89,16 @@
         },
         {
           "name": "Wichita New Year's Eve Bar Crawl",
-          "note": "A wristband crawl through downtown bars with drink specials, starting with check-in at Tor Brewing from 6pm. 21+.",
+          "note": "A wristband crawl through downtown bars with drink specials. Check in at Tor Brewing between 6 and 9pm to get your wristband. 21+.",
           "address": "222 S Commerce St, Wichita, KS 67202",
           "url": "https://www.eventbrite.com/e/wichita-new-years-eve-bar-crawl-2027-tickets-2004010158330",
+          "link_label": "Tickets"
+        },
+        {
+          "name": "Late Night New Year's Eve · Dave & Buster's",
+          "note": "9pm to 1am: a banquet, unlimited video games on a 2027 Power Card, a midnight champagne toast with ID and double tickets after midnight. 18+. Tickets on Fever, about $76 for one.",
+          "address": "2644 N Greenwich Ct, Wichita, KS 67226",
+          "url": "https://feverup.com/m/865016",
           "link_label": "Tickets"
         }
       ]
@@ -129,7 +136,7 @@
         },
         {
           "name": "New Year's Eve Comedy · Artichoke Sandwichbar East",
-          "note": "Next Stop Comedy brings a stand-up lineup at 8pm (doors 6:30), then a DJ. Early-bird tickets $37.",
+          "note": "Next Stop Comedy brings a stand-up lineup: seating from 6:30pm, show at 8pm. $37 with fees.",
           "address": "2959 N Rock Rd, Wichita, KS 67226",
           "url": "https://www.nextstopcomedy.com/events/artichoke-sandwichbar-east-2026-12-31",
           "link_label": "Tickets"
@@ -150,7 +157,7 @@
         },
         {
           "name": "The Night A'Fore · Artichoke Sandwichbar East",
-          "note": "Get a head start on Wednesday, Dec. 30: Celtic band Knocknasheega's yearly Scottish send-off to the old year. Check the band's page for the time.",
+          "note": "Get a head start on Wednesday, Dec. 30: Celtic band Knocknasheega's Edinburgh-style Scottish party the night before New Year's Eve, with Scottish and Irish tunes. Check the band's page for the time.",
           "address": "2959 N Rock Rd, Wichita, KS 67226",
           "url": "https://knocknasheega.com/",
           "link_label": "Band's site"
@@ -174,6 +181,13 @@
           "address": "11413 E 13th St N, Wichita, KS",
           "url": "https://www.luckystrikeent.com/location/lucky-strike-wichita/nye",
           "link_label": "Book"
+        },
+        {
+          "name": "Early New Year's Eve · Dave & Buster's",
+          "note": "A 4–7pm family countdown with a food spread, a $20 Power Card with unlimited video games and a ginger ale toast. All ages; tickets on Fever from about $38.",
+          "address": "2644 N Greenwich Ct, Wichita, KS 67226",
+          "url": "https://feverup.com/m/865016",
+          "link_label": "Tickets"
         },
         {
           "name": "Noon Year's Eve Kids Balloon Drop · Chicken N Pickle",
