@@ -112,7 +112,7 @@ export default function BusinessScreen() {
               ) : null}
               {b.phone ? <Button small tone="ghost" label="Call" onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
               {b.website ? <Button small tone="ghost" label="Website" onPress={act('website', () => openLink(b.website!))} /> : null}
-              {b.food ? <SaveSpotButton kind="place" id={b.id} name={b.name} from="business_page" /> : null}
+              <SaveSpotButton kind="place" id={b.id} name={b.name} from="business_page" list={b.food ? 'to_try' : 'saved'} />
             </View>
 
             <Card style={{ gap: Spacing.two }}>

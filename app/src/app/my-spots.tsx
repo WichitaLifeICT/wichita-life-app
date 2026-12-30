@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { monthOf, MonthCalendar } from '@/components/month-calendar';
 import { SpotCard } from '@/components/saved-spots';
 import { Segmented } from '@/components/segmented';
 import { BackBar, Button, Card, Field, LoadState, PressableCard, Screen, Sticker, T, Tag } from '@/components/ui';
@@ -16,14 +15,16 @@ import { dayLabel, priceSign, todayCentral } from '@/lib/directory';
 import { getMySpots, type MyReview, onSavedSpotsChanged } from '@/lib/saved-spots';
 import { useWebTitle } from '@/lib/web-title';
 
-type Tab = 'to_try' | 'been';
+type Tab = 'to_try' | 'saved' | 'been';
+const TABS: Tab[] = ['to_try', 'saved', 'been'];
 
 /** The day a review counts for: when they went, or else when they posted it. */
 const reviewDay = (r: MyReview) => r.visited_on ?? todayCentral(new Date(r.created_at));
 
 /**
- * Your spots: the To try list, and Been there, your review history with a month calendar of the days you went.
- * Members only; each member sees only their own.
+ * Your spots: the To try list (places to eat and drink, things to do), Saved (any other business you want handy, like
+ * a plumber or a dentist), and Been there, your review history by the day you went. Members only; each member sees
+ * only their own. (A month calendar of the days you went was tried on Been there and parked; see docs/ROADMAP.md.)
  */
 export default function MySpotsScreen() {
   const params = useLocalSearchParams<{ tab?: string; from?: string }>();
@@ -36,23 +37,22 @@ export default function MySpotsScreen() {
   const { refresh } = q;
   useEffect(() => onSavedSpotsChanged(refresh), [refresh]);
   useWebTitle('Your spots');
-  const [tab, setTab] = useState<Tab>(params.tab === 'been' ? 'been' : 'to_try');
+  const [tab, setTab] = useState<Tab>(TABS.find((t) => t === params.tab) ?? 'to_try');
   const [search, setSearch] = useState('');
-  const [day, setDay] = useState<string | null>(null);
-  const [month, setMonth] = useState(monthOf(todayCentral()));
 
   useEffect(() => {
     track('my_spots_opened', { from: params.from ?? 'direct' });
   }, [track, params.from]);
 
-  const toTry = q.data?.toTry ?? [];
+  const spots = q.data?.spots ?? [];
+  const toTry = spots.filter((s) => s.list === 'to_try');
+  const saved = spots.filter((s) => s.list === 'saved');
+  const listed = tab === 'saved' ? saved : toTry;
   const reviews = useMemo(() => q.data?.reviews ?? [], [q.data]);
   const visited = useMemo(() => new Set(reviews.map(reviewDay)), [reviews]);
   const words = search.trim().toLowerCase();
   const shown = reviews.filter(
-    (r) =>
-      (!day || reviewDay(r) === day) &&
-      (!words || [r.name, r.dish, r.body, r.category, r.neighborhood].some((t) => t?.toLowerCase().includes(words))),
+    (r) => !words || [r.name, r.dish, r.body, r.category, r.neighborhood].some((t) => t?.toLowerCase().includes(words)),
   );
   // Grouped by day, newest first (reviews already arrive newest visit first).
   const groups: { day: string; items: MyReview[] }[] = [];
@@ -70,13 +70,13 @@ export default function MySpotsScreen() {
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <View style={{ gap: Spacing.one }}>
           <T variant="script">Your spots</T>
-          <T variant="small">Places you want to try, and everywhere you’ve reviewed.</T>
+          <T variant="small">Places you want to try, businesses you’ve saved, and everywhere you’ve reviewed.</T>
         </View>
 
         {!userId ? (
           <Card style={{ gap: Spacing.two }}>
             <T variant="cardTitle">Sign in to keep your spots</T>
-            <T variant="small">Save places to try and keep a history of where you’ve been.</T>
+            <T variant="small">Save places to try and businesses you use, and keep a history of where you’ve been.</T>
             <Button label="Sign in" onPress={() => requireSignIn('Sign in to keep your spots')} />
           </Card>
         ) : (
@@ -84,7 +84,9 @@ export default function MySpotsScreen() {
             <Segmented
               options={[
                 { id: 'to_try', label: `To try${toTry.length ? ` (${toTry.length})` : ''}` },
-                { id: 'been', label: `Been there${reviews.length ? ` (${reviews.length})` : ''}` },
+                { id: 'saved', label: `Saved${saved.length ? ` (${saved.length})` : ''}` },
+                // No count here: three counted tabs don't fit a phone, and the stats card below has it.
+                { id: 'been', label: 'Been there' },
               ]}
               value={tab}
               onChange={(t) => {
@@ -94,10 +96,18 @@ export default function MySpotsScreen() {
             />
             <LoadState loading={q.loading} error={q.error} />
 
-            {q.data && tab === 'to_try' ? (
+            {q.data && tab !== 'been' ? (
               <View style={{ gap: Spacing.two }}>
-                {toTry.length ? (
-                  toTry.map((s) => <SpotCard key={s.id} spot={s} />)
+                {listed.length ? (
+                  listed.map((s) => <SpotCard key={s.id} spot={s} />)
+                ) : tab === 'saved' ? (
+                  <Card style={{ gap: Spacing.one }}>
+                    <T variant="cardTitle">Nothing saved yet</T>
+                    <T variant="small">
+                      Tap “＋ Save” on any business in the directory, like a plumber, a dentist or a shop, to keep it handy
+                      here.
+                    </T>
+                  </Card>
                 ) : (
                   <Card style={{ gap: Spacing.one }}>
                     <T variant="cardTitle">Nothing to try yet</T>
@@ -126,22 +136,6 @@ export default function MySpotsScreen() {
                       autoCorrect={false}
                       clearButtonMode="while-editing"
                     />
-                    <MonthCalendar
-                      month={month}
-                      onMonth={setMonth}
-                      marked={visited}
-                      selected={day}
-                      maxDay={todayCentral()}
-                      onSelect={(d) => setDay(day === d ? null : d)}
-                    />
-                    {day ? (
-                      <View style={styles.filter}>
-                        <T variant="small" style={{ flex: 1 }}>
-                          Showing {dayLabel(day, { weekday: true })}
-                        </T>
-                        <Button small tone="ghost" label="Show all" onPress={() => setDay(null)} />
-                      </View>
-                    ) : null}
                     {groups.map((g) => (
                       <View key={g.day} style={{ gap: Spacing.two }}>
                         <T variant="label">🕓 {dayLabel(g.day, { weekday: true })}</T>
@@ -221,6 +215,5 @@ function ReviewHistoryCard({ r }: { r: MyReview }) {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: Spacing.two },
-  filter: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
   top: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
 });

@@ -120,14 +120,15 @@ export type AnalyticsEvents = {
   /** A happy hour, trivia night or other weekly special's card was half on screen (once per visit). */
   special_impression: { special_id: string; kind: string };
   activity_opened: { activity_id: string; action: 'directions' | 'website' };
-  eat_opened: { place_id: string; action: 'directions' | 'website' };
-  /** Saved (or un-saved) a restaurant or thing to do to try later. */
+  eat_opened: { place_id: string; action: 'directions' | 'website' | 'call' };
+  /** Saved (or un-saved) a restaurant or thing to do to try later (list to_try), or any other business (saved). */
   spot_saved: {
     kind: 'place' | 'activity';
     id: string;
     name: string;
     saved: boolean;
     from: 'eat_picker' | 'activity_picker' | 'saved_list' | 'business_page';
+    list?: 'to_try' | 'saved';
   };
   weekly_suggested: { kind: string };
   plan_created: { from: 'plans' | 'add_to_plan' };
@@ -208,7 +209,7 @@ export type AnalyticsEvents = {
   review_saved: { slug: string; rating: number; dish: boolean; words: boolean; edit: boolean; dated: boolean; price: boolean };
   /** Opened Your spots (To try list and review history). */
   my_spots_opened: { from: string };
-  my_spots_tab: { tab: 'to_try' | 'been' };
+  my_spots_tab: { tab: 'to_try' | 'saved' | 'been' };
   review_deleted: { slug: string };
 };
 

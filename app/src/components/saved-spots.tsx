@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
 import { Button, Card, SectionHeader, T } from '@/components/ui';
@@ -10,12 +10,40 @@ import { useTrack } from '@/lib/analytics';
 import { useAuth, useRequireSignIn } from '@/lib/auth';
 import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
-import { getSavedSpots, isSpotSaved, onSavedSpotsChanged, setSpotSaved, type SavedSpot, type SpotKind } from '@/lib/saved-spots';
+import {
+  getSavedSpots,
+  isSpotSaved,
+  onSavedSpotsChanged,
+  setSpotSaved,
+  type SavedSpot,
+  type SpotKind,
+  type SpotList,
+} from '@/lib/saved-spots';
 
 type From = 'eat_picker' | 'activity_picker' | 'saved_list' | 'business_page';
 
-/** "＋ To try" on a restaurant or activity adds it to your To try list; "✓ To try" taps it back off. Members only. */
-export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: string; name: string; from: From }) {
+const LABELS: Record<SpotList, { off: string; on: string; signIn: string }> = {
+  to_try: { off: '＋ To try', on: '✓ On your To try list', signIn: 'Sign in to keep a To try list' },
+  saved: { off: '＋ Save', on: '✓ Saved', signIn: 'Sign in to save businesses' },
+};
+
+/**
+ * "＋ To try" on a restaurant or activity adds it to your To try list; "＋ Save" on any other business (a plumber, a
+ * dentist, a shop) keeps it in your Saved list. Tapping again takes it back off. Members only.
+ */
+export function SaveSpotButton({
+  kind,
+  id,
+  name,
+  from,
+  list = 'to_try',
+}: {
+  kind: SpotKind;
+  id: string;
+  name: string;
+  from: From;
+  list?: SpotList;
+}) {
   const { session } = useAuth();
   const requireSignIn = useRequireSignIn();
   const track = useTrack();
@@ -41,14 +69,14 @@ export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: s
     <Button
       small
       tone="ghost"
-      label={saved ? '✓ On your To try list' : '＋ To try'}
+      label={saved ? LABELS[list].on : LABELS[list].off}
       onPress={async () => {
-        if (!requireSignIn('Sign in to keep a To try list')) return;
+        if (!requireSignIn(LABELS[list].signIn)) return;
         const next = !saved;
         setSaved(next);
         try {
           await setSpotSaved(kind, id, next);
-          track('spot_saved', { kind, id, name, saved: next, from });
+          track('spot_saved', { kind, id, name, saved: next, from, list });
         } catch {
           setSaved(!next);
         }
@@ -57,13 +85,17 @@ export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: s
   );
 }
 
-/** A spot on your To try list: what it is, Directions, Add to plan, Website, and its directory page when there is one. */
+/**
+ * A saved spot: what it is, Directions, Website, and its directory page when there is one. To try spots can go in a
+ * plan; saved businesses (a plumber, a dentist) get a Call button instead.
+ */
 export function SpotCard({ spot }: { spot: SavedSpot }) {
   const track = useTrack();
-  const opened = (action: 'directions' | 'website') =>
-    spot.kind === 'place'
-      ? track('eat_opened', { place_id: spot.ref_id, action })
-      : track('activity_opened', { activity_id: spot.ref_id, action });
+  const opened = (action: 'directions' | 'website' | 'call') => {
+    if (spot.kind === 'place') track('eat_opened', { place_id: spot.ref_id, action });
+    else if (action !== 'call') track('activity_opened', { activity_id: spot.ref_id, action });
+  };
+  const saved = spot.list === 'saved';
   return (
     <Card style={{ gap: Spacing.one }}>
       {spot.slug ? (
@@ -83,10 +115,21 @@ export function SpotCard({ spot }: { spot: SavedSpot }) {
       ) : null}
       {spot.address ? <T variant="small">{spot.address}</T> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>
-        {spot.address ? (
+        {saved && spot.phone ? (
           <Button
             small
             tone="red"
+            label="Call"
+            onPress={() => {
+              opened('call');
+              Linking.openURL(`tel:${spot.phone!.replace(/[^\d+]/g, '')}`);
+            }}
+          />
+        ) : null}
+        {spot.address ? (
+          <Button
+            small
+            tone={saved && spot.phone ? 'ghost' : 'red'}
             label="Directions"
             onPress={() => {
               opened('directions');
@@ -94,7 +137,7 @@ export function SpotCard({ spot }: { spot: SavedSpot }) {
             }}
           />
         ) : null}
-        <AddToPlanButton kind={spot.kind} id={spot.ref_id} title={spot.name} />
+        {saved ? null : <AddToPlanButton kind={spot.kind} id={spot.ref_id} title={spot.name} />}
         {spot.website ? (
           <Button
             small
@@ -106,7 +149,7 @@ export function SpotCard({ spot }: { spot: SavedSpot }) {
             }}
           />
         ) : null}
-        <SaveSpotButton kind={spot.kind} id={spot.ref_id} name={spot.name} from="saved_list" />
+        <SaveSpotButton kind={spot.kind} id={spot.ref_id} name={spot.name} from="saved_list" list={spot.list} />
       </View>
     </Card>
   );
@@ -115,8 +158,8 @@ export function SpotCard({ spot }: { spot: SavedSpot }) {
 const FIRST = 3;
 
 /**
- * Your To try list: the newest few, with "See all" opening Your spots (the whole list and your review history). On
- * Explore it only shows once you've saved something (`empty` unset); Account shows a hint instead.
+ * Your saved spots (To try and saved businesses): the newest few, with "See all" opening Your spots (everything, and
+ * your review history). On Explore it only shows once you've saved something (`empty` unset); Account shows a hint.
  */
 export function SavedSpotsList({ empty, from }: { empty?: string; from: string }) {
   const { session } = useAuth();
@@ -131,7 +174,7 @@ export function SavedSpotsList({ empty, from }: { empty?: string; from: string }
   return (
     <View style={{ gap: Spacing.two }}>
       <SectionHeader
-        title="✓ Your To try list"
+        title="✓ Your saved spots"
         action={spots.length > FIRST ? `See all ${spots.length}` : 'Your spots'}
         onAction={() => router.push({ pathname: '/my-spots', params: { from } })}
       />
