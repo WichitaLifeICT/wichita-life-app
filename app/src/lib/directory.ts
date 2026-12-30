@@ -12,6 +12,7 @@ export type DirHome = { total: number; settings: DirSettings; categories: DirCat
 
 /** A business as lists show it. */
 export type DirCard = {
+  id: string;
   slug: string;
   name: string;
   kind: string;
@@ -26,6 +27,9 @@ export type DirCard = {
   logo: string | null;
   lat: number | null;
   lng: number | null;
+  /** Members' star average (one decimal) and how many reviews; null / 0 before the first. */
+  rating: number | null;
+  reviews: number;
 };
 export type DirList = { total: number; items: DirCard[] };
 
@@ -41,6 +45,25 @@ export type DirBusiness = DirCard & {
   also: { slug: string; name: string }[];
   nearby: DirCard[];
   price_monthly: number | null;
+  opened_on: string | null;
+  opened_precision: 'day' | 'month' | 'year' | null;
+  /** A place to eat or drink, so members can review it and add it to their To try list. */
+  food: boolean;
+  /** Members' most-recommended dishes, most first. */
+  dishes: { dish: string; count: number }[];
+  /** Newest first, with your own on top. Staff also see hidden ones. */
+  review_list: Review[];
+};
+
+export type Review = {
+  id: string;
+  rating: number;
+  body: string | null;
+  dish: string | null;
+  created_at: string;
+  name: string;
+  mine: boolean;
+  hidden: boolean;
 };
 
 export type DirFilter = { category?: string; neighborhood?: string; query?: string; local?: boolean; limit?: number; offset?: number };
@@ -84,6 +107,49 @@ export async function getBusiness(slug: string): Promise<DirBusiness | { redirec
   const { data, error } = await db().rpc('directory_business', { p_slug: slug });
   if (error) throw error;
   return (data as DirBusiness | { redirect: string }) ?? null;
+}
+
+/** Leave or change your review of a place (one each). Stars are required; the words and the dish aren't. */
+export async function saveReview(placeId: string, userId: string, r: { rating: number; body: string; dish: string }) {
+  const { error } = await db()
+    .from('place_reviews')
+    .upsert({ place_id: placeId, user_id: userId, rating: r.rating, body: r.body, dish: r.dish }, { onConflict: 'place_id,user_id' });
+  if (error) throw error;
+}
+
+export async function deleteReview(id: string) {
+  const { error } = await db().from('place_reviews').delete().eq('id', id);
+  if (error) throw error;
+}
+
+/** Staff only: take a review off the page (or put it back). */
+export async function setReviewHidden(id: string, hidden: boolean) {
+  const { error } = await db().from('place_reviews').update({ hidden }).eq('id', id);
+  if (error) throw error;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/**
+ * "Opened March 4, 2019", "Opened March 2019" or "Open since 2019", plus how many years and whether its
+ * anniversary is this month (Central time). Null when we don't know.
+ */
+export function openedText(b: Pick<DirBusiness, 'opened_on' | 'opened_precision'>, now = new Date()) {
+  if (!b.opened_on) return null;
+  const [y, m, d] = b.opened_on.split('-').map(Number);
+  const precision = b.opened_precision ?? 'day';
+  const today = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'numeric', day: 'numeric' })
+    .formatToParts(now)
+    .reduce<Record<string, number>>((a, p) => (p.type === 'literal' ? a : { ...a, [p.type]: Number(p.value) }), {});
+  let years = today.year - y;
+  if (precision !== 'year' && (today.month < m || (today.month === m && precision === 'day' && today.day < d))) years -= 1;
+  const label =
+    precision === 'year' ? `Open since ${y}` : precision === 'month' ? `Opened ${MONTHS[m - 1]} ${y}` : `Opened ${MONTHS[m - 1]} ${d}, ${y}`;
+  return {
+    label,
+    years: Math.max(0, years),
+    anniversary: precision !== 'year' && today.month === m && today.year > y ? today.year - y : null,
+  };
 }
 
 /** The directory front page's quick filters: popular categories, and a few "eats" by neighborhood. */

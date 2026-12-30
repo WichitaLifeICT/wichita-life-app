@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeaturedBar } from '@/components/directory';
-import { BackBar, LoadState, Screen, T } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { BackBar, LoadState, Screen, Sticker, T } from '@/components/ui';
+import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -39,15 +39,22 @@ export default function DirectoryNeighborhoodScreen() {
         {home && hood ? (
           <View style={{ gap: Spacing.three }}>
             <BetaNote live={home.settings.live} />
-            <View style={{ gap: Spacing.one }}>
-              <T variant="label">{HOOD_KIND[hood.kind]}</T>
-              <T variant="heading">{hood.name}</T>
-            </View>
+            <Sticker color={Brand.blue} shadow={Brand.orange}>
+              <T variant="label" color="#EAF0FA">
+                {HOOD_KIND[hood.kind]}
+              </T>
+              <T variant="heading" color={Brand.white}>
+                {hood.name}
+              </T>
+              <T color="#EAF0FA">
+                {hood.count.toLocaleString()} {hood.count === 1 ? 'place' : 'places'} in the directory
+              </T>
+            </Sticker>
             <DirectoryBrowse key={hood.slug} home={home} neighborhood={hood.slug} />
           </View>
         ) : null}
+        {home ? <GetFeatured price={home.settings.price_monthly} from={`neighborhood:${slug}`} /> : null}
       </Screen>
-      {home ? <GetFeaturedBar price={home.settings.price_monthly} from={`neighborhood:${slug}`} /> : null}
     </SafeAreaView>
   );
 }

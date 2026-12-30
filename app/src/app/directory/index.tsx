@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, BusinessRow, CountRow, DirectoryClosed, GetFeaturedBar } from '@/components/directory';
-import { BackBar, Button, LoadState, Screen, T } from '@/components/ui';
-import { Brand, Fonts, Spacing } from '@/constants/theme';
+import { BetaNote, BusinessRow, CategoryTile, DirectoryClosed, GetFeatured, TileGrid } from '@/components/directory';
+import { BackBar, Button, Chip, ChipRow, Field, LoadState, Screen, SectionHeader, Sticker, T } from '@/components/ui';
+import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -27,6 +27,15 @@ export default function DirectoryScreen() {
   const q = useQuery(() => getDirectoryHome(), [session?.user.id]);
   const home = q.data;
   const [query, setQuery] = useState('');
+  // Category groups fold to keep the page short; Eat & drink starts open.
+  const [open, setOpen] = useState<Set<string>>(() => new Set(['Eat & drink']));
+  const toggle = (g: string) =>
+    setOpen((old) => {
+      const next = new Set(old);
+      if (next.has(g)) next.delete(g);
+      else next.add(g);
+      return next;
+    });
   // Search as you type, a moment after the last key.
   const [debounced, setDebounced] = useState('');
   useEffect(() => {
@@ -75,21 +84,15 @@ export default function DirectoryScreen() {
           <View style={{ gap: Spacing.four }}>
             <BetaNote live={home.settings.live} />
 
-            <View style={{ gap: Spacing.two }}>
-              <View style={[styles.search, { borderColor: theme.ink, backgroundColor: theme.card }]}>
-                <TextInput
-                  value={query}
-                  onChangeText={setQuery}
-                  placeholder="Search businesses: tacos, dentist, Delano…"
-                  placeholderTextColor={theme.textSecondary}
-                  returnKeyType="search"
-                  autoCorrect={false}
-                  accessibilityLabel="Search businesses"
-                  style={[styles.searchInput, { color: theme.text }]}
-                />
-                {query ? <Button small tone="ghost" label="Clear" onPress={() => setQuery('')} /> : null}
-              </View>
-            </View>
+            <Field
+              label="Search the directory"
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Tacos, dentist, Delano…"
+              returnKeyType="search"
+              autoCorrect={false}
+              clearButtonMode="while-editing"
+            />
 
             {searchOn ? (
               <View style={{ gap: Spacing.two }}>
@@ -104,97 +107,96 @@ export default function DirectoryScreen() {
             ) : (
               <>
                 {/* Quick filters: popular categories with counts, and "eats" by neighborhood. */}
-                <View style={styles.quick}>
-                  {QUICK_FILTERS.map((f) => {
-                    const c = f.category ? bySlug.get(f.category) : undefined;
-                    if (!c || (!f.neighborhood && !c.count)) return null;
-                    const label = f.label ?? c.name;
-                    return (
-                      <T
-                        key={label}
-                        accessibilityRole="link"
-                        style={[styles.quickLink, { color: theme.heading, textDecorationColor: theme.heading }]}
-                        onPress={() => {
-                          track('directory_quick_filter', { label });
-                          openCategory(c, f.neighborhood);
-                        }}>
-                        {label}
-                        {f.neighborhood ? '' : `  ${c.count}`}
-                      </T>
-                    );
-                  })}
+                <View style={{ gap: Spacing.two }}>
+                  <SectionHeader title="Popular" />
+                  <ChipRow>
+                    {QUICK_FILTERS.map((f) => {
+                      const c = f.category ? bySlug.get(f.category) : undefined;
+                      if (!c || (!f.neighborhood && !c.count)) return null;
+                      const label = f.label ?? c.name;
+                      return (
+                        <Chip
+                          key={label}
+                          label={`${c.icon && !f.neighborhood ? `${c.icon} ` : ''}${label}${f.neighborhood ? '' : ` · ${c.count}`}`}
+                          onPress={() => {
+                            track('directory_quick_filter', { label });
+                            openCategory(c, f.neighborhood);
+                          }}
+                        />
+                      );
+                    })}
+                  </ChipRow>
                 </View>
 
-                <View>
-                  <View style={[styles.rule, { backgroundColor: Brand.navy }]} />
-                  <T variant="heading" style={{ marginTop: Spacing.three, marginBottom: Spacing.one }}>
-                    Biggest categories
-                  </T>
-                  {biggest.map((c) => (
-                    <CountRow key={c.slug} icon={c.icon} label={c.name} count={c.count} onPress={() => openCategory(c)} />
-                  ))}
+                <View style={{ gap: Spacing.two }}>
+                  <SectionHeader title="Biggest categories" />
+                  <TileGrid>
+                    {biggest.map((c) => (
+                      <CategoryTile key={c.slug} icon={c.icon} label={c.name} count={c.count} onPress={() => openCategory(c)} />
+                    ))}
+                  </TileGrid>
                 </View>
 
-                {GROUPS.map((g) => {
-                  const cats = tops.filter((c) => c.group === g);
-                  if (!cats.length) return null;
-                  return (
-                    <View key={g}>
-                      <T variant="title" style={{ marginBottom: Spacing.one }}>
-                        {g}
-                      </T>
-                      {cats.map((c) => (
-                        <CountRow key={c.slug} icon={c.icon} label={c.name} count={c.count} onPress={() => openCategory(c)} />
-                      ))}
-                    </View>
-                  );
-                })}
-
-                <View>
-                  <View style={[styles.rule, { backgroundColor: Brand.navy }]} />
-                  <T variant="heading" style={{ marginTop: Spacing.three, marginBottom: Spacing.one }}>
-                    Neighborhoods
-                  </T>
-                  {(['district', 'suburb', 'area'] as const).map((kind) => {
-                    const list = hoods.filter((n) => n.kind === kind);
-                    if (!list.length) return null;
+                <View style={{ gap: Spacing.three }}>
+                  <SectionHeader title="Every category" />
+                  {GROUPS.map((g) => {
+                    const cats = tops.filter((c) => c.group === g);
+                    if (!cats.length) return null;
+                    const total = cats.reduce((n, c) => n + c.count, 0);
                     return (
-                      <View key={kind} style={{ marginTop: Spacing.two }}>
-                        <T variant="label">{{ district: 'Districts', suburb: 'Nearby towns', area: 'Around Wichita' }[kind]}</T>
-                        {list.map((n) => (
-                          <CountRow
-                            key={n.slug}
-                            label={n.name}
-                            count={n.count}
-                            onPress={() => router.push({ pathname: '/directory/neighborhood/[slug]', params: { slug: n.slug } })}
-                          />
-                        ))}
+                      <View key={g} style={{ gap: Spacing.two }}>
+                        <SectionHeader
+                          title={`${g} (${total.toLocaleString()})`}
+                          open={open.has(g)}
+                          onToggle={() => toggle(g)}
+                        />
+                        {open.has(g) ? (
+                          <TileGrid>
+                            {cats.map((c) => (
+                              <CategoryTile key={c.slug} icon={c.icon} label={c.name} count={c.count} onPress={() => openCategory(c)} />
+                            ))}
+                          </TileGrid>
+                        ) : null}
                       </View>
                     );
                   })}
                 </View>
 
-                <T
-                  variant="small"
-                  accessibilityRole="link"
-                  style={{ color: theme.link, fontFamily: Fonts.display }}
-                  onPress={() => router.push('/guides')}>
-                  Wichita Life’s local guides ›
-                </T>
+                <View style={{ gap: Spacing.two }}>
+                  <SectionHeader title="Neighborhoods" />
+                  {(['district', 'suburb', 'area'] as const).map((kind) => {
+                    const list = hoods.filter((n) => n.kind === kind);
+                    if (!list.length) return null;
+                    return (
+                      <View key={kind} style={{ gap: Spacing.one }}>
+                        <T variant="label">{{ district: 'Districts', suburb: 'Nearby towns', area: 'Around Wichita' }[kind]}</T>
+                        <ChipRow>
+                          {list.map((n) => (
+                            <Chip
+                              key={n.slug}
+                              label={`${n.name} · ${n.count}`}
+                              onPress={() => router.push({ pathname: '/directory/neighborhood/[slug]', params: { slug: n.slug } })}
+                            />
+                          ))}
+                        </ChipRow>
+                      </View>
+                    );
+                  })}
+                </View>
+
+                <Sticker color={Brand.blue} shadow={Brand.orange}>
+                  <T variant="title" color={Brand.white}>
+                    Not sure where to start?
+                  </T>
+                  <T color="#EAF0FA">Our local guides pick the best spots for brunch, date night, cocktails and more.</T>
+                  <Button tone="orange" label="Browse local guides" onPress={() => router.push('/guides')} />
+                </Sticker>
               </>
             )}
           </View>
         ) : null}
+        {home && !searchOn ? <GetFeatured price={home.settings.price_monthly} from="home" /> : null}
       </Screen>
-      {home ? <GetFeaturedBar price={home.settings.price_monthly} from="home" /> : null}
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  search: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, borderWidth: 2, borderRadius: 10, paddingHorizontal: Spacing.three },
-  searchInput: { flex: 1, fontFamily: Fonts.body, fontSize: 16, paddingVertical: Spacing.three - 2 },
-  quick: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Spacing.four, rowGap: Spacing.three },
-  quickLink: { fontFamily: Fonts.display, fontSize: 16, textDecorationLine: 'underline' },
-  rule: { height: 5, borderRadius: 2 },
-});

@@ -11,9 +11,9 @@ import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { getSavedSpots, isSpotSaved, onSavedSpotsChanged, setSpotSaved, type SavedSpot, type SpotKind } from '@/lib/saved-spots';
 
-type From = 'eat_picker' | 'activity_picker' | 'saved_list';
+type From = 'eat_picker' | 'activity_picker' | 'saved_list' | 'business_page';
 
-/** "♡ Save" on a restaurant or activity; "♥ Saved" taps it back off. Members only. */
+/** "＋ To try" on a restaurant or activity adds it to your To try list; "✓ To try" taps it back off. Members only. */
 export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: string; name: string; from: From }) {
   const { session } = useAuth();
   const requireSignIn = useRequireSignIn();
@@ -40,9 +40,9 @@ export function SaveSpotButton({ kind, id, name, from }: { kind: SpotKind; id: s
     <Button
       small
       tone="ghost"
-      label={saved ? '♥ Saved' : '♡ Save'}
+      label={saved ? '✓ On your To try list' : '＋ To try'}
       onPress={async () => {
-        if (!requireSignIn('Sign in to save spots to try')) return;
+        if (!requireSignIn('Sign in to keep a To try list')) return;
         const next = !saved;
         setSaved(next);
         try {
@@ -121,7 +121,7 @@ export function SavedSpotsList({ empty }: { empty?: string }) {
   return (
     <View style={{ gap: Spacing.two }}>
       <SectionHeader
-        title="♥ Saved spots to try"
+        title="✓ Your To try list"
         action={spots.length > FIRST ? (all ? 'Show fewer' : `Show all ${spots.length}`) : undefined}
         onAction={() => setAll((a) => !a)}
       />

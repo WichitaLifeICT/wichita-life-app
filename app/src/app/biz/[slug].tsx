@@ -3,14 +3,16 @@ import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, BusinessRow, DirectoryClosed, GetFeaturedBar } from '@/components/directory';
+import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { ratingText, ReviewsSection } from '@/components/reviews';
+import { SaveSpotButton } from '@/components/saved-spots';
 import { BackBar, Button, Card, Chip, LoadState, Screen, T, Tag } from '@/components/ui';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, getBusiness } from '@/lib/directory';
+import { bizUrl, type DirBusiness, getBusiness, openedText } from '@/lib/directory';
 import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 import { shareLink } from '@/lib/share';
@@ -30,6 +32,8 @@ export default function BusinessScreen() {
   const redirect = data && 'redirect' in data ? data.redirect : undefined;
   const b = data && !('redirect' in data) ? (data as DirBusiness) : undefined;
   const [note, setNote] = useState<string>();
+  const opened = b ? openedText(b) : null;
+  const rated = b ? ratingText(b.rating, b.reviews) : null;
   useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
@@ -90,7 +94,9 @@ export default function BusinessScreen() {
                 {b.featured ? <Tag label="Featured" /> : null}
                 {b.chain ? null : <Tag label="Locally owned" tone="green" />}
                 {b.local_pick ? <Tag label="Wichita Life pick" tone="blue" /> : null}
+                {opened?.anniversary ? <Tag label={`🎉 ${opened.anniversary} year${opened.anniversary === 1 ? '' : 's'} this month`} /> : null}
               </View>
+              {rated ? <T variant="small" style={{ fontFamily: Fonts.display }}>{rated}</T> : null}
             </View>
 
             {b.description || b.blurb ? <T>{b.description || b.blurb}</T> : null}
@@ -99,13 +105,14 @@ export default function BusinessScreen() {
               {b.address || b.lat ? (
                 <Button
                   small
-                  tone="navy"
+                  tone="red"
                   label="Directions"
                   onPress={act('directions', () => openDirections({ title: b.name, venue: b.name, address: b.address ?? '' }))}
                 />
               ) : null}
               {b.phone ? <Button small tone="ghost" label="Call" onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
               {b.website ? <Button small tone="ghost" label="Website" onPress={act('website', () => openLink(b.website!))} /> : null}
+              {b.food ? <SaveSpotButton kind="place" id={b.id} name={b.name} from="business_page" /> : null}
             </View>
 
             <Card style={{ gap: Spacing.two }}>
@@ -113,10 +120,13 @@ export default function BusinessScreen() {
               {b.phone ? <Info label="Phone" value={b.phone} onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
               {b.website ? <Info label="Website" value={shortUrl(b.website)} onPress={act('website', () => openLink(b.website!))} /> : null}
               {b.opening_hours ? <Info label="Hours" value={b.opening_hours.replace(/;\s*/g, '\n')} /> : null}
-              {!b.address && !b.phone && !b.website && !b.opening_hours ? (
+              {opened ? <Info label="Opened" value={`${opened.label}${opened.years ? ` · ${opened.years} year${opened.years === 1 ? '' : 's'}` : ''}`} /> : null}
+              {!b.address && !b.phone && !b.website && !b.opening_hours && !opened ? (
                 <T variant="small">We don’t have contact details for this business yet.</T>
               ) : null}
             </Card>
+
+            {b.food ? <ReviewsSection b={b} onChanged={q.refresh} /> : null}
 
             {b.also.length ? (
               <View style={{ gap: Spacing.two }}>
@@ -155,8 +165,8 @@ export default function BusinessScreen() {
             </T>
           </View>
         ) : null}
+        {b && !b.claimed ? <GetFeatured price={b.price_monthly} from={`business:${b.slug}`} name={b.name} /> : null}
       </Screen>
-      {b && !b.claimed ? <GetFeaturedBar price={b.price_monthly} from={`business:${b.slug}`} name={b.name} /> : null}
     </SafeAreaView>
   );
 }

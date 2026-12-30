@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeaturedBar } from '@/components/directory';
-import { BackBar, LoadState, Screen, T } from '@/components/ui';
-import { Spacing } from '@/constants/theme';
+import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { BackBar, LoadState, Screen, Sticker, T } from '@/components/ui';
+import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
@@ -43,13 +43,18 @@ export default function DirectoryCategoryScreen() {
         {home && page ? (
           <View style={{ gap: Spacing.three }}>
             <BetaNote live={home.settings.live} />
-            <View style={{ gap: Spacing.one }}>
-              <T variant="label">Business directory</T>
-              <T variant="heading">
+            <Sticker color={Brand.orange} shadow={Brand.navy}>
+              <T variant="label" color={Brand.navy}>
+                Business directory
+              </T>
+              <T variant="heading" color={Brand.navy}>
                 {page.icon ? `${page.icon} ` : ''}
                 {page.name}
               </T>
-            </View>
+              <T color={Brand.navy}>
+                {page.count.toLocaleString()} {page.count === 1 ? 'place' : 'places'} around Wichita
+              </T>
+            </Sticker>
             <DirectoryBrowse
               key={`${page.slug}:${slug}:${hood ?? ''}`}
               home={home}
@@ -59,8 +64,8 @@ export default function DirectoryCategoryScreen() {
             />
           </View>
         ) : null}
+        {home ? <GetFeatured price={home.settings.price_monthly} from={`category:${slug}`} /> : null}
       </Screen>
-      {home ? <GetFeaturedBar price={home.settings.price_monthly} from={`category:${slug}`} /> : null}
     </SafeAreaView>
   );
 }

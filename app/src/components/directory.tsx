@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, ChipRow, LoadState, PressableCard, T, Tag } from '@/components/ui';
-import { Brand, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Button, Card, Chip, ChipRow, LoadState, PressableCard, Sticker, T, Tag } from '@/components/ui';
+import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
@@ -32,6 +31,12 @@ export function BusinessRow({ b, from }: { b: DirCard; from: string }) {
           {b.featured ? <Tag label="Featured" /> : null}
         </View>
         {where ? <T variant="small">{where}</T> : null}
+        {b.reviews ? (
+          <T variant="small" style={{ fontFamily: Fonts.display, color: theme.text }}>
+            <T variant="small" style={{ color: Brand.orange, fontFamily: Fonts.display }}>★</T> {Number(b.rating).toFixed(1)} · {b.reviews}{' '}
+            {b.reviews === 1 ? 'review' : 'reviews'}
+          </T>
+        ) : null}
         {b.blurb ? (
           <T variant="small" numberOfLines={2} style={{ color: theme.text }}>
             {b.blurb}
@@ -47,17 +52,23 @@ export function BusinessRow({ b, from }: { b: DirCard; from: string }) {
   );
 }
 
-/** A category or neighborhood row with its count. */
-export function CountRow({ icon, label, count, onPress }: { icon?: string | null; label: string; count: number; onPress: () => void }) {
-  const theme = useTheme();
+/** Category tiles, two to a row (three on wide screens). */
+export function TileGrid({ children }: { children: React.ReactNode }) {
+  return <View style={styles.grid}>{children}</View>;
+}
+
+/** A category as a card: its emoji, name and how many places. */
+export function CategoryTile({ icon, label, count, onPress }: { icon?: string | null; label: string; count: number; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" onPress={onPress} style={[styles.countRow, { borderColor: theme.outline }]}>
-      <T style={{ flex: 1 }} numberOfLines={1}>
-        {icon ? `${icon}  ` : ''}
+    <PressableCard accessibilityRole="link" accessibilityLabel={`${label}, ${count} places`} onPress={onPress} style={styles.tile}>
+      <T style={{ fontSize: 26, lineHeight: 32 }}>{icon || '📍'}</T>
+      <T variant="cardTitle" numberOfLines={2}>
         {label}
       </T>
-      <T variant="cardTitle">{count}</T>
-    </Pressable>
+      <T variant="small">
+        {count.toLocaleString()} {count === 1 ? 'place' : 'places'}
+      </T>
+    </PressableCard>
   );
 }
 
@@ -81,45 +92,44 @@ export function BetaNote({ live }: { live: boolean }) {
   if (live) return null;
   return (
     <View style={styles.beta}>
-      <T variant="small" style={{ color: Brand.navy }}>
-        Preview: only staff and beta testers can see the directory until it launches.
+      <Tag label="Preview" tone="blue" />
+      <T variant="small" style={{ color: Brand.navy, flex: 1 }}>
+        Only staff and beta testers can see the directory until it launches.
       </T>
     </View>
   );
 }
 
-/** The bar along the bottom of directory pages: "Own a business here? Featured from $29/mo". */
-export function GetFeaturedBar({ price, from, name }: { price?: number | null; from: string; name?: string }) {
+/** The sticker at the end of directory pages: "Own a business here? Featured from $29/mo", or "Is this your business?". */
+export function GetFeatured({ price, from, name }: { price?: number | null; from: string; name?: string }) {
   const track = useTrack();
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: Spacing.two + insets.bottom }]}>
-      <View style={styles.barInner}>
-        <View style={{ flex: 1 }}>
-          <T variant="cardTitle" style={{ color: Brand.white }}>
-            {name ? 'Is this your business?' : 'Own a business here?'}
-          </T>
-          {price ? <T variant="small" style={{ color: '#D6E2F5' }}>{`Featured from $${price}/mo`}</T> : null}
-        </View>
-        <Button
-          small
-          tone="orange"
-          label={name ? 'Claim it' : 'Get featured'}
-          onPress={() => {
-            track('directory_get_featured', { from });
-            router.push({
-              pathname: '/feedback',
-              params: {
-                from: `directory:${from}`,
-                ask: name
-                  ? `Is ${name} your business? Tell us your name and role there, and the best way to reach you, and we’ll help you claim the listing and get Featured.`
-                  : 'Tell us your business’s name, and the best way to reach you, and we’ll help you get Featured in the directory.',
-              },
-            });
-          }}
-        />
-      </View>
-    </View>
+    <Sticker color={Brand.navy} shadow={Brand.orange}>
+      <T variant="title" color={Brand.white}>
+        {name ? 'Is this your business?' : 'Own a Wichita business?'}
+      </T>
+      <T color="#EAF0FA">
+        {name
+          ? `Claim ${name}’s listing to keep its details right${price ? `, and get Featured from $${price}/mo` : ''}.`
+          : `Make sure your listing is right, and get Featured at the top of your category${price ? ` from $${price}/mo` : ''}.`}
+      </T>
+      <Button
+        tone="orange"
+        label={name ? 'Claim this listing' : 'Get featured'}
+        onPress={() => {
+          track('directory_get_featured', { from });
+          router.push({
+            pathname: '/feedback',
+            params: {
+              from: `directory:${from}`,
+              ask: name
+                ? `Is ${name} your business? Tell us your name and role there, and the best way to reach you, and we’ll help you claim the listing and get Featured.`
+                : 'Tell us your business’s name, and the best way to reach you, and we’ll help you get Featured in the directory.',
+            },
+          });
+        }}
+      />
+    </Sticker>
   );
 }
 
@@ -251,8 +261,15 @@ export function DirectoryBrowse({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, padding: Spacing.two + 4 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, flexWrap: 'wrap' },
-  countRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two, paddingVertical: Spacing.two + 4, borderBottomWidth: StyleSheet.hairlineWidth },
-  beta: { backgroundColor: '#FCE7C2', borderRadius: 10, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  bar: { backgroundColor: Brand.navy, paddingTop: Spacing.two + 2, paddingHorizontal: Spacing.three },
-  barInner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
+  tile: { width: '48.5%', gap: 2, padding: Spacing.three - 2 },
+  beta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.two,
+    backgroundColor: '#FCE7C2',
+    borderRadius: 10,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
 });

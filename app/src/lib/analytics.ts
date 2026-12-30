@@ -127,7 +127,7 @@ export type AnalyticsEvents = {
     id: string;
     name: string;
     saved: boolean;
-    from: 'eat_picker' | 'activity_picker' | 'saved_list';
+    from: 'eat_picker' | 'activity_picker' | 'saved_list' | 'business_page';
   };
   weekly_suggested: { kind: string };
   plan_created: { from: 'plans' | 'add_to_plan' };
@@ -204,6 +204,9 @@ export type AnalyticsEvents = {
   directory_business_action: { slug: string; action: string };
   /** "Get featured" / "Claim it" on the bar at the bottom of directory pages. */
   directory_get_featured: { from: string };
+  /** Posted or changed a review of a place to eat or drink (no text sent here). */
+  review_saved: { slug: string; rating: number; dish: boolean; words: boolean; edit: boolean };
+  review_deleted: { slug: string };
 };
 
 export type SignInMethod = 'apple' | 'google' | 'email' | 'password';

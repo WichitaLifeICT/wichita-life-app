@@ -2560,7 +2560,8 @@ insert into public.places (id, name, kind, status, source, lat, lng, address) va
   ('dddddddd-0000-0000-0000-000000000006', 'No Pin Shop', 'business', 'listed', 'staff', null, null, '1 Somewhere St, Wichita, KS 67213'),
   ('dddddddd-0000-0000-0000-000000000007', 'Maize Rd Shop', 'business', 'listed', 'staff', 37.7230, -97.4620, '2835 N Maize Rd, Wichita, KS 67205'),
   ('dddddddd-0000-0000-0000-000000000008', 'The Twin Spot', 'business', 'listed', 'staff', 37.7000, -97.2500, null),
-  ('dddddddd-0000-0000-0000-000000000009', 'Twin Spot', 'business', 'listed', 'osm', 37.7002, -97.2501, null);
+  ('dddddddd-0000-0000-0000-000000000009', 'Twin Spot', 'business', 'listed', 'osm', 37.7002, -97.2501, null),
+  ('dddddddd-0000-0000-0000-000000000010', 'Douglas Bistro', 'business', 'listed', 'staff', 37.6862, -97.3273, '904 E Douglas Ave, Wichita, KS 67202');
 do $$ begin
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000001') <> 'old-town'
     then raise exception 'pin in Old Town not assigned to Old Town'; end if;
@@ -2570,6 +2571,8 @@ do $$ begin
     then raise exception 'east-side pin not in East Wichita'; end if;
   if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000007') <> 'west-wichita'
     then raise exception 'a Maize Rd address in Wichita went to the town of Maize'; end if;
+  if (select n.slug from public.places p join public.neighborhoods n on n.id = p.neighborhood_id where p.id = 'dddddddd-0000-0000-0000-000000000010') <> 'old-town'
+    then raise exception 'Douglas Ave in Old Town not assigned to Old Town'; end if;
   if not (select directory_visible from public.places where id = 'dddddddd-0000-0000-0000-000000000008')
     or (select directory_visible from public.places where id = 'dddddddd-0000-0000-0000-000000000009')
     then raise exception 'an imported second copy of a place shows in the directory'; end if;
@@ -2621,8 +2624,49 @@ do $$ declare h jsonb; l jsonb; b jsonb; begin
   b := public.directory_business((select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000009'));
   if b->>'redirect' is distinct from (select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000008') then raise exception 'second copy did not point to the listed one: %', b; end if;
 end $$;
+-- Reviews with a recommended dish: food and drink spots only, one per member, members can't hide them.
 reset role;
-update public.profiles set beta_tester = false where id = '33333333-3333-3333-3333-333333333333';
+update public.profiles set beta_tester = true where id = '22222222-2222-2222-2222-222222222222';
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare b jsonb; begin
+  if private.is_staff() then raise exception 'test user 2 is staff'; end if;
+  insert into public.place_reviews (place_id, rating, body, dish) values ('dddddddd-0000-0000-0000-000000000004', 5, '  Great latte  ', 'Honey latte');
+  begin
+    insert into public.place_reviews (place_id, rating) values ('dddddddd-0000-0000-0000-000000000001', 4);
+    raise exception 'reviewed a boutique';
+  exception when check_violation then null; end;
+  begin
+    insert into public.place_reviews (place_id, rating) values ('dddddddd-0000-0000-0000-000000000004', 3);
+    raise exception 'two reviews of one spot';
+  exception when unique_violation then null; end;
+  update public.place_reviews set hidden = true where user_id = auth.uid();
+  if (select hidden from public.place_reviews where user_id = auth.uid()) then raise exception 'member hid a review'; end if;
+  b := public.directory_business((select slug from public.places where id = 'dddddddd-0000-0000-0000-000000000004'));
+  if (b->>'reviews')::int <> 1 or b->'dishes'->0->>'dish' <> 'Honey latte' or b->'review_list'->0->>'body' <> 'Great latte'
+    or not (b->>'food')::boolean then raise exception 'review not on the page: %', b; end if;
+  if private.review_name('  Sam   Taylor Jones ') <> 'Sam T.' or private.review_name('Sam') <> 'Sam' or private.review_name(' ') <> 'A member'
+    then raise exception 'review names show too much'; end if;
+end $$;
+reset role;
+update public.profiles set beta_tester = false where id in ('22222222-2222-2222-2222-222222222222', '33333333-3333-3333-3333-333333333333');
+update public.place_reviews set hidden = true where place_id = 'dddddddd-0000-0000-0000-000000000004';
+do $$ begin
+  if (select (private.directory_card(p) ->> 'reviews')::int from public.places p where p.id = 'dddddddd-0000-0000-0000-000000000004') <> 0
+    then raise exception 'hidden review still counted'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  insert into public.place_reviews (place_id, rating) values ('dddddddd-0000-0000-0000-000000000004', 1);
+  raise exception 'member reviewed before the directory opened to them';
+exception when insufficient_privilege then null; end $$;
+reset role;
+set role anon;
+do $$ begin
+  if exists (select 1 from public.place_reviews) then raise exception 'visitors can read the reviews table'; end if;
+exception when insufficient_privilege then null; end $$;
+reset role;
 select set_config('request.jwt.claim.sub', '', false);
 
 set role anon;
