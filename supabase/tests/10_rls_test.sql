@@ -2668,6 +2668,58 @@ do $$ declare m jsonb; begin
 end $$;
 reset role;
 update public.places set parent_id = null where id = 'dddddddd-0000-0000-0000-000000000002';
+-- Local musicians: only approved acts are public; staff also see pending ones; next show matches whole names.
+reset role;
+insert into public.musicians (slug, name, genre_group, links, match_names, status) values
+  ('test-eclipse', 'Eclipse', 'Rock', '{"instagram":"https://instagram.com/x"}', '{}', 'approved'),
+  ('test-rudy', 'Rudy Love Jr.', 'Soul & funk', '{}', '{"Rudy Love"}', 'approved'),
+  ('test-pending', 'Pending Band', 'Rock', '{}', '{}', 'pending'),
+  ('test-hidden', 'Hidden Band', 'Rock', '{}', '{}', 'hidden');
+insert into public.events (source, source_id, title, starts_at, tags) values
+  ('test', 'mus1', 'Total Eclipsed Night', now() + interval '2 days', '{music}'),
+  ('test', 'mus2', 'Eclipse at Brickyard', now() + interval '5 days', '{music}'),
+  ('test', 'mus3', 'Eclipse live (earlier)', now() + interval '4 days', '{music}'),
+  ('test', 'mus4', 'Rudy Love Jr. & The Encore', now() + interval '3 days', '{music}'),
+  ('test', 'mus5', 'Eclipse viewing party', now() + interval '1 day', '{}');
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare r jsonb; e jsonb; begin
+  r := public.local_musicians();
+  if exists (select 1 from jsonb_array_elements(r->'items') i where i->>'slug' in ('test-pending', 'test-hidden'))
+    then raise exception 'pending or hidden musicians are public: %', r; end if;
+  if exists (select 1 from public.musicians where status <> 'approved') then raise exception 'anon can read unapproved musicians'; end if;
+  e := (select i from jsonb_array_elements(r->'items') i where i->>'slug' = 'test-eclipse');
+  if e->'next_show'->>'title' <> 'Eclipse live (earlier)' or (e->>'upcoming')::int <> 2
+    then raise exception 'next show should be the earliest whole-name music match: %', e; end if;
+  e := (select i from jsonb_array_elements(r->'items') i where i->>'slug' = 'test-rudy');
+  if e->'next_show'->>'title' <> 'Rudy Love Jr. & The Encore' then raise exception 'name ending in a period didn''t match: %', e; end if;
+end $$;
+do $$ begin
+  insert into public.musicians (slug, name) values ('anon-band', 'Anon Band');
+  raise exception 'anon added a musician';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ begin
+  if exists (select 1 from jsonb_array_elements(public.local_musicians()->'items') i where i->>'slug' = 'test-pending')
+    then raise exception 'a member sees pending musicians'; end if;
+  update public.musicians set status = 'approved' where slug = 'test-pending';
+  if exists (select 1 from public.musicians where slug = 'test-pending' and status = 'approved') then raise exception 'a member approved a musician'; end if;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare e jsonb; begin
+  e := (select i from jsonb_array_elements(public.local_musicians()->'items') i where i->>'slug' = 'test-pending');
+  if e is null or not (e->>'pending')::boolean then raise exception 'staff don''t see pending musicians marked'; end if;
+  if exists (select 1 from jsonb_array_elements(public.local_musicians()->'items') i where i->>'slug' = 'test-hidden')
+    then raise exception 'hidden musicians are listed'; end if;
+end $$;
+reset role;
+delete from public.events where source = 'test' and source_id like 'mus%';
+delete from public.musicians where slug like 'test-%';
 -- A neighborhood's page takes in the smaller areas inside it.
 update public.neighborhoods set parent_id = (select id from public.neighborhoods where slug = 'old-town') where slug = 'clifton-square';
 update public.places set neighborhood_id = (select id from public.neighborhoods where slug = 'clifton-square')

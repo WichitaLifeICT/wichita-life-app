@@ -18,6 +18,8 @@ import {
   isHappeningNow,
   kindOf,
   shareSpecial,
+  streetOnly,
+  venueParts,
   viewFor,
   wichitaNow,
 } from '@/lib/weekly';
@@ -38,6 +40,8 @@ export default function SpecialScreen() {
   const toWeekly = () => router.replace({ pathname: '/events', params: { view: s ? viewFor(s.kind) : 'weekly' } });
   const now = wichitaNow();
   const live = s ? s.days.includes(now.day) && isHappeningNow(s, now) : false;
+  const v = s ? venueParts(s.venue) : null;
+  const where = s ? [v?.area, streetOnly(s.address)].filter(Boolean).join(' · ') : '';
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
@@ -53,13 +57,14 @@ export default function SpecialScreen() {
             <Sticker color={Brand.orange} shadow={Brand.navy}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                 <T variant="label" color={Brand.navy}>
-                  {kindOf(s.kind).icon} {kindOf(s.kind).label} · every week
+                  {kindOf(s.kind).icon} {kindOf(s.kind).label} · every week{v?.tag ? ` · ${v.tag}` : ''}
                 </T>
                 {live ? <Tag label="On now" tone="green" /> : null}
               </View>
               <T variant="heading" color={Brand.navy}>
-                {s.venue}
+                {v?.name}
               </T>
+              {where ? <T color={Brand.navy}>📍 {where}</T> : null}
               <T color={Brand.navy} style={{ fontFamily: Fonts.bodySemi }}>
                 {s.title}
               </T>

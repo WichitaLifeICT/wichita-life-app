@@ -52,6 +52,31 @@ export const isDeal = (k: WeeklyKind) => DEAL_KINDS.includes(k);
 /** Which Events view lists this kind of special. */
 export const viewFor = (k: WeeklyKind) => (isDeal(k) ? 'deals' : 'weekly');
 
+/**
+ * The place's name without the note staff add in brackets ("Newport Grill (late)"), so the name reads cleanly as the
+ * headline. The note comes back as a short tag ("Late", "Weekend"), and a location note ("New Market Square area") as
+ * `area`.
+ */
+export function venueParts(venue: string): { name: string; tag?: string; area?: string } {
+  const m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(venue);
+  if (!m) return { name: venue };
+  const note = m[2].trim();
+  if (/\barea\b/i.test(note)) return { name: m[1], area: note };
+  return { name: m[1], tag: note.charAt(0).toUpperCase() + note.slice(1) };
+}
+
+/**
+ * "8011 East Kellogg Drive" from "8011 East Kellogg Drive, Wichita, KS 67207": the street without the state and ZIP,
+ * and without the city when it's Wichita (other towns stay: "Derby").
+ */
+export function streetOnly(address: string | null) {
+  if (!address) return null;
+  return address
+    .replace(/,\s*(?:KS|Kansas)(?:\s+\d{5}(?:-\d{4})?)?(?:,\s*(?:USA|United States))?\s*$/i, '')
+    .replace(/,\s*Wichita\s*$/i, '')
+    .trim();
+}
+
 export const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 

@@ -193,7 +193,7 @@ export type AnalyticsEvents = {
   signup_intro_viewed: { giveaway: boolean };
   /** The business directory (private beta until launch). from: where the tap came from (search, a category, a business…). */
   directory_opened: Record<string, never>;
-  directory_opened_from: { from: 'explore' };
+  directory_opened_from: { from: 'explore' | 'explore_restaurants' };
   directory_search: { query: string; results: number };
   directory_quick_filter: { label: string };
   directory_filter: { from: string; category?: string; neighborhood?: string; local?: boolean; map?: boolean };
@@ -201,6 +201,12 @@ export type AnalyticsEvents = {
   directory_neighborhood_opened: { slug: string };
   directory_map_opened: { category: string | null; neighborhood: string | null; business: string | null; pins: number };
   directory_map_action: { slug: string; action: string; from: string };
+  /** The local musicians list (Live music tab). */
+  musicians_opened: { from: string };
+  musicians_filter: { genre: string | null; query: boolean };
+  musician_link_opened: { slug: string; kind: string };
+  musician_show_opened: { slug: string; event_id: string };
+  musician_submit_opened: { from: string };
   directory_business_opened: { slug: string; from: string; featured: boolean };
   directory_business_viewed: { slug: string; featured: boolean; claimed: boolean };
   /** Directions, call or website on a business page (for telling businesses how many people we sent). */

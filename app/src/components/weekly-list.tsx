@@ -18,6 +18,8 @@ import {
   isLaterToday,
   kindOf,
   shareSpecial,
+  streetOnly,
+  venueParts,
   type WeeklyKind,
   type WeeklySpecial,
   wichitaNow,
@@ -131,20 +133,26 @@ function SpecialCard({ special: s, live }: { special: WeeklySpecial; live: boole
   const track = useTrack();
   const [notice, setNotice] = useState<string>();
   const k = kindOf(s.kind);
+  const v = venueParts(s.venue);
+  const where = [v.area, streetOnly(s.address)].filter(Boolean).join(' · ');
   return (
     // Seen once per visit (the same deal can show under several days), for the business reports.
     <SeenOnce seenKey={`special:${s.id}`} onSeen={() => track('special_impression', { special_id: s.id, kind: s.kind })}>
     <Card style={{ gap: Spacing.one }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: Spacing.two }}>
-        <T variant="small" style={{ flex: 1 }}>
-          {k.icon} {k.label} · {daysLabel(s.days)} · {hoursLabel(s)}
+      {/* The place is the headline (people pick a happy hour by where it is), then where it is, then the deal. */}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.two }}>
+        <T variant="heading" style={{ flex: 1, fontSize: 21, lineHeight: 26 }}>
+          {v.name}
         </T>
         {live ? <Tag label="On now" tone="green" /> : null}
       </View>
-      {/* Where comes first: people pick a happy hour by the place. */}
-      <T variant="cardTitle" style={{ fontSize: 18, lineHeight: 23 }}>
-        {s.venue}
-      </T>
+      {where ? <T variant="small">📍 {where}</T> : null}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two, marginTop: 2 }}>
+        <T variant="label">
+          {k.icon} {k.label} · {daysLabel(s.days)} · {hoursLabel(s)}
+        </T>
+        {v.tag ? <Tag label={v.tag} tone="blue" /> : null}
+      </View>
       <T style={{ fontFamily: Fonts.bodySemi }}>{s.title}</T>
       {s.details ? <T variant="small">{s.details}</T> : null}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: Spacing.one }}>

@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { ArtsView } from '@/components/arts-view';
 import { EventRow } from '@/components/event-row';
 import { ShowsByDay, TonightShows } from '@/components/live-music';
+import { LocalMusiciansCard } from '@/components/musicians';
 import { Segmented } from '@/components/segmented';
 import { SportsView } from '@/components/sports-view';
 import { WeeklyList } from '@/components/weekly-list';
@@ -368,6 +369,7 @@ export default function EventsScreen() {
             />
 
             {music.tonight.length ? <TonightShows events={music.tonight} label="Tonight" /> : null}
+            {musicFilter === 'all' ? <LocalMusiciansCard /> : null}
             <ShowsByDay days={music.days} />
           </>
         )}

@@ -157,6 +157,33 @@ export default function ExploreScreen() {
           </PressableCard>
         ) : null}
 
+        {/* Restaurants and Your spots side by side, easy to find (testers looked for both and couldn't find them). */}
+        <View style={styles.quickRow}>
+          {directory.data?.open ? (
+            <PressableCard
+              accessibilityRole="button"
+              onPress={() => {
+                track('directory_opened_from', { from: 'explore_restaurants' });
+                router.push({ pathname: '/directory/category/[slug]', params: { slug: 'restaurants' } });
+              }}
+              style={styles.quickCard}>
+              <T style={{ fontSize: 26 }}>🍽️</T>
+              <T variant="cardTitle">Restaurants ›</T>
+              <T variant="small">Ratings, reviews and top dishes</T>
+            </PressableCard>
+          ) : null}
+          <PressableCard
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/my-spots', params: { from: 'explore' } })}
+            style={styles.quickCard}>
+            <T style={{ fontSize: 26 }}>⭐</T>
+            <T variant="cardTitle">Your spots ›</T>
+            <T variant="small">
+              {directory.data?.open ? 'Your To try list, where you’ve been, your ratings and dishes' : 'Your To try list and saved places'}
+            </T>
+          </PressableCard>
+        </View>
+
         {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
         {polls.data?.current || polls.data?.past.length ? (
           <View style={{ gap: Spacing.two }}>
@@ -395,6 +422,8 @@ export default function ExploreScreen() {
 
 const styles = StyleSheet.create({
   mapCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
+  quickRow: { flexDirection: 'row', gap: Spacing.three - 4 },
+  quickCard: { flex: 1, gap: 2 },
   guideRow: { gap: Spacing.three - 4, paddingRight: Spacing.three, paddingBottom: Spacing.one },
   guideCard: { width: 200, padding: Spacing.two + 2 },
   guideImage: { width: '100%', height: 110, borderRadius: 10, marginBottom: Spacing.one },
