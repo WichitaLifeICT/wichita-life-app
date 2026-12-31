@@ -46,8 +46,9 @@ jobs:
           set -e
           psql -v ON_ERROR_STOP=1 -f supabase/tests/00_supabase_stubs.sql
           # pg_net and pg_cron aren't in plain Postgres; the stubs file stands in for them.
+          # Each migration runs as one transaction, as Supabase applies them (some use "on commit drop" temp tables).
           for f in supabase/migrations/*.sql; do
-            sed -E '/create extension if not exists (pg_net|pg_cron);/d' "$f" | psql -v ON_ERROR_STOP=1
+            sed -E '/create extension if not exists (pg_net|pg_cron);/d' "$f" | psql -v ON_ERROR_STOP=1 --single-transaction -f -
           done
           psql -v ON_ERROR_STOP=1 -f supabase/seed.sql
           psql -v ON_ERROR_STOP=1 -f supabase/tests/10_rls_test.sql

@@ -1,3 +1,4 @@
+/* global __dirname */
 // Guide and Spotlight cover images (1200×632, app/public/press/<file>.jpg), all in one style: a gold-framed card,
 // "Wichita Life" in script, the title and a line under it, and emoji on the right. The card's color says what kind
 // of guide it is (owner, Dec 24, 2026):

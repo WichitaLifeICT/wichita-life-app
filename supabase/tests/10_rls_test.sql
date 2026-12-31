@@ -2426,6 +2426,11 @@ delete from public.newsletter_status;
 delete from net.requests;
 -- An earlier test left 2222 blocking 3333.
 delete from public.blocks where blocker_id = '22222222-2222-2222-2222-222222222222';
+-- Posts left by earlier tests count as already notified, so only this test's post is counted (when each statement
+-- commits on its own, their replies come after the post and would otherwise notify too).
+insert into private.post_activity_sent (thread_id, kind, sent_at)
+  select t.id, k, '2031-01-01+00' from public.threads t, unnest(array['comments', 'likes']) k
+  on conflict (thread_id, kind) do update set sent_at = excluded.sent_at;
 insert into public.threads (id, author_id, category, title, status, created_at)
   values ('dddddddd-0000-0000-0000-0000000000a1', '22222222-2222-2222-2222-222222222222', 'ask', 'Best tacos in town?', 'approved', '2030-01-15 16:00+00');
 insert into public.replies (thread_id, author_id, body, status, created_at) values
