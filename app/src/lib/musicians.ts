@@ -1,6 +1,8 @@
 import { Linking, Platform } from 'react-native';
 
 import { openLink } from '@/lib/links';
+import { WEB_URL } from '@/lib/referral';
+import { shareLink } from '@/lib/share';
 import { supabase } from '@/lib/supabase';
 
 /** Where a musician can be found online. Any may be missing. */
@@ -87,4 +89,12 @@ export async function openMusicianLink(kind: LinkKind, url: string) {
   } catch {
     await openLink(url);
   }
+}
+
+/** The musician's own page on the web app (what search engines and shared links open). */
+export const musicianPageUrl = (slug: string) => `${WEB_URL}/musicians/${slug}`;
+
+export function shareMusician(m: Pick<Musician, 'slug' | 'name' | 'genre' | 'hometown'>) {
+  const about = [m.genre, m.hometown].filter(Boolean).join(' · ');
+  return shareLink(musicianPageUrl(m.slug), `🎸 ${m.name}${about ? ` (${about})` : ''} on Wichita Life`);
 }

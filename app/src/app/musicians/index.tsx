@@ -116,7 +116,7 @@ export default function MusiciansScreen() {
 
         <View style={{ gap: Spacing.two + 2 }}>
           {shown.map((m) => (
-            <MusicianCard key={m.slug} m={m} />
+            <MusicianCard key={m.slug} m={m} linked />
           ))}
         </View>
 

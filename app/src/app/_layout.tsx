@@ -142,7 +142,8 @@ export default function RootLayout() {
               <Stack.Screen name="message/[id]" />
               <Stack.Screen name="notifications" />
               <Stack.Screen name="guides" />
-              <Stack.Screen name="musicians" />
+              <Stack.Screen name="musicians/index" />
+              <Stack.Screen name="musicians/[slug]" />
               <Stack.Screen name="picks" />
               <Stack.Screen name="report/[code]" />
               <Stack.Screen name="plans/index" />

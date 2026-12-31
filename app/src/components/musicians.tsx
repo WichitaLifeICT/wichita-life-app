@@ -16,9 +16,12 @@ const SUBMIT_ASK =
 /** Opens the feedback form set up to suggest a musician. */
 export function useSubmitMusician() {
   const track = useTrack();
-  return (from: string) => {
+  return (from: string, update?: string) => {
     track('musician_submit_opened', { from });
-    router.push({ pathname: '/feedback', params: { from: 'musicians:submit', ask: SUBMIT_ASK } });
+    const ask = update
+      ? `What should we change for ${update}? A new link, a correction, or something to add.`
+      : SUBMIT_ASK;
+    router.push({ pathname: '/feedback', params: { from: update ? `musicians:update:${update}` : 'musicians:submit', ask } });
   };
 }
 
@@ -27,7 +30,7 @@ export function nextShowLabel(s: NonNullable<Musician['next_show']>) {
 }
 
 /** One musician: name, genre and hometown, a line about them, their next show, and a button per link. */
-export function MusicianCard({ m }: { m: Musician }) {
+export function MusicianCard({ m, linked = false }: { m: Musician; /** The name opens the musician's own page. */ linked?: boolean }) {
   const theme = useTheme();
   const track = useTrack();
   const links = LINK_KINDS.filter((l) => m.links[l.kind]);
@@ -35,8 +38,13 @@ export function MusicianCard({ m }: { m: Musician }) {
   return (
     <Card style={{ gap: Spacing.two }}>
       <View style={styles.titleRow}>
-        <T variant="cardTitle" style={{ flex: 1 }}>
+        <T
+          variant="cardTitle"
+          style={{ flex: 1 }}
+          accessibilityRole={linked ? 'link' : undefined}
+          onPress={linked ? () => router.push({ pathname: '/musicians/[slug]', params: { slug: m.slug } }) : undefined}>
           {m.name}
+          {linked ? ' ›' : ''}
         </T>
         {m.pending ? <Tag label="Not live yet" /> : null}
       </View>

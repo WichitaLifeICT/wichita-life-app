@@ -70,6 +70,16 @@ type Special = {
   url: string | null;
 };
 type Story = { id: string; title: string; subtitle: string | null; url: string; thumbnail_url: string | null; published_at: string | null };
+type Musician = {
+  slug: string;
+  name: string;
+  genre: string | null;
+  genre_group: string | null;
+  hometown: string | null;
+  description: string | null;
+  links: Record<string, string> | null;
+  next_show: { id: string; title: string; venue: string | null; starts_at: string; time_tbd: boolean; all_day: boolean } | null;
+};
 
 // ---------------------------------------------------------------------------------------------------
 // Helpers
@@ -422,13 +432,115 @@ function storyPage(p: Story): Page {
   };
 }
 
+// Local musicians: the list, and one page per act (people search for a band by name).
+const LINK_LABELS: Record<string, string> = {
+  website: 'Website',
+  instagram: 'Instagram',
+  facebook: 'Facebook',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+  spotify: 'Spotify',
+  apple_music: 'Apple Music',
+  bandcamp: 'Bandcamp',
+  soundcloud: 'SoundCloud',
+  other: 'Booking page',
+};
+const GENRE_ORDER = ['Rock', 'Country', 'Party & covers', 'Singer-songwriter', 'Jazz & blues', 'Soul & funk', 'Folk & Americana', 'Hip-hop', 'Metal & punk', 'Indie & pop', 'Electronic', 'Other'];
+
+/** Approved acts only: the publishable key can't see drafts. */
+async function musicians() {
+  return (await rest<{ items: Musician[] }>('rpc/local_musicians'))?.items ?? null;
+}
+
+const about = (m: Musician) => [m.genre, m.hometown ? `from ${m.hometown}` : null].filter(Boolean).join(' ');
+
+function musicianLd(m: Musician) {
+  return {
+    '@type': 'MusicGroup',
+    name: m.name,
+    genre: m.genre ?? undefined,
+    description: m.description ?? undefined,
+    url: `${SITE}/musicians/${m.slug}`,
+    foundingLocation: { '@type': 'Place', name: `${m.hometown ?? 'Wichita'}, Kansas` },
+    sameAs: Object.values(m.links ?? {}).filter(Boolean),
+  };
+}
+
+export function musiciansPage(items: Musician[]): Page {
+  const groups = GENRE_ORDER.map((g) => ({ g, acts: items.filter((m) => (m.genre_group ?? 'Other') === g) })).filter((x) => x.acts.length);
+  return {
+    title: `Wichita local musicians and bands | ${BRAND}`,
+    description: clip(`${items.length} Wichita-area bands and artists: rock, country, jazz, hip-hop and more, with their socials, music and next show in Wichita, Kansas.`),
+    body: [
+      NAV,
+      '<h1>Wichita local musicians</h1>',
+      `<p>${items.length} Wichita-area bands and artists, with what they play, where to follow them and when they're playing next.</p>`,
+      ...groups.map(
+        ({ g, acts }) =>
+          `<h2>${esc(g)}</h2>${linkList(acts.map((m) => ({ href: `/musicians/${m.slug}`, text: m.name, detail: [about(m), m.description].filter(Boolean).join('. ') })))}`,
+      ),
+      '<p><a href="/events">Live music and things to do in Wichita this week</a></p>',
+    ].join(''),
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Wichita local musicians',
+        url: `${SITE}/musicians`,
+        numberOfItems: items.length,
+        itemListElement: items.map((m, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/musicians/${m.slug}`, name: m.name })),
+      },
+    ],
+  };
+}
+
+export function musicianPage(m: Musician): Page {
+  const show = m.next_show;
+  const links = Object.entries(m.links ?? {}).filter(([, url]) => url);
+  const kind = m.genre ? m.genre.toLowerCase() : 'music';
+  return {
+    title: `${m.name}: ${m.genre ?? 'Local music'} from ${m.hometown ?? 'Wichita'} | ${BRAND}`,
+    description: clip(
+      `${m.description ?? `${m.name}, ${kind} from ${m.hometown ?? 'Wichita'}, Kansas.`}${show ? ` Next show: ${when(show)}${show.venue ? ` at ${show.venue}` : ''}.` : ''}`,
+    ),
+    body: [
+      NAV,
+      `<article><h1>${esc(m.name)}</h1>`,
+      about(m) ? `<p>${esc(about(m))}${/kansas/i.test(m.hometown ?? '') ? '' : ', Kansas'}</p>` : '',
+      m.description ? `<p>${esc(m.description)}</p>` : '',
+      show
+        ? `<h2>Next show</h2><p><a href="/event/${esc(show.id)}">${esc(show.title)}</a><br>${esc(when(show))}${show.venue ? ` · ${esc(show.venue)}` : ''}</p>`
+        : '',
+      links.length
+        ? `<h2>Follow and listen</h2><ul>${links.map(([k, url]) => `<li><a href="${esc(url)}" rel="noopener">${esc(LINK_LABELS[k] ?? 'Link')}</a></li>`).join('')}</ul>`
+        : '',
+      '</article><p><a href="/musicians">More Wichita local musicians</a></p>',
+    ].join(''),
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        ...musicianLd(m),
+        event: show
+          ? {
+              '@type': 'MusicEvent',
+              name: show.title,
+              startDate: show.all_day || show.time_tbd ? wichitaDate(show.starts_at) : show.starts_at,
+              location: eventLocation({ venue: show.venue, address: null }),
+              url: `${SITE}/event/${show.id}`,
+            }
+          : undefined,
+      },
+    ],
+  };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
 export async function pageFor(path: string): Promise<Page | null> {
   const page = await findPage(path);
   // A guide, event, special or story that doesn't exist (or was taken down): keep it out of search.
-  if (!page && /^\/(guide|event|special|story)\//.test(path)) return { title: BRAND, description: BRAND, noindex: true };
+  if (!page && /^\/(guide|event|special|story|musicians)\//.test(path)) return { title: BRAND, description: BRAND, noindex: true };
   return page;
 }
 
@@ -437,6 +549,15 @@ async function findPage(path: string): Promise<Page | null> {
   if (path === '/' || path === '') return homePage();
   if (path === '/events') return eventsPage();
   if (path === '/guides') return guidesPage();
+  if (path === '/musicians' || path === '/musicians/') {
+    const items = await musicians();
+    return items?.length ? musiciansPage(items) : null;
+  }
+  const act = path.match(/^\/musicians\/([^/]+)\/?$/)?.[1];
+  if (act && SLUG.test(act)) {
+    const m = (await musicians())?.find((x) => x.slug === act);
+    return m ? musicianPage(m) : null;
+  }
   if (STATIC[path]) return { ...STATIC[path], title: `${STATIC[path].title} | ${BRAND}`, body: `${NAV}<h1>${esc(STATIC[path].title)}</h1><p>${esc(STATIC[path].description)}</p>` };
   const [, kind, key] = path.match(/^\/(guide|event|special|story)\/([^/]+)\/?$/) ?? [];
   if (kind === 'guide' && SLUG.test(key)) {
@@ -493,16 +614,19 @@ export function inject(html: string, page: Page, path: string) {
 // sitemap.xml and llms.txt
 
 export async function sitemap() {
-  const [guides, events, specials] = await Promise.all([
+  const [guides, events, specials, acts] = await Promise.all([
     rest<Guide[]>(GUIDE_LIST),
     rest<EventRow[]>(upcoming(60, 1000)),
     rest<Special[]>('weekly_specials?select=id&active=eq.true&pending=eq.false&limit=1000'),
+    musicians(),
   ]);
   const urls: { loc: string; lastmod?: string | null }[] = [
     ...['/', '/events', '/guides', '/explore', '/near-me', '/jobs', '/play', '/meet', '/shop', '/get'].map((p) => ({ loc: `${SITE}${p}` })),
     ...(guides ?? []).map((g) => ({ loc: `${SITE}/guide/${g.slug}`, lastmod: g.updated_at })),
     ...(events ?? []).map((e) => ({ loc: `${SITE}/event/${e.id}` })),
     ...(specials ?? []).map((s) => ({ loc: `${SITE}/special/${s.id}` })),
+    ...(acts?.length ? [{ loc: `${SITE}/musicians` }] : []),
+    ...(acts ?? []).map((m) => ({ loc: `${SITE}/musicians/${m.slug}` })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod.slice(0, 10)}</lastmod>` : ''}</url>`)
@@ -510,7 +634,7 @@ export async function sitemap() {
 }
 
 export async function llms() {
-  const guides = await rest<Guide[]>(GUIDE_LIST);
+  const [guides, acts] = await Promise.all([rest<Guide[]>(GUIDE_LIST), musicians()]);
   return [
     `# ${BRAND}`,
     '',
@@ -529,6 +653,15 @@ export async function llms() {
     `- [Explore Wichita](${SITE}/explore): guides, places to eat, newsletter stories and jobs`,
     `- [Wichita jobs](${SITE}/jobs): new job openings in Wichita`,
     '',
+    ...(acts?.length
+      ? [
+          '## Local musicians',
+          '',
+          `- [Wichita local musicians](${SITE}/musicians): ${acts.length} Wichita-area bands and artists with their links and next show`,
+          ...acts.map((m) => `- [${m.name}](${SITE}/musicians/${m.slug})${about(m) ? `: ${about(m)}` : ''}`),
+          '',
+        ]
+      : []),
     '## About',
     '',
     `- [Get the app](${SITE}/get)`,
