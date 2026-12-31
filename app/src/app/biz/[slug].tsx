@@ -13,7 +13,7 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, openedText, PRICES } from '@/lib/directory';
+import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, getDirectoryStatus, openedText, PRICES } from '@/lib/directory';
 import { runMapAction } from '@/lib/directory-map';
 import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
@@ -49,6 +49,8 @@ export default function BusinessScreen() {
   );
   useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
+  // The "Preview" note only before launch (assume launched while it loads, so it never flashes).
+  const status = useQuery(() => getDirectoryStatus().catch(() => null), []);
 
   // A second copy of a place points at the one that's listed.
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function BusinessScreen() {
         {!q.loading && !q.error && data === null ? <DirectoryClosed /> : null}
         {b ? (
           <View style={{ gap: Spacing.three }}>
-            <BetaNote live={false} />
+            <BetaNote live={status.data?.live ?? true} />
             <View style={{ gap: Spacing.one }}>
               <T variant="heading">{b.name}</T>
               <View style={styles.where}>

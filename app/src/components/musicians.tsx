@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { shortDay, timeLabel } from '@/lib/format';
-import { getLocalMusicians, LINK_KINDS, openMusicianLink, type Musician } from '@/lib/musicians';
+import { getEventMusicians, getLocalMusicians, LINK_KINDS, openMusicianLink, type Musician } from '@/lib/musicians';
 
 const SUBMIT_ASK =
   "Tell us the musician or band's name, what kind of music they play, where they're based, and a link (website, Instagram or Facebook).";
@@ -117,6 +117,25 @@ export function LocalMusiciansCard() {
         </T>
       </PressableCard>
       <Button tone="ghost" small label="Submit a musician" onPress={() => submit('events')} />
+    </View>
+  );
+}
+
+/**
+ * On an event page: the local band or artist playing, with their links and a way to their page. Shows only when the
+ * event's title names one of our local musicians.
+ */
+export function EventMusicians({ eventId }: { eventId: string }) {
+  const q = useQuery(() => getEventMusicians(eventId).catch(() => []), [eventId]);
+  if (!q.data?.length) return null;
+  return (
+    <View style={{ gap: Spacing.two }}>
+      <T variant="label" color={Brand.red}>
+        🎸 Local {q.data.length === 1 ? 'act' : 'acts'}
+      </T>
+      {q.data.map((m) => (
+        <MusicianCard key={m.slug} m={m} linked />
+      ))}
     </View>
   );
 }

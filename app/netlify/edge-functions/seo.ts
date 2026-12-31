@@ -70,6 +70,50 @@ type Special = {
   url: string | null;
 };
 type Story = { id: string; title: string; subtitle: string | null; url: string; thumbnail_url: string | null; published_at: string | null };
+type DirCard = {
+  slug: string;
+  name: string;
+  category: string | null;
+  neighborhood: string | null;
+  address: string | null;
+  blurb: string | null;
+  rating: number | null;
+  reviews: number | null;
+  locations: number | null;
+};
+type DirCategory = { slug: string; name: string; count: number; group: string | null; parent: string | null };
+type DirHood = { slug: string; name: string; count: number; parent: string | null };
+type DirHome = { total: number; categories: DirCategory[]; neighborhoods: DirHood[] };
+type DirLocation = { slug: string; address: string | null; phone: string | null; neighborhood: string | null };
+type DirBusiness = {
+  slug: string;
+  name: string;
+  kind: string;
+  food: boolean;
+  category: string | null;
+  category_slug: string | null;
+  neighborhood: string | null;
+  neighborhood_slug: string | null;
+  address: string | null;
+  phone: string | null;
+  website: string | null;
+  social: Record<string, string> | null;
+  opening_hours: string | null;
+  description: string | null;
+  blurb: string | null;
+  lat: number | null;
+  lng: number | null;
+  rating: number | null;
+  reviews: number | null;
+  price: number | null;
+  cover: string | null;
+  logo: string | null;
+  opened_on: string | null;
+  parent: { slug: string; name: string; locations: number } | null;
+  location_list: DirLocation[] | null;
+  also: { slug: string; name: string }[] | null;
+  redirect?: string;
+};
 type Musician = {
   slug: string;
   name: string;
@@ -174,7 +218,7 @@ const NAV = `<nav><a href="/">${BRAND}</a> · <a href="/events">Events</a> · <a
 // Pages
 
 /** Pages that shouldn't show up in search: personal, private-link or staff pages. */
-const PRIVATE = /^\/(admin|account|auth-callback|sign-in|f\/|p\/|plans|report\/|add-to-plan|new-post|my-feedback|message\/|notifications|friends|hello|welcome|feedback|nominate|suggest-|search|directory|biz\/|my-spots)/;
+const PRIVATE = /^\/(admin|account|auth-callback|sign-in|f\/|p\/|plans|report\/|add-to-plan|new-post|my-feedback|message\/|notifications|friends|hello|welcome|feedback|nominate|suggest-|search|my-spots)/;
 
 const STATIC: Record<string, { title: string; description: string }> = {
   '/explore': {
@@ -371,7 +415,7 @@ export function eventLocation(e: Pick<EventRow, 'venue' | 'address'>) {
   return { '@type': 'Place', name: venue ?? address ?? 'Wichita, Kansas', address: postalAddress(address) };
 }
 
-export function eventPage(e: EventRow): Page {
+export function eventPage(e: EventRow, acts: Musician[] = []): Page {
   const at = [e.venue, e.address].filter(Boolean).join(', ');
   const line = [when(e), e.venue].filter(Boolean).join(' at ');
   const timed = !(e.all_day || e.time_tbd);
@@ -385,6 +429,9 @@ export function eventPage(e: EventRow): Page {
       `<article><h1>${esc(e.title)}</h1>`,
       `<p>${esc(when(e))}${at ? `<br>${esc(at)}` : ''}${cost ? `<br>${esc(cost)}` : ''}</p>`,
       e.url ? `<p><a href="${esc(e.url)}" rel="noopener">Event details and tickets</a></p>` : '',
+      acts.length
+        ? `<h2>Local ${acts.length === 1 ? 'act' : 'acts'}</h2>${linkList(acts.map((m) => ({ href: `/musicians/${m.slug}`, text: m.name, detail: about(m) })))}`
+        : '',
       '</article><p><a href="/events">More things to do in Wichita</a></p>',
     ].join(''),
     jsonLd: [
@@ -400,6 +447,7 @@ export function eventPage(e: EventRow): Page {
         image: e.image_url ? [e.image_url] : undefined,
         url: `${SITE}/event/${e.id}`,
         sameAs: e.url ?? undefined,
+        performer: acts.length ? acts.map((m) => ({ '@type': 'MusicGroup', name: m.name, url: `${SITE}/musicians/${m.slug}` })) : undefined,
       },
     ],
   };
@@ -534,13 +582,158 @@ export function musicianPage(m: Musician): Page {
   };
 }
 
+// Business directory (open to search once it's live; before that the database returns nothing and these pages are
+// marked noindex).
+const DIR_NAV = `${NAV.replace('</nav>', '')} · <a href="/directory">Business directory</a></nav>`;
+
+async function dirHome() {
+  return rest<DirHome>('rpc/directory_home');
+}
+
+/** "Mo-Fr 10:00-16:00; Sa-Su closed" → ["Mo-Fr 10:00-16:00"] for schema.org (only the plain day-and-time parts). */
+function openingHoursSpec(h: string | null) {
+  if (!h) return undefined;
+  const parts = h.split(';').map((x) => x.trim()).filter((x) => /^(Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))?(,(Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))?)* \d\d:\d\d-\d\d:\d\d$/.test(x));
+  return parts.length ? parts : undefined;
+}
+
+const cardDetail = (b: DirCard) =>
+  [b.category, b.neighborhood, b.locations && b.locations > 1 ? `${b.locations} locations` : b.address].filter(Boolean).join(' · ');
+
+export function directoryHomePage(h: DirHome): Page {
+  const groups = [...new Set(h.categories.map((c) => c.group ?? 'More'))];
+  const hoods = h.neighborhoods.filter((n) => n.count > 0);
+  return {
+    title: `Wichita business directory: restaurants, shops and services | ${BRAND}`,
+    description: clip(`${h.total.toLocaleString('en-US')} Wichita businesses by category and neighborhood: restaurants, bars, shops, salons, home services and more, with addresses, hours and websites.`),
+    body: [
+      DIR_NAV,
+      '<h1>Wichita business directory</h1>',
+      `<p>${esc(h.total.toLocaleString('en-US'))} Wichita, Kansas businesses by category and neighborhood, with addresses, hours, phone numbers and websites.</p>`,
+      ...groups.map((g) => {
+        const cats = h.categories.filter((c) => (c.group ?? 'More') === g && c.count > 0);
+        return cats.length ? `<h2>${esc(g)}</h2>${linkList(cats.map((c) => ({ href: `/directory/category/${c.slug}`, text: c.name, detail: `${c.count}` })))}` : '';
+      }),
+      hoods.length ? `<h2>By neighborhood</h2>${linkList(hoods.map((n) => ({ href: `/directory/neighborhood/${n.slug}`, text: n.name, detail: `${n.count}` })))}` : '',
+    ].join(''),
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Wichita business directory', url: `${SITE}/directory`, publisher: ORG }],
+  };
+}
+
+export function directoryListPage(kind: 'category' | 'neighborhood', name: string, slug: string, items: DirCard[], total: number, related: { href: string; text: string }[]): Page {
+  const where = kind === 'category' ? `${name} in Wichita, KS` : `Businesses in ${name}, Wichita`;
+  const url = `${SITE}/directory/${kind}/${slug}`;
+  return {
+    title: `${where} | ${BRAND}`,
+    description: clip(
+      kind === 'category'
+        ? `${name} in Wichita, Kansas: ${total} ${total === 1 ? 'place' : 'places'} with addresses, hours, phone numbers and websites, including ${items.slice(0, 4).map((b) => b.name).join(', ')}.`
+        : `${total} restaurants, shops and services in ${name}, Wichita, Kansas: ${items.slice(0, 5).map((b) => b.name).join(', ')} and more.`,
+    ),
+    body: [
+      DIR_NAV,
+      `<h1>${esc(where)}</h1>`,
+      `<p>${esc(total)} ${total === 1 ? 'business' : 'businesses'}${items.length < total ? `, the first ${items.length} here` : ''}.</p>`,
+      linkList(items.map((b) => ({ href: `/biz/${b.slug}`, text: b.name, detail: cardDetail(b) }))),
+      related.length ? `<h2>${kind === 'category' ? 'More in this category' : 'Nearby'}</h2>${linkList(related)}` : '',
+    ].join(''),
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: where,
+        url,
+        numberOfItems: total,
+        itemListElement: items.map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/biz/${b.slug}`, name: b.name })),
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Business directory', item: `${SITE}/directory` },
+          { '@type': 'ListItem', position: 3, name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function businessPage(b: DirBusiness): Page {
+  const url = `${SITE}/biz/${b.slug}`;
+  const what = [b.category, b.neighborhood ? `in ${b.neighborhood}` : 'in Wichita'].filter(Boolean).join(' ');
+  const about = b.description || b.blurb;
+  const locs = (b.location_list ?? []).filter((l) => l.slug !== b.slug || b.location_list!.length > 1);
+  const rated = b.rating && b.reviews ? `${Number(b.rating).toFixed(1)} out of 5 from ${b.reviews} member ${b.reviews === 1 ? 'review' : 'reviews'}` : null;
+  const sameAs = [b.website, ...Object.values(b.social ?? {})].filter((x): x is string => !!x && /^https?:\/\//.test(x));
+  const facts = [
+    b.address ? `<li>Address: ${esc(b.address)}</li>` : '',
+    b.phone ? `<li>Phone: ${esc(b.phone)}</li>` : '',
+    b.opening_hours ? `<li>Hours: ${esc(b.opening_hours)}</li>` : '',
+    b.website ? `<li><a href="${esc(b.website)}" rel="noopener">Website</a></li>` : '',
+    rated ? `<li>Rating: ${esc(rated)}</li>` : '',
+  ].join('');
+  return {
+    title: `${b.name}${b.category ? ` · ${b.category}` : ''} in ${b.neighborhood ?? 'Wichita'} | ${BRAND}`,
+    description: clip(
+      about
+        ? `${about} ${b.address ? `${b.address}.` : ''}`
+        : `${b.name}, ${(b.category ?? 'a business').toLowerCase()} ${b.neighborhood ? `in ${b.neighborhood}, ` : 'in '}Wichita, Kansas.${b.address ? ` ${b.address}.` : ''}${b.phone ? ` ${b.phone}.` : ''} Hours, website and more.`,
+    ),
+    image: b.cover || b.logo,
+    body: [
+      DIR_NAV,
+      `<article><h1>${esc(b.name)}</h1>`,
+      what ? `<p>${esc(what)}${b.neighborhood ? ', Wichita, Kansas' : ', Kansas'}</p>` : '',
+      b.parent ? `<p>One of ${esc(b.parent.locations)} locations of <a href="/biz/${esc(b.parent.slug)}">${esc(b.parent.name)}</a>.</p>` : '',
+      about ? `<p>${esc(about)}</p>` : '',
+      facts ? `<ul>${facts}</ul>` : '',
+      locs.length > 1
+        ? `<h2>Locations</h2>${linkList(locs.map((l) => ({ href: `/biz/${l.slug}`, text: l.neighborhood ?? l.address ?? b.name, detail: [l.address, l.phone].filter(Boolean).join(' · ') })))}`
+        : '',
+      '</article>',
+      [
+        b.category_slug ? `<a href="/directory/category/${esc(b.category_slug)}">More ${esc(b.category ?? 'businesses')} in Wichita</a>` : '',
+        b.neighborhood_slug ? `<a href="/directory/neighborhood/${esc(b.neighborhood_slug)}">More in ${esc(b.neighborhood)}</a>` : '',
+      ].filter(Boolean).map((a) => `<p>${a}</p>`).join(''),
+    ].join(''),
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': b.food ? 'Restaurant' : 'LocalBusiness',
+        name: b.name,
+        url,
+        description: about ?? undefined,
+        image: b.cover || b.logo || undefined,
+        address: b.address ? postalAddress(b.address) : undefined,
+        geo: b.lat && b.lng ? { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } : undefined,
+        telephone: b.phone ?? undefined,
+        openingHours: openingHoursSpec(b.opening_hours),
+        sameAs: sameAs.length ? sameAs : undefined,
+        aggregateRating: b.rating && b.reviews ? { '@type': 'AggregateRating', ratingValue: Number(b.rating).toFixed(1), reviewCount: b.reviews, bestRating: 5, worstRating: 1 } : undefined,
+        parentOrganization: b.parent ? { '@type': 'Organization', name: b.parent.name, url: `${SITE}/biz/${b.parent.slug}` } : undefined,
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/` },
+          { '@type': 'ListItem', position: 2, name: 'Business directory', item: `${SITE}/directory` },
+          ...(b.category_slug ? [{ '@type': 'ListItem', position: 3, name: b.category ?? 'Category', item: `${SITE}/directory/category/${b.category_slug}` }] : []),
+          { '@type': 'ListItem', position: b.category_slug ? 4 : 3, name: b.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SLUG = /^[a-z0-9-]{1,80}$/;
 
 export async function pageFor(path: string): Promise<Page | null> {
   const page = await findPage(path);
   // A guide, event, special or story that doesn't exist (or was taken down): keep it out of search.
-  if (!page && /^\/(guide|event|special|story|musicians)\//.test(path)) return { title: BRAND, description: BRAND, noindex: true };
+  if (!page && /^\/(guide|event|special|story|musicians|biz|directory)(\/|$)/.test(path)) return { title: BRAND, description: BRAND, noindex: true };
   return page;
 }
 
@@ -558,6 +751,38 @@ async function findPage(path: string): Promise<Page | null> {
     const m = (await musicians())?.find((x) => x.slug === act);
     return m ? musicianPage(m) : null;
   }
+  if (path === '/directory' || path === '/directory/') {
+    const h = await dirHome();
+    return h ? directoryHomePage(h) : null;
+  }
+  const [, dirKind, dirSlug] = path.match(/^\/directory\/(category|neighborhood)\/([^/]+)\/?$/) ?? [];
+  if (dirKind && SLUG.test(dirSlug)) {
+    const param = dirKind === 'category' ? 'p_category' : 'p_neighborhood';
+    const [h, list] = await Promise.all([dirHome(), rest<{ items: DirCard[]; total: number }>(`rpc/directory_list?${param}=${dirSlug}&p_limit=200`)]);
+    if (!h || !list?.items.length) return null;
+    if (dirKind === 'category') {
+      const c = h.categories.find((x) => x.slug === dirSlug);
+      if (!c) return null;
+      const related = h.categories
+        .filter((x) => x.slug !== c.slug && x.count > 0 && (x.parent === c.slug || (c.parent && (x.slug === c.parent || x.parent === c.parent))))
+        .map((x) => ({ href: `/directory/category/${x.slug}`, text: x.name }));
+      return directoryListPage('category', c.name, c.slug, list.items, list.total, related);
+    }
+    const n = h.neighborhoods.find((x) => x.slug === dirSlug);
+    if (!n) return null;
+    const related = h.neighborhoods
+      .filter((x) => x.slug !== n.slug && x.count > 0 && (x.parent === n.slug || x.slug === n.parent))
+      .map((x) => ({ href: `/directory/neighborhood/${x.slug}`, text: x.name }));
+    return directoryListPage('neighborhood', n.name, n.slug, list.items, list.total, related);
+  }
+  const bizSlug = path.match(/^\/biz\/([^/]+)\/?$/)?.[1];
+  if (bizSlug && SLUG.test(bizSlug)) {
+    const b = await rest<DirBusiness | null>(`rpc/directory_business?p_slug=${bizSlug}`);
+    if (!b) return null;
+    // A second copy of a place: point search at the listed one.
+    if (b.redirect) return { title: BRAND, description: BRAND, noindex: true, canonical: `${SITE}/biz/${b.redirect}` };
+    return businessPage(b);
+  }
   if (STATIC[path]) return { ...STATIC[path], title: `${STATIC[path].title} | ${BRAND}`, body: `${NAV}<h1>${esc(STATIC[path].title)}</h1><p>${esc(STATIC[path].description)}</p>` };
   const [, kind, key] = path.match(/^\/(guide|event|special|story)\/([^/]+)\/?$/) ?? [];
   if (kind === 'guide' && SLUG.test(key)) {
@@ -565,8 +790,11 @@ async function findPage(path: string): Promise<Page | null> {
     return rows?.[0] ? guidePage(rows[0]) : null;
   }
   if (kind === 'event' && UUID.test(key)) {
-    const rows = await rest<EventRow[]>(`events?select=id,title,starts_at,ends_at,all_day,time_tbd,venue,address,price_text,url,image_url&id=eq.${key}&hidden=eq.false`);
-    return rows?.[0] ? eventPage(rows[0]) : null;
+    const [rows, acts] = await Promise.all([
+      rest<EventRow[]>(`events?select=id,title,starts_at,ends_at,all_day,time_tbd,venue,address,price_text,url,image_url&id=eq.${key}&hidden=eq.false`),
+      rest<Musician[]>(`rpc/musicians_for_event?p_event=${key}`),
+    ]);
+    return rows?.[0] ? eventPage(rows[0], acts ?? []) : null;
   }
   if (kind === 'special' && UUID.test(key)) {
     const rows = await rest<Special[]>(`weekly_specials?select=id,title,venue,address,days,starts,ends,url&id=eq.${key}&active=eq.true`);
@@ -620,6 +848,7 @@ export async function sitemap() {
     rest<Special[]>('weekly_specials?select=id&active=eq.true&pending=eq.false&limit=1000'),
     musicians(),
   ]);
+  const [home, bizSlugs] = await Promise.all([dirHome(), rest<string[]>('rpc/directory_slugs')]);
   const urls: { loc: string; lastmod?: string | null }[] = [
     ...['/', '/events', '/guides', '/explore', '/near-me', '/jobs', '/play', '/meet', '/shop', '/get'].map((p) => ({ loc: `${SITE}${p}` })),
     ...(guides ?? []).map((g) => ({ loc: `${SITE}/guide/${g.slug}`, lastmod: g.updated_at })),
@@ -627,6 +856,10 @@ export async function sitemap() {
     ...(specials ?? []).map((s) => ({ loc: `${SITE}/special/${s.id}` })),
     ...(acts?.length ? [{ loc: `${SITE}/musicians` }] : []),
     ...(acts ?? []).map((m) => ({ loc: `${SITE}/musicians/${m.slug}` })),
+    ...(home ? [{ loc: `${SITE}/directory` }] : []),
+    ...(home?.categories ?? []).filter((c) => c.count > 0).map((c) => ({ loc: `${SITE}/directory/category/${c.slug}` })),
+    ...(home?.neighborhoods ?? []).filter((n) => n.count > 0).map((n) => ({ loc: `${SITE}/directory/neighborhood/${n.slug}` })),
+    ...(bizSlugs ?? []).map((slug) => ({ loc: `${SITE}/biz/${slug}` })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod.slice(0, 10)}</lastmod>` : ''}</url>`)
@@ -634,7 +867,7 @@ export async function sitemap() {
 }
 
 export async function llms() {
-  const [guides, acts] = await Promise.all([rest<Guide[]>(GUIDE_LIST), musicians()]);
+  const [guides, acts, home] = await Promise.all([rest<Guide[]>(GUIDE_LIST), musicians(), dirHome()]);
   return [
     `# ${BRAND}`,
     '',
@@ -653,6 +886,16 @@ export async function llms() {
     `- [Explore Wichita](${SITE}/explore): guides, places to eat, newsletter stories and jobs`,
     `- [Wichita jobs](${SITE}/jobs): new job openings in Wichita`,
     '',
+    ...(home
+      ? [
+          '## Business directory',
+          '',
+          `- [Wichita business directory](${SITE}/directory): ${home.total} Wichita businesses with addresses, hours, phone numbers and websites`,
+          ...home.categories.filter((c) => c.count > 0).map((c) => `- [${c.name} in Wichita](${SITE}/directory/category/${c.slug}): ${c.count}`),
+          ...home.neighborhoods.filter((n) => n.count > 0).map((n) => `- [Businesses in ${n.name}](${SITE}/directory/neighborhood/${n.slug}): ${n.count}`),
+          '',
+        ]
+      : []),
     ...(acts?.length
       ? [
           '## Local musicians',

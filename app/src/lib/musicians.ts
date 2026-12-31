@@ -98,3 +98,16 @@ export function shareMusician(m: Pick<Musician, 'slug' | 'name' | 'genre' | 'hom
   const about = [m.genre, m.hometown].filter(Boolean).join(' · ');
   return shareLink(musicianPageUrl(m.slug), `🎸 ${m.name}${about ? ` (${about})` : ''} on Wichita Life`);
 }
+
+/** The local acts an event's title names (empty for most events), for the event page. */
+export async function getEventMusicians(eventId: string): Promise<Musician[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase.rpc('musicians_for_event', { p_event: eventId });
+  if (error) throw error;
+  return ((data as Omit<Musician, 'upcoming' | 'next_show'>[] | null) ?? []).map((m) => ({
+    ...m,
+    links: m.links ?? {},
+    upcoming: 0,
+    next_show: null,
+  }));
+}

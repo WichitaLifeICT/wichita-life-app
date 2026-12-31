@@ -2698,6 +2698,14 @@ do $$ declare r jsonb; e jsonb; begin
     then raise exception 'next show should be the earliest whole-name music match: %', e; end if;
   e := (select i from jsonb_array_elements(r->'items') i where i->>'slug' = 'test-rudy');
   if e->'next_show'->>'title' <> 'Rudy Love Jr. & The Encore' then raise exception 'name ending in a period didn''t match: %', e; end if;
+  -- An event page names its local act (music events only, approved acts only for the public).
+  r := public.musicians_for_event((select id from public.events where source = 'test' and source_id = 'mus2'));
+  if jsonb_array_length(r) <> 1 or r->0->>'slug' <> 'test-eclipse' or r->0->'links'->>'instagram' is null
+    then raise exception 'event page should name Eclipse with its links: %', r; end if;
+  if jsonb_array_length(public.musicians_for_event((select id from public.events where source = 'test' and source_id = 'mus5'))) <> 0
+    then raise exception 'a non-music event named a local act'; end if;
+  if jsonb_array_length(public.musicians_for_event((select id from public.events where source = 'test' and source_id = 'mus1'))) <> 0
+    then raise exception 'part of a word matched a local act'; end if;
 end $$;
 do $$ begin
   insert into public.musicians (slug, name) values ('anon-band', 'Anon Band');
@@ -2840,10 +2848,16 @@ do $$ begin
 end $$;
 reset role;
 update public.profiles set beta_tester = false where id = '22222222-2222-2222-2222-222222222222';
+set role anon;
+do $$ begin
+  if cardinality(public.directory_slugs()) <> 0 then raise exception 'sitemap listed businesses before launch'; end if;
+end $$;
+reset role;
 update public.directory_settings set live = true;
 set role anon;
 do $$ begin
   if not exists (select 1 from public.neighborhoods) then raise exception 'directory hidden after launch'; end if;
+  if cardinality(public.directory_slugs()) = 0 then raise exception 'sitemap has no businesses after launch'; end if;
 end $$;
 reset role;
 update public.directory_settings set live = false;

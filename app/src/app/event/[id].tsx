@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AddToPlanButton } from '@/components/add-to-plan-button';
 import { FriendsSaved } from '@/components/friends-card';
+import { EventMusicians } from '@/components/musicians';
 import { SendEvent } from '@/components/send-event';
 import { StaffEventTools } from '@/components/staff-event-tools';
 import { Button, LoadState, ModalClose, MoreButton, Screen, T, Tag } from '@/components/ui';
@@ -130,6 +131,7 @@ export default function EventDetail() {
               <T variant="small">Saved to your account. With notifications on, we’ll remind you the evening before.</T>
             ) : null}
             {e.description ? <T>{e.description}</T> : null}
+            {isMusicShow(e) ? <EventMusicians eventId={e.id} /> : null}
             {e.url ? (
               <Button
                 tone="red"
