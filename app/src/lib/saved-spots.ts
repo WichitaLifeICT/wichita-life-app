@@ -3,6 +3,7 @@
  * handy (a plumber, a dentist, a shop). Only they can see their list; staff reports count saves per spot. See
  * supabase/migrations/*_saved_spots.sql.
  */
+import type { DirPin } from '@/lib/directory';
 import { cuisineLabel, type Place } from '@/lib/places';
 import { supabase } from '@/lib/supabase';
 
@@ -24,6 +25,12 @@ export type SavedSpot = {
   /** Its directory page, when the directory is open to you and it's listed there. */
   slug?: string | null;
   list: SpotList;
+  /** Where it is on the map (places only), with its category's icon. */
+  lat?: number | null;
+  lng?: number | null;
+  icon?: string | null;
+  neighborhood?: string | null;
+  chain?: boolean;
 };
 
 /** A review you left, for your history. */
@@ -90,6 +97,10 @@ type SpotRow = {
   phone?: string | null;
   website: string | null;
   food?: boolean;
+  lat?: number | null;
+  lng?: number | null;
+  icon?: string | null;
+  chain?: boolean | null;
 };
 
 /**
@@ -115,9 +126,32 @@ export async function getMySpots(): Promise<{ spots: SavedSpot[]; reviews: MyRev
       website: r.website,
       slug: r.slug ?? null,
       list: r.kind === 'activity' || r.food !== false ? ('to_try' as const) : ('saved' as const),
+      lat: r.lat ?? null,
+      lng: r.lng ?? null,
+      icon: r.icon ?? null,
+      neighborhood: r.neighborhood ?? null,
+      chain: !!r.chain,
     })),
     reviews: d.reviews,
   };
+}
+
+/** Map pins for saved places that have a spot on the map and a directory page (things to do stay in the list). */
+export function spotPins(spots: SavedSpot[]): DirPin[] {
+  return spots
+    .filter((s) => s.kind === 'place' && s.slug && s.lat != null && s.lng != null)
+    .map((s) => ({
+      slug: s.slug!,
+      name: s.name,
+      lat: s.lat!,
+      lng: s.lng!,
+      icon: s.icon ?? null,
+      category: s.about,
+      neighborhood: s.neighborhood ?? null,
+      address: s.address,
+      local: !s.chain,
+      featured: false,
+    }));
 }
 
 /** Your saved spots, newest first. Ones that closed or came off the list drop out. */

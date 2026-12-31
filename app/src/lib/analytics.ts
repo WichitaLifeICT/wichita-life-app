@@ -218,6 +218,7 @@ export type AnalyticsEvents = {
   /** Opened Your spots (To try list and review history). */
   my_spots_opened: { from: string };
   my_spots_tab: { tab: 'to_try' | 'saved' | 'been' };
+  my_spots_map: { tab: 'to_try' | 'saved' | 'been' };
   review_deleted: { slug: string };
 };
 

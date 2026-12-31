@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DirectoryMap } from '@/components/directory-map';
 import { SpotCard } from '@/components/saved-spots';
 import { Segmented } from '@/components/segmented';
 import { BackBar, Button, Card, Field, LoadState, PressableCard, Screen, Sticker, T, Tag } from '@/components/ui';
@@ -12,7 +13,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth, useRequireSignIn } from '@/lib/auth';
 import { dayLabel, priceSign, todayCentral } from '@/lib/directory';
-import { getMySpots, type MyReview, onSavedSpotsChanged } from '@/lib/saved-spots';
+import { runMapAction } from '@/lib/directory-map';
+import { getMySpots, type MyReview, onSavedSpotsChanged, spotPins } from '@/lib/saved-spots';
 import { useWebTitle } from '@/lib/web-title';
 
 type Tab = 'to_try' | 'saved' | 'been';
@@ -44,10 +46,11 @@ export default function MySpotsScreen() {
     track('my_spots_opened', { from: params.from ?? 'direct' });
   }, [track, params.from]);
 
-  const spots = q.data?.spots ?? [];
-  const toTry = spots.filter((s) => s.list === 'to_try');
-  const saved = spots.filter((s) => s.list === 'saved');
+  const toTry = useMemo(() => (q.data?.spots ?? []).filter((s) => s.list === 'to_try'), [q.data]);
+  const saved = useMemo(() => (q.data?.spots ?? []).filter((s) => s.list === 'saved'), [q.data]);
   const listed = tab === 'saved' ? saved : toTry;
+  // The list's places on a map; it redraws as places are added or taken off.
+  const pins = useMemo(() => spotPins(tab === 'saved' ? saved : toTry), [tab, saved, toTry]);
   const reviews = useMemo(() => q.data?.reviews ?? [], [q.data]);
   const visited = useMemo(() => new Set(reviews.map(reviewDay)), [reviews]);
   const words = search.trim().toLowerCase();
@@ -98,6 +101,24 @@ export default function MySpotsScreen() {
 
             {q.data && tab !== 'been' ? (
               <View style={{ gap: Spacing.two }}>
+                {pins.length ? (
+                  <DirectoryMap
+                    pins={pins}
+                    height={220}
+                    onAction={(a) => {
+                      if (a.action === 'expand') {
+                        track('my_spots_map', { tab });
+                        router.push({
+                          pathname: '/directory/map',
+                          params: { mine: tab, title: tab === 'saved' ? 'Your saved businesses' : 'Your To try list' },
+                        });
+                        return;
+                      }
+                      if (a.slug && a.action !== 'pin') track('directory_map_action', { slug: a.slug, action: a.action, from: `my_spots:${tab}` });
+                      runMapAction(a, pins);
+                    }}
+                  />
+                ) : null}
                 {listed.length ? (
                   listed.map((s) => <SpotCard key={s.id} spot={s} />)
                 ) : tab === 'saved' ? (

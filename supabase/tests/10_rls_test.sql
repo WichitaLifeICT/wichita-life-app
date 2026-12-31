@@ -2672,6 +2672,26 @@ do $$ declare m jsonb; begin
   if jsonb_array_length(m->'items') <> 0 then raise exception 'unknown category should be empty'; end if;
 end $$;
 reset role;
+-- A new location a sync adds joins its chain's listing; a same-name place with its own site stays on its own.
+insert into public.places (id, name, kind, status, source, chain) values
+  ('dddddddd-0000-0000-0000-0000000000f1', 'Test Boutique', 'business', 'listed', 'osm', true);
+insert into public.places (id, name, kind, status, source, website) values
+  ('dddddddd-0000-0000-0000-0000000000f2', 'The Test Boutique', 'business', 'listed', 'osm', 'https://another-boutique.example/');
+do $$ begin
+  if (select parent_id from public.places where id = 'dddddddd-0000-0000-0000-0000000000f1') is distinct from 'dddddddd-0000-0000-0000-000000000001'
+    then raise exception 'a new chain location didn''t join its listing'; end if;
+  if (select parent_id from public.places where id = 'dddddddd-0000-0000-0000-0000000000f2') is not null
+    then raise exception 'an unrelated place with the same name joined a listing'; end if;
+end $$;
+delete from public.places where id in ('dddddddd-0000-0000-0000-0000000000f1', 'dddddddd-0000-0000-0000-0000000000f2');
+-- Hand-fixed names stay through the map syncs.
+update public.places set name_fixed = true where id = 'dddddddd-0000-0000-0000-000000000002';
+update public.places set name = 'Synced Name', synced_at = now() where id = 'dddddddd-0000-0000-0000-000000000002';
+do $$ begin
+  if (select name from public.places where id = 'dddddddd-0000-0000-0000-000000000002') = 'Synced Name'
+    then raise exception 'a sync renamed a hand-fixed name'; end if;
+end $$;
+update public.places set name_fixed = false where id = 'dddddddd-0000-0000-0000-000000000002';
 update public.places set parent_id = null where id = 'dddddddd-0000-0000-0000-000000000002';
 -- Local musicians: only approved acts are public; staff also see pending ones; next show matches whole names.
 reset role;

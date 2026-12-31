@@ -13,32 +13,41 @@ import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
 import { getDirectoryMap } from '@/lib/directory';
 import { runMapAction } from '@/lib/directory-map';
+import { getMySpots, onSavedSpotsChanged, spotPins } from '@/lib/saved-spots';
 import { useWebTitle } from '@/lib/web-title';
 
 /**
  * The directory on a map, full screen: what a category or neighborhood page was showing (with its filters), or
- * all of one business's locations. Every location gets a pin; Details opens the business, Directions opens maps.
+ * all of one business's locations, or the places on your To try or Saved list (from Your spots). Every location gets a
+ * pin; Details opens the business, Directions opens maps.
  */
 export default function DirectoryMapScreen() {
-  const { category, neighborhood, local, business, title } = useLocalSearchParams<{
+  const { category, neighborhood, local, business, mine, title } = useLocalSearchParams<{
     category?: string;
     neighborhood?: string;
     local?: string;
     business?: string;
+    /** Your spots: "to_try" or "saved", the places on that list of yours. */
+    mine?: string;
     title?: string;
   }>();
   const theme = useTheme();
   const track = useTrack();
   const { session } = useAuth();
   const q = useQuery(
-    () => getDirectoryMap({ category, neighborhood, local: local === '1', business }),
-    [category, neighborhood, local, business, session?.user.id],
+    () =>
+      mine
+        ? getMySpots().then((d) => ({ items: spotPins(d.spots.filter((s) => s.list === mine)) }))
+        : getDirectoryMap({ category, neighborhood, local: local === '1', business }),
+    [category, neighborhood, local, business, mine, session?.user.id],
   );
+  const { refresh } = q;
+  useEffect(() => (mine ? onSavedSpotsChanged(refresh) : undefined), [mine, refresh]);
   const pins = q.data?.items;
   const name = title || 'Wichita businesses';
   useWebTitle(`${name} · Map`);
-  const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
-  const from = business ? `business:${business}` : `map:${category ?? ''}|${neighborhood ?? ''}`;
+  const back = () => (router.canGoBack() ? router.back() : router.replace(mine ? '/my-spots' : '/directory'));
+  const from = mine ? `my_spots:${mine}` : business ? `business:${business}` : `map:${category ?? ''}|${neighborhood ?? ''}`;
 
   const count = pins?.length;
   useEffect(() => {
