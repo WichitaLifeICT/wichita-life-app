@@ -33,8 +33,9 @@
 - [x] Notifications by interest: personalized Thursday push, staff pushes by interest, ✕ not interested on picks
 - [x] Search across events, restaurants, weekly specials, stories, guides and jobs
 - [x] Where should I eat? (random local restaurant on Explore; list from OpenStreetMap, curated in Staff tools → Restaurants)
-- [ ] Google cross-check for restaurants: monthly, mark permanently closed places Closed and skip temporarily closed ones; then suggest places missing from our list. Needs a Places API (New) key saved in Supabase secrets as GOOGLE_PLACES_KEY
-- [ ] Fill restaurant gaps: staff adds favorites
+- [x] Today's top card rotates (Jan 1, 2027): directory, Where should I eat?, What should we do? and today's deals, all the same size, pickers work on the card
+- [x] Google cross-check (Jan 1, 2027): every listing checked with the google-place-check function (key in the GOOGLE_PLACES_API_KEY secret); 41 closed listings hidden; monthly recheck of the watch list and listings
+- [x] Fill restaurant gaps (Jan 1, 2027): 165 watch-list spots Google shows open were added (321 to 486 food spots); the rest stay on supabase/places/watchlist.json
 - [x] Weekly specials (happy hours, trivia, karaoke) on Events → Weekly, with a Today card and Staff tools page
 - [ ] Sync weekly specials from the events calendar once it supports recurring events
 - [x] Personalized Today: "Picked for you" from members' interests
@@ -60,7 +61,8 @@
 - [x] Board: post, reply, report, block. A member's first post is reviewed; after that they post right away. Two reports send a post back for review
 - [x] Moderation queue in the admin site
 - [x] Clubs around town, checked monthly by a bot (Grok); inactive ones drop off
-- [ ] Notify a post's author when someone replies (and group members of new group posts, if they want it)
+- [x] Notify a post's author when someone replies or likes it
+- [ ] Notify group members of new group posts, if they want it
 - [ ] Member-hosted meetups: trusted members propose a meetup for their group, staff approve
 
 ## 5. Launch
@@ -103,7 +105,7 @@
 - [ ] Member card with monthly perks (Insider)
 - [ ] Wichita passport: check in at local spots, badges, leaderboard
 - [ ] Final Friday plan every month (art crawl stops, food, after-parties) as a built-in monthly reason to open the app
-- [ ] Monthly sponsor report email (views, taps, cities) from PostHog
+- [x] Monthly sponsor and business reports from PostHog; claimed listings see their own numbers (owner emails built, switched off until Landon turns them on)
 - [ ] Partners: Visit Wichita, Downtown Wichita, Wichita State (orientation, dorms, international students), local TV
 - [ ] Spanish: the app's own text in Spanish (follows the phone's language, with a switch in Account), Spanish store listing, Spanish pushes; listings stay in their original language at first, then auto-translate event and story summaries with a "translated" note
 
