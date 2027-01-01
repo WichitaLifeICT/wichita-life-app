@@ -6,6 +6,7 @@ import { AnnouncementCard } from '@/components/announcement-card';
 import { InterestsPrompt } from '@/components/interests-prompt';
 import { NewsletterInvite } from '@/components/newsletter-invite';
 import { ReviewNudge } from '@/components/review-nudge';
+import { TodaySpotlight } from '@/components/today-spotlight';
 import { Seen, SeenOnce, scrollTick } from '@/components/seen';
 import { PastPoll, PollCard } from '@/components/poll-card';
 import { Popup } from '@/components/popup';
@@ -238,39 +239,8 @@ export default function TodayScreen() {
         {/* Events friends sent them, until they open each one. */}
         <FriendsInbox key={viewer} />
 
-        {/* The Wichita Business Directory (it took the Christmas lights map's spot after the holidays). */}
-        {directory.data ? (
-          <Sticker color={Brand.blue} shadow={Brand.orange}>
-            <T variant="label" color="#EAF0FA">
-              New · Wichita Business Directory
-            </T>
-            <T variant="title" color={Brand.white}>
-              🏪 Find any Wichita business
-            </T>
-            <T variant="small" color="#EAF0FA">
-              {directory.data.total.toLocaleString('en-US')} local businesses by category and neighborhood, from taco shops
-              to plumbers, with hours, reviews and a map.
-            </T>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-              <Button
-                tone="orange"
-                label="Browse the directory"
-                onPress={() => {
-                  track('directory_opened_from', { from: 'today' });
-                  router.push('/directory');
-                }}
-              />
-              <Button
-                tone="ghost"
-                label="Own a business? Claim it"
-                onPress={() => {
-                  track('directory_get_featured', { from: 'today' });
-                  router.push('/directory/add');
-                }}
-              />
-            </View>
-          </Sticker>
-        ) : null}
+        {/* The directory, Where should I eat?, What should we do? and today's deals, taking turns in one spot. */}
+        <TodaySpotlight directoryTotal={directory.data?.total ?? null} weeklyToday={q.data?.weeklyToday ?? []} />
 
         {/* "Been to ___ yet?" for a restaurant that's been on their To try list a few days. */}
         {viewerSession ? <ReviewNudge key={viewer} /> : null}

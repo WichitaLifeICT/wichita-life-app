@@ -120,6 +120,8 @@ export type AnalyticsEvents = {
   /** A happy hour, trivia night or other weekly special's card was half on screen (once per visit). */
   special_impression: { special_id: string; kind: string };
   activity_opened: { activity_id: string; action: 'directions' | 'website' };
+  /** The rotating card at the top of Today. */
+  today_carousel: { slide: 'directory' | 'eat' | 'do' | 'deals'; action: 'open' | 'pick' | 'more' | 'claim' | 'swipe' };
   eat_opened: { place_id: string; action: 'directions' | 'website' | 'call' };
   /** Saved (or un-saved) a restaurant or thing to do to try later (list to_try), or any other business (saved). */
   spot_saved: {
