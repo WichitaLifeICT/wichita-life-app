@@ -219,6 +219,8 @@ export type AnalyticsEvents = {
   directory_claim_found: { slug: string };
   directory_add_started: Record<string, never>;
   /** Posted or changed a review of a place to eat or drink (no text sent here). */
+  /** The "Been to ___ yet?" card on Today for a To try restaurant (shown, tapped Rate it, or Not yet), days since it was added. */
+  review_nudge: { action: 'shown' | 'rate' | 'later'; slug: string; days: number };
   review_saved: { slug: string; rating: number; dish: boolean; words: boolean; edit: boolean; dated: boolean; while_ago: boolean; price: boolean };
   /** Opened Your spots (To try list and review history). */
   my_spots_opened: { from: string };

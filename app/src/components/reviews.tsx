@@ -186,7 +186,7 @@ export function ReviewCard({ r, actions }: { r: Review; actions?: React.ReactNod
   );
 }
 
-function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone: (saved: boolean) => void }) {
+export function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone: (saved: boolean) => void }) {
   const theme = useTheme();
   const { session } = useAuth();
   const track = useTrack();

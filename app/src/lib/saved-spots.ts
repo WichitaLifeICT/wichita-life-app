@@ -31,6 +31,8 @@ export type SavedSpot = {
   icon?: string | null;
   neighborhood?: string | null;
   chain?: boolean;
+  /** When it went on the list. */
+  saved_at?: string | null;
 };
 
 /** A review you left, for your history. */
@@ -103,6 +105,7 @@ type SpotRow = {
   lng?: number | null;
   icon?: string | null;
   chain?: boolean | null;
+  saved_at?: string | null;
 };
 
 /**
@@ -133,6 +136,7 @@ export async function getMySpots(): Promise<{ spots: SavedSpot[]; reviews: MyRev
       icon: r.icon ?? null,
       neighborhood: r.neighborhood ?? null,
       chain: !!r.chain,
+      saved_at: r.saved_at ?? null,
     })),
     reviews: d.reviews,
   };

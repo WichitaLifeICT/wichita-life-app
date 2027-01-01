@@ -5,6 +5,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { AnnouncementCard } from '@/components/announcement-card';
 import { InterestsPrompt } from '@/components/interests-prompt';
 import { NewsletterInvite } from '@/components/newsletter-invite';
+import { ReviewNudge } from '@/components/review-nudge';
 import { Seen, SeenOnce, scrollTick } from '@/components/seen';
 import { PastPoll, PollCard } from '@/components/poll-card';
 import { Popup } from '@/components/popup';
@@ -270,6 +271,9 @@ export default function TodayScreen() {
             </View>
           </Sticker>
         ) : null}
+
+        {/* "Been to ___ yet?" for a restaurant that's been on their To try list a few days. */}
+        {viewerSession ? <ReviewNudge key={viewer} /> : null}
 
         {q.data?.giveaway ? (
           <Sticker color={Brand.orange} shadow={Brand.red}>

@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured, ShareButton } from '@/components/directory';
 import { DirectoryMap } from '@/components/directory-map';
-import { ReviewsSection } from '@/components/reviews';
+import { ReviewForm, ReviewsSection } from '@/components/reviews';
 import { SaveSpotButton } from '@/components/saved-spots';
 import { BackBar, Button, Card, Chip, LoadState, Screen, T, Tag } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
@@ -24,11 +24,12 @@ const shortUrl = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\
 
 /** A business's page in the directory: what and where it is, how to reach it, and more like it nearby. */
 export default function BusinessScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, review } = useLocalSearchParams<{ slug: string; review?: string }>();
   const theme = useTheme();
   const track = useTrack();
   const { session } = useAuth();
   const q = useQuery(() => getBusiness(slug), [slug, session?.user.id]);
+  const [askReview, setAskReview] = useState(review === '1');
   const data = q.data;
   const redirect = data && 'redirect' in data ? data.redirect : undefined;
   const b = data && !('redirect' in data) ? (data as DirBusiness) : undefined;
@@ -78,6 +79,19 @@ export default function BusinessScreen() {
         {b ? (
           <View style={{ gap: Spacing.three }}>
             <BetaNote live={status.data?.live ?? true} />
+            {/* From the "Been to ___ yet?" card on Today: the review form first, until they save or skip it. */}
+            {askReview && b.food && session && !b.review_list.some((r) => r.mine) ? (
+              <Card style={{ gap: Spacing.two }}>
+                <T variant="title">How was {b.name}?</T>
+                <ReviewForm
+                  b={b}
+                  onDone={(saved) => {
+                    setAskReview(false);
+                    if (saved) q.refresh();
+                  }}
+                />
+              </Card>
+            ) : null}
             <View style={{ gap: Spacing.one }}>
               <T variant="heading">{b.name}</T>
               <View style={styles.where}>
