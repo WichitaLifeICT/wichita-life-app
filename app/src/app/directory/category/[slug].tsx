@@ -26,7 +26,7 @@ export default function DirectoryCategoryScreen() {
   const parent = cat?.parent ? home?.categories.find((c) => c.slug === cat.parent) : undefined;
   const page = parent ?? cat;
   const hoodName = hood ? home?.neighborhoods.find((n) => n.slug === hood)?.name : undefined;
-  useWebTitle(page ? `${page.name}${hoodName ? ` in ${hoodName}` : ''} in Wichita` : 'Wichita business directory');
+  useWebTitle(page ? `${page.name}${hoodName ? ` in ${hoodName}` : ''} in Wichita, KS` : 'Wichita Business Directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function DirectoryCategoryScreen() {
             <BetaNote live={home.settings.live} />
             <Sticker color={Brand.orange} shadow={Brand.navy}>
               <T variant="label" color={Brand.navy}>
-                Business directory
+                Wichita Business Directory
               </T>
               <T variant="heading" color={Brand.navy}>
                 {page.icon ? `${page.icon} ` : ''}

@@ -26,7 +26,7 @@ export default function DirectoryNeighborhoodScreen() {
   const partOf = hood?.parent ? home?.neighborhoods.find((n) => n.slug === hood.parent) : undefined;
   const inside = home?.neighborhoods.filter((n) => hood && n.parent === hood.slug) ?? [];
   const open = (to: string) => router.push({ pathname: '/directory/neighborhood/[slug]', params: { slug: to } });
-  useWebTitle(hood ? `${hood.name} businesses` : 'Wichita business directory');
+  useWebTitle(hood ? `${hood.name} businesses in Wichita, KS` : 'Wichita Business Directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
 
   useEffect(() => {

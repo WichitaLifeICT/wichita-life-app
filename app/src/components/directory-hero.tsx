@@ -43,7 +43,7 @@ export function DirectoryHero({ userId }: { userId?: string }) {
   return (
     <Sticker color={Brand.blue} shadow={Brand.orange}>
       <T variant="label" color="#EAF0FA">
-        🏪 Business directory
+        🏪 Wichita Business Directory
       </T>
       <T variant="title" color={Brand.white}>
         Find any Wichita business

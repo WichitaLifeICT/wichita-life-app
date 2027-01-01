@@ -58,7 +58,7 @@ export default function DirectoryScreen() {
   const searchOn = words.length >= 2;
   const searching = searchOn && (words !== debounced || search.data?.words !== debounced);
   const results = searchOn && !searching ? (search.data?.list ?? null) : null;
-  useWebTitle('Wichita business directory');
+  useWebTitle('Wichita Business Directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
 
   useEffect(() => {
@@ -74,10 +74,10 @@ export default function DirectoryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar onPress={back} right={<ShareButton url={directoryUrl()} message="The Wichita business directory" />} />
+      <BackBar onPress={back} right={<ShareButton url={directoryUrl()} message="The Wichita Business Directory" />} />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <View style={{ gap: Spacing.one }}>
-          <T variant="script">Business directory</T>
+          <T variant="script">Wichita Business Directory</T>
           <T variant="small">
             {home ? `${home.total.toLocaleString()} Wichita businesses` : 'Wichita businesses'}, by category and neighborhood.
           </T>

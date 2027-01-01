@@ -14,7 +14,7 @@ export function ClaimPerks() {
     <Card style={{ gap: Spacing.one }}>
       <T variant="cardTitle">What you get, free</T>
       {[
-        'A ✓ Claimed check on your listing, so people know it’s right',
+        'A Claimed badge on your listing, so people know it’s right',
         'Your hours, phone, website and address kept up to date',
         'Your photos, description, menu or booking link, and deals',
         'A direct line to us whenever something changes',

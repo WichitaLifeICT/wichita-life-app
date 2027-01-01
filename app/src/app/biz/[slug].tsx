@@ -47,7 +47,7 @@ export default function BusinessScreen() {
         : [],
     [b, locations],
   );
-  useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita business directory');
+  useWebTitle(b ? `${b.name}${b.neighborhood ? ` · ${b.neighborhood}` : ''}` : 'Wichita Business Directory');
   const back = () => (router.canGoBack() ? router.back() : router.replace('/directory'));
   // The "Preview" note only before launch (assume launched while it loads, so it never flashes).
   const status = useQuery(() => getDirectoryStatus().catch(() => null), []);

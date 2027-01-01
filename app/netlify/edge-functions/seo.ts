@@ -229,7 +229,7 @@ const STATIC: Record<string, { title: string; description: string }> = {
     title: 'Wichita map: places to eat, things to do, events and specials',
     description: 'A map of Wichita restaurants, things to do, tonight’s events, drink specials and holiday lights.',
   },
-  '/jobs': { title: 'Wichita jobs', description: 'The newest job openings in Wichita, Kansas, from the Wichita Life Job Board.' },
+  '/jobs': { title: 'Jobs in Wichita, KS: the newest openings', description: 'The newest job openings in Wichita, Kansas, from the Wichita Life Job Board.' },
   '/play': { title: 'Wichita Life giveaways and games', description: 'Enter Wichita Life giveaways and play free Wichita games.' },
   '/meet': { title: 'Meet people in Wichita', description: 'Wichita clubs, groups and meetups, and a local board to talk with other Wichitans.' },
   '/shop': { title: 'Wichita Life shop', description: 'Wichita cityscape puzzles and Wichita Life merch.' },
@@ -343,7 +343,7 @@ export function guidePage(g: Guide): Page {
   ].join('');
   const url = `${SITE}/guide/${g.slug}`;
   return {
-    title: `${g.title} | ${BRAND}`,
+    title: `${g.title}${/wichita/i.test(g.title) ? '' : ' in Wichita'} | ${BRAND}`,
     description: clip(g.summary ?? g.title),
     image: g.image_url,
     type: 'article',
@@ -421,7 +421,7 @@ export function eventPage(e: EventRow, acts: Musician[] = []): Page {
   const timed = !(e.all_day || e.time_tbd);
   const cost = price(e.price_text);
   return {
-    title: `${e.title} · ${dayFmt.format(new Date(e.starts_at))} | ${BRAND}`,
+    title: `${e.title} · ${e.venue ? `${e.venue}, ` : ''}Wichita · ${dayFmt.format(new Date(e.starts_at))} | ${BRAND}`,
     description: clip(`${line} in Wichita, Kansas.${cost ? ` ${cost}.` : ''}`),
     image: e.image_url,
     body: [
@@ -457,7 +457,7 @@ function specialPage(s: Special): Page {
   const hours = [clock(s.starts), clock(s.ends)].filter(Boolean).join('–');
   const line = [dayRange(s.days ?? []), hours].filter(Boolean).join(', ');
   return {
-    title: `${s.title} at ${s.venue} | ${BRAND}`,
+    title: `${s.title} at ${s.venue}, Wichita | ${BRAND}`,
     description: clip(`${s.title} at ${s.venue} in Wichita${line ? `, ${line}` : ''}.`),
     body: [
       NAV,
@@ -584,7 +584,7 @@ export function musicianPage(m: Musician): Page {
 
 // Business directory (open to search once it's live; before that the database returns nothing and these pages are
 // marked noindex).
-const DIR_NAV = `${NAV.replace('</nav>', '')} · <a href="/directory">Business directory</a></nav>`;
+const DIR_NAV = `${NAV.replace('</nav>', '')} · <a href="/directory">Wichita Business Directory</a></nav>`;
 
 async function dirHome() {
   return rest<DirHome>('rpc/directory_home');
@@ -604,11 +604,11 @@ export function directoryHomePage(h: DirHome): Page {
   const groups = [...new Set(h.categories.map((c) => c.group ?? 'More'))];
   const hoods = h.neighborhoods.filter((n) => n.count > 0);
   return {
-    title: `Wichita business directory: restaurants, shops and services | ${BRAND}`,
-    description: clip(`${h.total.toLocaleString('en-US')} Wichita businesses by category and neighborhood: restaurants, bars, shops, salons, home services and more, with addresses, hours and websites.`),
+    title: `Wichita Business Directory: ${h.total.toLocaleString('en-US')} local businesses | ${BRAND}`,
+    description: clip(`The Wichita Business Directory: ${h.total.toLocaleString('en-US')} local businesses in Wichita, KS by category and neighborhood, from restaurants and bars to dentists, salons and plumbers, with addresses, hours, phone numbers and member reviews.`),
     body: [
       DIR_NAV,
-      '<h1>Wichita business directory</h1>',
+      '<h1>Wichita Business Directory</h1>',
       `<p>${esc(h.total.toLocaleString('en-US'))} Wichita, Kansas businesses by category and neighborhood, with addresses, hours, phone numbers and websites.</p>`,
       ...groups.map((g) => {
         const cats = h.categories.filter((c) => (c.group ?? 'More') === g && c.count > 0);
@@ -616,15 +616,25 @@ export function directoryHomePage(h: DirHome): Page {
       }),
       hoods.length ? `<h2>By neighborhood</h2>${linkList(hoods.map((n) => ({ href: `/directory/neighborhood/${n.slug}`, text: n.name, detail: `${n.count}` })))}` : '',
     ].join(''),
-    jsonLd: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Wichita business directory', url: `${SITE}/directory`, publisher: ORG }],
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'Wichita Business Directory',
+        description: `${h.total} local businesses in Wichita, Kansas by category and neighborhood.`,
+        url: `${SITE}/directory`,
+        about: { '@type': 'City', name: 'Wichita', containedInPlace: { '@type': 'State', name: 'Kansas' } },
+        publisher: ORG,
+      },
+    ],
   };
 }
 
 export function directoryListPage(kind: 'category' | 'neighborhood', name: string, slug: string, items: DirCard[], total: number, related: { href: string; text: string }[]): Page {
-  const where = kind === 'category' ? `${name} in Wichita, KS` : `Businesses in ${name}, Wichita`;
+  const where = kind === 'category' ? `${name} in Wichita, KS` : `${name} businesses in Wichita, KS`;
   const url = `${SITE}/directory/${kind}/${slug}`;
   return {
-    title: `${where} | ${BRAND}`,
+    title: `${where} (${total}) | ${BRAND}`,
     description: clip(
       kind === 'category'
         ? `${name} in Wichita, Kansas: ${total} ${total === 1 ? 'place' : 'places'} with addresses, hours, phone numbers and websites, including ${items.slice(0, 4).map((b) => b.name).join(', ')}.`
@@ -651,12 +661,24 @@ export function directoryListPage(kind: 'category' | 'neighborhood', name: strin
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Business directory', item: `${SITE}/directory` },
+          { '@type': 'ListItem', position: 2, name: 'Wichita Business Directory', item: `${SITE}/directory` },
           { '@type': 'ListItem', position: 3, name, item: url },
         ],
       },
     ],
   };
+}
+
+/** "East Wichita" and "Wichita" need no second "Wichita"; anywhere else gets ", Wichita, KS". */
+const place = (hood: string | null | undefined) => (hood && !/wichita/i.test(hood) ? `${hood}, Wichita, KS` : 'Wichita, KS');
+
+/** A business page's title, in the words people search: "Love Dentistry in Wichita, KS: hours, phone & address". */
+export function bizTitle(b: Pick<DirBusiness, 'name' | 'neighborhood' | 'address' | 'location_list' | 'parent'>) {
+  const n = b.location_list?.length ?? 0;
+  if (n > 1) return `${b.name} in Wichita, KS: ${n} locations, hours & phone`;
+  // One location of several: which one, by its street.
+  if (b.parent && b.address) return `${b.name}, ${b.address.split(',')[0]}, Wichita, KS: hours & phone`;
+  return `${b.name} in ${place(b.neighborhood)}: hours, phone & address`;
 }
 
 export function businessPage(b: DirBusiness): Page {
@@ -674,11 +696,17 @@ export function businessPage(b: DirBusiness): Page {
     rated ? `<li>Rating: ${esc(rated)}</li>` : '',
   ].join('');
   return {
-    title: `${b.name}${b.category ? ` · ${b.category}` : ''} in ${b.neighborhood ?? 'Wichita'} | ${BRAND}`,
+    title: `${bizTitle(b)} | ${BRAND}`,
     description: clip(
-      about
-        ? `${about} ${b.address ? `${b.address}.` : ''}`
-        : `${b.name}, ${(b.category ?? 'a business').toLowerCase()} ${b.neighborhood ? `in ${b.neighborhood}, ` : 'in '}Wichita, Kansas.${b.address ? ` ${b.address}.` : ''}${b.phone ? ` ${b.phone}.` : ''} Hours, website and more.`,
+      [
+        about || `${b.name}: ${(b.category ?? 'local business').toLowerCase()} in ${place(b.neighborhood)}.`,
+        locs.length > 1 ? `${locs.length} locations in Wichita.` : b.address ? `${b.address}.` : '',
+        b.phone ? `${b.phone}.` : '',
+        rated ? `Rated ${rated}.` : '',
+        'Hours, phone, website and directions.',
+      ]
+        .filter(Boolean)
+        .join(' '),
     ),
     image: b.cover || b.logo,
     body: [
@@ -718,7 +746,7 @@ export function businessPage(b: DirBusiness): Page {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: BRAND, item: `${SITE}/` },
-          { '@type': 'ListItem', position: 2, name: 'Business directory', item: `${SITE}/directory` },
+          { '@type': 'ListItem', position: 2, name: 'Wichita Business Directory', item: `${SITE}/directory` },
           ...(b.category_slug ? [{ '@type': 'ListItem', position: 3, name: b.category ?? 'Category', item: `${SITE}/directory/category/${b.category_slug}` }] : []),
           { '@type': 'ListItem', position: b.category_slug ? 4 : 3, name: b.name, item: url },
         ],
@@ -888,7 +916,7 @@ export async function llms() {
     '',
     ...(home
       ? [
-          '## Business directory',
+          '## Wichita Business Directory',
           '',
           `- [Wichita business directory](${SITE}/directory): ${home.total} Wichita businesses with addresses, hours, phone numbers and websites`,
           ...home.categories.filter((c) => c.count > 0).map((c) => `- [${c.name} in Wichita](${SITE}/directory/category/${c.slug}): ${c.count}`),
