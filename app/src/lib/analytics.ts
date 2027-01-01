@@ -212,6 +212,8 @@ export type AnalyticsEvents = {
   /** Directions, call or website on a business page (for telling businesses how many people we sent). */
   directory_business_action: { slug: string; action: string };
   /** "Get featured" / "Claim it" on the bar at the bottom of directory pages. */
+  /** Shared a directory page with the Share button (page: home, category:<slug>, neighborhood:<slug>, biz:<slug>). */
+  directory_shared: { page: string };
   directory_get_featured: { from: string };
   directory_claim_sent: { kind: 'claim' | 'add'; role: string; from: string };
   directory_claim_found: { slug: string };

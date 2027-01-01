@@ -42,6 +42,7 @@ export default function DirectoryCategoryScreen() {
             <ShareButton
               url={directoryUrl(`/category/${slug}${hood ? `?hood=${encodeURIComponent(hood)}` : ''}`)}
               message={`${(cat ?? page).name}${hoodName ? ` in ${hoodName}` : ''} in Wichita`}
+              page={`category:${slug}${hood ? `:${hood}` : ''}`}
             />
           ) : undefined
         }

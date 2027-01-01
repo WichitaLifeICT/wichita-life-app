@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured, ShareButton } from '@/components/directory';
 import { DirectoryMap } from '@/components/directory-map';
 import { ReviewsSection } from '@/components/reviews';
 import { SaveSpotButton } from '@/components/saved-spots';
@@ -17,7 +17,6 @@ import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, g
 import { runMapAction } from '@/lib/directory-map';
 import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
-import { shareLink } from '@/lib/share';
 import { useWebTitle } from '@/lib/web-title';
 
 /** A website address without the https:// and trailing slash, for showing. */
@@ -33,7 +32,6 @@ export default function BusinessScreen() {
   const data = q.data;
   const redirect = data && 'redirect' in data ? data.redirect : undefined;
   const b = data && !('redirect' in data) ? (data as DirBusiness) : undefined;
-  const [note, setNote] = useState<string>();
   const opened = b ? openedText(b) : null;
   // A bank with branches: its page lists every location instead of one branch's address and hours.
   const locations = b?.location_list ?? null;
@@ -71,7 +69,7 @@ export default function BusinessScreen() {
       <BackBar
         onPress={back}
         right={
-          b ? <Button small tone="ghost" label={note ?? 'Share'} onPress={async () => setNote(await shareLink(bizUrl(b.slug), b.name))} /> : undefined
+          b ? <ShareButton url={bizUrl(b.slug)} message={b.name} page={`biz:${b.slug}`} /> : undefined
         }
       />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>

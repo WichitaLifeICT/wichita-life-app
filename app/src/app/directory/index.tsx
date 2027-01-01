@@ -74,7 +74,7 @@ export default function DirectoryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar onPress={back} right={<ShareButton url={directoryUrl()} message="The Wichita Business Directory" />} />
+      <BackBar onPress={back} right={<ShareButton url={directoryUrl()} message="The Wichita Business Directory" page="home" />} />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <View style={{ gap: Spacing.one }}>
           <T variant="script">Wichita Business Directory</T>

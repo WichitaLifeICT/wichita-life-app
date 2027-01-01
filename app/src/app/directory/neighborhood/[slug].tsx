@@ -37,7 +37,7 @@ export default function DirectoryNeighborhoodScreen() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <BackBar
         onPress={back}
-        right={hood ? <ShareButton url={directoryUrl(`/neighborhood/${hood.slug}`)} message={`${hood.name} businesses in Wichita`} /> : undefined}
+        right={hood ? <ShareButton url={directoryUrl(`/neighborhood/${hood.slug}`)} message={`${hood.name} businesses in Wichita`} page={`neighborhood:${hood.slug}`} /> : undefined}
       />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <LoadState loading={q.loading} error={q.error} />

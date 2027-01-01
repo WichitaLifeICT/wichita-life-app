@@ -288,8 +288,22 @@ const styles = StyleSheet.create({
   },
 });
 
-/** "Share" at the top right of a directory page: the share sheet on phones, a copied link on the web. */
-export function ShareButton({ url, message }: { url: string; message: string }) {
+/**
+ * "Share" at the top right of a directory page: the share sheet on phones, a copied link on the web. page says which
+ * page was shared in analytics ("home", "category:pizza", "biz:love-dentistry").
+ */
+export function ShareButton({ url, message, page }: { url: string; message: string; page: string }) {
+  const track = useTrack();
   const [note, setNote] = useState<string>();
-  return <Button small tone="ghost" label={note ?? 'Share'} onPress={async () => setNote(await shareLink(url, message))} />;
+  return (
+    <Button
+      small
+      tone="ghost"
+      label={note ?? 'Share'}
+      onPress={async () => {
+        track('directory_shared', { page });
+        setNote(await shareLink(url, message));
+      }}
+    />
+  );
 }
