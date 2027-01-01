@@ -22,11 +22,13 @@ function Tile({ value, label }: { value: number; label: string }) {
 
 function itemLine(i: ReportItem, withAppStats: boolean) {
   return [
+    withAppStats && i.page_views ? plural(i.page_views, 'page visit', 'page visits') : null,
     withAppStats && i.people ? `${plural(i.people, 'person', 'people')} saw it` : null,
     withAppStats && i.taps ? plural(i.taps, 'tap', 'taps') : null,
     i.saves ? plural(i.saves, 'save', 'saves') : null,
     i.plan_adds ? `added to ${plural(i.plan_adds, 'plan', 'plans')}` : null,
     i.entrants ? `${plural(i.entrants, 'person', 'people')} entered` : null,
+    i.reviews ? plural(i.reviews, 'new review', 'new reviews') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -35,22 +37,27 @@ function itemLine(i: ReportItem, withAppStats: boolean) {
 /** One business's month: headline numbers, what people tapped, and each listing. */
 export function ReportView({ metrics: m, withAppStats }: { metrics: ReportMetrics; withAppStats: boolean }) {
   const taps = [
+    m.calls ? `${n(m.calls)} calls` : null,
     m.directions ? `${n(m.directions)} directions` : null,
     m.website ? `${n(m.website)} website or link` : null,
     m.opened ? `${n(m.opened)} opened the event` : null,
     m.shares ? `${n(m.shares)} shared` : null,
     m.calendar ? `${n(m.calendar)} added to a calendar` : null,
   ].filter(Boolean);
-  const items = m.items.filter((i) => itemLine(i, withAppStats));
+  // Events held there show even before anyone tapped them.
+  const items = m.items.filter((i) => itemLine(i, withAppStats) || i.event);
 
   return (
     <View style={{ gap: Spacing.three }}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-        {withAppStats ? <Tile value={m.views} label="Times seen in the app" /> : null}
+        {withAppStats && m.page_views ? <Tile value={m.page_views} label="Visits to your directory page" /> : null}
+        {withAppStats && (m.views || !m.page_views) ? <Tile value={m.views} label="Times seen in the app" /> : null}
         {withAppStats ? <Tile value={m.taps} label="Taps for directions, your site and more" /> : null}
         {m.saves ? <Tile value={m.saves} label="Saved to try" /> : null}
         {m.plan_adds ? <Tile value={m.plan_adds} label="Added to plans" /> : null}
         {m.entrants ? <Tile value={m.entrants} label="People entered your giveaway" /> : null}
+        {m.reviews ? <Tile value={m.reviews} label="New reviews" /> : null}
+        {m.events_listed ? <Tile value={m.events_listed} label="Events at your place on our calendar" /> : null}
       </View>
       {withAppStats && m.reach ? (
         <T>
@@ -70,7 +77,7 @@ export function ReportView({ metrics: m, withAppStats }: { metrics: ReportMetric
           {items.map((i) => (
             <Card key={i.item} style={{ gap: 2 }}>
               <T variant="cardTitle">{i.item}</T>
-              <T variant="small">{itemLine(i, withAppStats)}</T>
+              <T variant="small">{itemLine(i, withAppStats) || 'On the Wichita Life calendar'}</T>
             </Card>
           ))}
         </View>

@@ -17,6 +17,7 @@ import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, g
 import { runMapAction } from '@/lib/directory-map';
 import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
+import { getMyListingReports, monthTitle } from '@/lib/reports';
 import { useWebTitle } from '@/lib/web-title';
 
 /** A website address without the https:// and trailing slash, for showing. */
@@ -233,6 +234,7 @@ export default function BusinessScreen() {
           </View>
         ) : null}
         {b && !b.claimed ? <GetFeatured from={`business:${b.slug}`} name={b.name} slug={b.slug} /> : null}
+        {b?.claimed && session ? <OwnerNumbers slug={b.slug} key={session.user.id} /> : null}
       </Screen>
     </SafeAreaView>
   );
@@ -361,3 +363,28 @@ const styles = StyleSheet.create({
   rating: { borderWidth: 2, borderRadius: 14, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center', minWidth: 120 },
   facts: { flex: 1, borderWidth: 1.5, borderRadius: 14, padding: Spacing.three - 2, gap: Spacing.one, justifyContent: 'center' },
 });
+
+/** Only the owner (or staff) sees this: last month's report for their claimed listing. */
+function OwnerNumbers({ slug }: { slug: string }) {
+  const q = useQuery(() => getMyListingReports(slug).catch(() => null), [slug]);
+  const reports = q.data;
+  if (!reports) return null;
+  const latest = reports[0];
+  return (
+    <Card style={{ gap: Spacing.two }}>
+      <T variant="label">Only you see this</T>
+      <T variant="title">Your numbers</T>
+      {latest ? (
+        <>
+          <T variant="small">
+            {monthTitle(latest.month)}: {(latest.metrics.page_views ?? 0).toLocaleString('en-US')} page visits,{' '}
+            {latest.metrics.taps.toLocaleString('en-US')} taps to call, visit your site or get directions.
+          </T>
+          <Button small tone="navy" label="See your full report" onPress={() => router.push({ pathname: '/report/[code]', params: { code: latest.share_code } })} />
+        </>
+      ) : (
+        <T variant="small">Your first report shows up here once people start finding your listing. It updates every morning.</T>
+      )}
+    </Card>
+  );
+}

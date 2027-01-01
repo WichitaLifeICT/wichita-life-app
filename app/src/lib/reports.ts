@@ -13,6 +13,11 @@ export type ReportItem = {
   saves: number;
   plan_adds: number;
   entrants: number;
+  /** Visits to their directory page (from Jan 2027). */
+  page_views?: number;
+  reviews?: number;
+  /** An event held there this month. */
+  event?: boolean;
 };
 
 export type ReportMetrics = {
@@ -29,6 +34,12 @@ export type ReportMetrics = {
   entries: number;
   /** The most people any one listing reached. */
   reach: number;
+  /** Directory page numbers (from Jan 2027). */
+  page_views?: number;
+  calls?: number;
+  reviews?: number;
+  /** Events held there that month on the Wichita Life calendar. */
+  events_listed?: number;
   items: ReportItem[];
 };
 
@@ -70,7 +81,7 @@ export function recentMonths(now = new Date()) {
 }
 
 /** A rough "how much we did for them" score, to sort the staff list. */
-export const reportScore = (m: ReportMetrics) => m.views + m.taps * 10 + m.saves * 10 + m.plan_adds * 10 + m.entrants;
+export const reportScore = (m: ReportMetrics) => m.views + (m.page_views ?? 0) + m.taps * 10 + m.saves * 10 + m.plan_adds * 10 + m.entrants;
 
 export async function getBusinessReports(month: string): Promise<BusinessReport[]> {
   const { data, error } = await db()
@@ -90,6 +101,15 @@ export async function updateBusinessReports(month: string) {
 
 export async function getSharedReport(code: string): Promise<SharedReport | null> {
   const { data, error } = await db().rpc('get_business_report', { code });
+  if (error) throw error;
+  return data;
+}
+
+export type ListingReport = Pick<BusinessReport, 'month' | 'metrics' | 'with_app_stats' | 'share_code' | 'updated_at'>;
+
+/** The owner's own reports for a claimed listing, newest first (null if they don't own it). */
+export async function getMyListingReports(slug: string): Promise<ListingReport[] | null> {
+  const { data, error } = await db().rpc('my_listing_reports', { listing_slug: slug });
   if (error) throw error;
   return data;
 }
