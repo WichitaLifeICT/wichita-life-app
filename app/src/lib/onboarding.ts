@@ -8,23 +8,35 @@ import { useAuth } from '@/lib/auth';
 // Don't interrupt signing in or a game in progress; the welcome waits until they're back.
 const NOT_NOW = ['/welcome', '/sign-in', '/auth-callback'];
 
-/** Opens the welcome screens once for members who have a name but haven't been through them. */
+/**
+ * Opens the welcome screens once for members who have a name but haven't been through them. Members signed
+ * in without a name (the name step was closed, or failed Dec 28 to Jan 1, 2027) are asked for one first, once
+ * per app open: the sign-in sheet shows just the name step to a signed-in member.
+ */
 export function useOnboardingPrompt() {
   const { session, profile } = useAuth();
   const pathname = usePathname();
   const shown = useRef(false);
+  const askedName = useRef(false);
+  const needsName = Boolean(session && profile && !profile.display_name);
   const due = Boolean(session && profile?.display_name && !profile.onboarded_at);
   const wait = NOT_NOW.includes(pathname) || pathname.startsWith('/game');
 
   useEffect(() => {
-    if (!due || wait || shown.current) return;
+    if (wait || (!due && !needsName)) return;
+    if (due ? shown.current : askedName.current) return;
     // A moment's pause lets the sign-in sheet finish closing first.
     const t = setTimeout(() => {
-      shown.current = true;
-      router.push('/welcome');
+      if (due) {
+        shown.current = true;
+        router.push('/welcome');
+      } else {
+        askedName.current = true;
+        router.push('/sign-in');
+      }
     }, 600);
     return () => clearTimeout(t);
-  }, [due, wait]);
+  }, [due, needsName, wait]);
 }
 
 const INTRO_KEY = 'wl:signup-intro-shown';
