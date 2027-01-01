@@ -50,3 +50,15 @@ Each line: **name**: why it's out · where to check.
 - Walker's @ Works (Walker's Jazz Lounge, now at Somewhere Works, 235 N Emporia): no New Year's Eve show on tickets.walkersjazzlounge.com; Visit Wichita's "Old Town" blurb predates the move. Check their ticket site next December.
 - Dreamers Cocktail Lounge New Year's Eve party (DJ, champagne toast, Eventbrite): no direct event page found.
 - Holiday Hideaway (Chicken N Pickle): its page no longer gives an end date, so it isn't named in the guide's "last night" item.
+
+## What to Expect in January (january-2027)
+
+- **Peter and the Wolf (Wichita Symphony, Jan 28)**: removed Jan 1; the Symphony's page no longer lists a public show that day (only school concerts) and the old link was dead · wichitasymphony.org concerts
+- **Wichita Thunder theme nights ("Hammerheads", "#ILOVEWICHITA Night")**: cut from the Thunder note; not on the team's own schedule · wichitathunder.com promotions
+- **Breath of Fresh Air pre-concert talk**: cut from the note; not on the presenter's page · the concert's own page
+- **THE Beer Fest (Jan 30, The Vail)**: left out, not confirmed on an official page · the festival's own site/social, The Vail's calendar
+- **Time Travel Half Marathon (Jan 23)**: left out, not confirmed on an official page · the race's registration page
+- **Snow Glow (Jan 30, Mid-America All-Indian Museum)**: left out, not on the museum's calendar · theindiancenter.org events
+- **Habitat for Humanity MLK Day of Service build (Jan 18)**: left out, not on Habitat's own page · wichitahabitat.org volunteer
+- **Ulrich Museum "Bare It All" (Jan 28)**: left out, not on the museum's calendar · ulrich.wichita.edu events
+- **Loony Bin headliners (AJ Wilkerson Jan 14–16, Deric Cahill Jan 28–30)**: left out, not confirmed on the club's own calendar · loonybincomedy.com Wichita

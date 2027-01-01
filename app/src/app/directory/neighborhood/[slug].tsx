@@ -3,14 +3,14 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured, ShareButton } from '@/components/directory';
 import { BackBar, LoadState, Screen, Sticker, T } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { getDirectoryHome, HOOD_KIND } from '@/lib/directory';
+import { directoryUrl, getDirectoryHome, HOOD_KIND } from '@/lib/directory';
 import { useWebTitle } from '@/lib/web-title';
 
 /** Everything in one neighborhood (Old Town, Delano, Derby…), narrowed by category and Locally owned. */
@@ -35,7 +35,10 @@ export default function DirectoryNeighborhoodScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar onPress={back} />
+      <BackBar
+        onPress={back}
+        right={hood ? <ShareButton url={directoryUrl(`/neighborhood/${hood.slug}`)} message={`${hood.name} businesses in Wichita`} /> : undefined}
+      />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <LoadState loading={q.loading} error={q.error} />
         {!q.loading && !q.error && !home ? <DirectoryClosed /> : null}

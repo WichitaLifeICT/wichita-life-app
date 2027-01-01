@@ -7,6 +7,7 @@ import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
+import { shareLink } from '@/lib/share';
 import { useQuery } from '@/hooks/use-query';
 import { type DirCard, type DirHome, listDirectory } from '@/lib/directory';
 
@@ -293,3 +294,9 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.two,
   },
 });
+
+/** "Share" at the top right of a directory page: the share sheet on phones, a copied link on the web. */
+export function ShareButton({ url, message }: { url: string; message: string }) {
+  const [note, setNote] = useState<string>();
+  return <Button small tone="ghost" label={note ?? 'Share'} onPress={async () => setNote(await shareLink(url, message))} />;
+}

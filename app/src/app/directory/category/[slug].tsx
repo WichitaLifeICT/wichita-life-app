@@ -3,14 +3,14 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured } from '@/components/directory';
+import { BetaNote, DirectoryBrowse, DirectoryClosed, GetFeatured, ShareButton } from '@/components/directory';
 import { BackBar, LoadState, Screen, Sticker, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { getDirectoryHome } from '@/lib/directory';
+import { directoryUrl, getDirectoryHome } from '@/lib/directory';
 import { useWebTitle } from '@/lib/web-title';
 
 /** One category of the directory (Restaurants, Dentists…), narrowed by kind, neighborhood and Locally owned. `?hood=` starts in a neighborhood. */
@@ -35,7 +35,17 @@ export default function DirectoryCategoryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar onPress={back} />
+      <BackBar
+        onPress={back}
+        right={
+          page ? (
+            <ShareButton
+              url={directoryUrl(`/category/${slug}${hood ? `?hood=${encodeURIComponent(hood)}` : ''}`)}
+              message={`${(cat ?? page).name}${hoodName ? ` in ${hoodName}` : ''} in Wichita`}
+            />
+          ) : undefined
+        }
+      />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <LoadState loading={q.loading} error={q.error} />
         {!q.loading && !q.error && !home ? <DirectoryClosed /> : null}

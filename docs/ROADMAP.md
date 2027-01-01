@@ -107,6 +107,13 @@
 - [ ] Partners: Visit Wichita, Downtown Wichita, Wichita State (orientation, dorms, international students), local TV
 - [ ] Spanish: the app's own text in Spanish (follows the phone's language, with a switch in Account), Spanish store listing, Spanish pushes; listings stay in their original language at first, then auto-translate event and story summaries with a "translated" note
 
+## 8. Nonprofits and volunteering (added Jan 1, 2027)
+- [ ] Nonprofits section: local nonprofits by cause (animals, hunger, kids, arts, health, housing, veterans…), each with its own page: what they do, how to help, a donate link, and their upcoming events
+- [ ] Volunteer opportunities: one-time and ongoing shifts (day, time, place, age limits, sign-up link), filtered by cause, day and "good for groups / families / kids"; on the calendar and the map
+- [ ] Nonprofits claim their page for free (like businesses) and post their own volunteer shifts and events (approval first)
+- [ ] Give back picks: a slot in the weekly push and newsletter; seasonal giving guides (toy drives, food drives, adopt-a-family, MLK Day of Service)
+- [ ] Your volunteering in Your spots: shifts you signed up for, with reminders, and the hours you've given (optional)
+
 ## Later
 - **Featured pricing hidden (Dec 30, 2026).** Claiming a listing is free for now; the $29/month Featured price no longer shows anywhere in the app. Prices stay in `directory_settings` for when paid Featured launches.
 - Your spots: a month calendar on Been there, with the days you went filled in; tap a day to see that day's reviews (built Dec 30, 2026, then parked to keep the page simple; `app/src/components/month-calendar.tsx` is still used by the review form's "Pick a day")

@@ -276,3 +276,5 @@ export const HOOD_KIND: Record<DirNeighborhood['kind'], string> = {
 };
 
 export const bizUrl = (slug: string) => `https://app.wichitalifeict.com/biz/${slug}`;
+/** The directory's own web links, for sharing: its home, a category (optionally in a neighborhood), a neighborhood. */
+export const directoryUrl = (path = '') => `https://app.wichitalifeict.com/directory${path}`;

@@ -3,14 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BetaNote, BusinessRow, CategoryTile, DirectoryClosed, GetFeatured, TileGrid } from '@/components/directory';
+import { BetaNote, BusinessRow, CategoryTile, DirectoryClosed, GetFeatured, ShareButton, TileGrid } from '@/components/directory';
 import { BackBar, Button, Chip, ChipRow, Field, LoadState, PressableCard, Screen, SectionHeader, Sticker, T } from '@/components/ui';
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { type DirCategory, getDirectoryHome, listDirectory, QUICK_FILTERS } from '@/lib/directory';
+import { type DirCategory, directoryUrl, getDirectoryHome, listDirectory, QUICK_FILTERS } from '@/lib/directory';
 import { onDirectoryPreviewChanged } from '@/lib/directory-preview';
 import { useWebTitle } from '@/lib/web-title';
 
@@ -74,7 +74,7 @@ export default function DirectoryScreen() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <BackBar onPress={back} />
+      <BackBar onPress={back} right={<ShareButton url={directoryUrl()} message="The Wichita business directory" />} />
       <Screen refreshing={q.refreshing} onRefresh={q.refresh}>
         <View style={{ gap: Spacing.one }}>
           <T variant="script">Business directory</T>
