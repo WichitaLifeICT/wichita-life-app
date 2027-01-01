@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,7 +30,9 @@ export default function DirectoryScreen() {
   // Opened from a preview link while the app was already running: check again with the code.
   useEffect(() => onDirectoryPreviewChanged(refresh), [refresh]);
   const home = q.data;
-  const [query, setQuery] = useState('');
+  // Explore's search box opens this page with its search filled in.
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(typeof params.q === 'string' ? params.q : '');
   // Category groups fold to keep the page short; Eat & drink starts open.
   const [open, setOpen] = useState<Set<string>>(() => new Set(['Eat & drink']));
   const toggle = (g: string) =>

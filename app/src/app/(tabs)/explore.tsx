@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ActivityPicker } from '@/components/activity-picker';
+import { DirectoryHero } from '@/components/directory-hero';
 import { EatPicker } from '@/components/eat-picker';
 import { SavedSpotsList } from '@/components/saved-spots';
 import { JobCard } from '@/components/job-card';
@@ -93,7 +94,7 @@ export default function ExploreScreen() {
   };
   // Votes reload on their own when you sign in or vote, without refetching stories.
   const polls = useQuery(() => getPolls().catch(() => ({ current: null, past: [] })), [userId]);
-  // The business directory shows here only for those it's open to (staff, beta testers and preview links until launch).
+  // The business directory shows here for everyone it's open to (everyone, now that it's launched).
   const directory = useQuery(() => getDirectoryStatus().catch(() => ({ open: false, live: false })), [userId]);
   const refreshDirectory = directory.refresh;
   useEffect(() => onDirectoryPreviewChanged(refreshDirectory), [refreshDirectory]);
@@ -130,32 +131,8 @@ export default function ExploreScreen() {
           q.refresh();
           polls.refresh();
         }}>
-        {/* The map: what's on near you. */}
-        <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.mapCard}>
-          <T style={{ fontSize: 30 }}>🗺️</T>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="cardTitle">What’s near me</T>
-            <T variant="small">Today’s events, happy hours, places to eat and things to do, on a map.</T>
-          </View>
-          <T variant="cardTitle">›</T>
-        </PressableCard>
-
-        {directory.data?.open ? (
-          <PressableCard
-            accessibilityRole="button"
-            onPress={() => {
-              track('directory_opened_from', { from: 'explore' });
-              router.push('/directory');
-            }}
-            style={styles.mapCard}>
-            <T style={{ fontSize: 30 }}>📇</T>
-            <View style={{ flex: 1, gap: 2 }}>
-              <T variant="cardTitle">Business directory{directory.data.live ? '' : ' (preview)'}</T>
-              <T variant="small">Every Wichita business by category and neighborhood.</T>
-            </View>
-            <T variant="cardTitle">›</T>
-          </PressableCard>
-        ) : null}
+        {/* The business directory first: search, its main categories, Browse all. */}
+        {directory.data?.open ? <DirectoryHero userId={userId} /> : null}
 
         {/* Restaurants and Your spots side by side, easy to find (testers looked for both and couldn't find them). */}
         <View style={styles.quickRow}>
@@ -183,6 +160,16 @@ export default function ExploreScreen() {
             </T>
           </PressableCard>
         </View>
+
+        {/* The map: what's on near you. */}
+        <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.mapCard}>
+          <T style={{ fontSize: 30 }}>🗺️</T>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T variant="cardTitle">What’s near me</T>
+            <T variant="small">Today’s events, happy hours, places to eat and things to do, on a map.</T>
+          </View>
+          <T variant="cardTitle">›</T>
+        </PressableCard>
 
         {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
         {polls.data?.current || polls.data?.past.length ? (
