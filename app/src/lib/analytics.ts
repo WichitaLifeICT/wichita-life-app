@@ -193,7 +193,7 @@ export type AnalyticsEvents = {
   signup_intro_viewed: { giveaway: boolean };
   /** The business directory (private beta until launch). from: where the tap came from (search, a category, a business…). */
   directory_opened: Record<string, never>;
-  directory_opened_from: { from: 'explore' | 'explore_restaurants' | 'explore_search' | 'explore_category' };
+  directory_opened_from: { from: 'explore' | 'explore_restaurants' | 'explore_search' | 'explore_category' | 'today' };
   directory_search: { query: string; results: number };
   directory_quick_filter: { label: string };
   directory_filter: { from: string; category?: string; neighborhood?: string; local?: boolean; map?: boolean };

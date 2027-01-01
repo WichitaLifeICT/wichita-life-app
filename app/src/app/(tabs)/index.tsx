@@ -14,6 +14,7 @@ import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { appleWebAvailable } from '@/lib/apple-web';
+import { getDirectoryHome } from '@/lib/directory';
 import {
   getActiveAnnouncement,
   getActiveGiveaway,
@@ -89,6 +90,8 @@ export default function TodayScreen() {
   // accounts the question of the day and picks never show the last person's answers.
   const { session: viewerSession } = useAuth();
   const viewer = viewerSession?.user.id ?? 'guest';
+  // The directory card's count; null (no card) when the directory isn't open to them.
+  const directory = useQuery(() => getDirectoryHome().catch(() => null), [viewer]);
   const q = useQuery(async () => {
     const [posts, events, news, weather, sponsor, giveaway, poll, weekly, daily, yesterday, announcement, lights] = await Promise.all([
       getPosts(12),
@@ -234,27 +237,37 @@ export default function TodayScreen() {
         {/* Events friends sent them, until they open each one. */}
         <FriendsInbox key={viewer} />
 
-        {/* The Christmas lights map, only while light spots are in season (public.holiday_lights). */}
-        {q.data?.lights ? (
-          <Sticker color={Brand.navy} shadow={Brand.red}>
-            <T variant="label" color={Brand.orange}>
-              Christmas lights
+        {/* The Wichita Business Directory (it took the Christmas lights map's spot after the holidays). */}
+        {directory.data ? (
+          <Sticker color={Brand.blue} shadow={Brand.orange}>
+            <T variant="label" color="#EAF0FA">
+              New · Wichita Business Directory
             </T>
             <T variant="title" color={Brand.white}>
-              🎄 Wichita’s Christmas lights map
+              🏪 Find any Wichita business
             </T>
             <T variant="small" color="#EAF0FA">
-              {q.data.lights} light displays around Wichita, from the big shows to the best-lit houses, with hours, cost
-              and directions.
+              {directory.data.total.toLocaleString('en-US')} local businesses by category and neighborhood, from taco shops
+              to plumbers, with hours, reviews and a map.
             </T>
-            <Button
-              tone="red"
-              label="See the lights map"
-              onPress={() => {
-                track('lights_card_tapped', { from: 'today', spots: q.data?.lights ?? 0 });
-                router.push({ pathname: '/near-me', params: { from: 'today', show: 'lights' } });
-              }}
-            />
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+              <Button
+                tone="orange"
+                label="Browse the directory"
+                onPress={() => {
+                  track('directory_opened_from', { from: 'today' });
+                  router.push('/directory');
+                }}
+              />
+              <Button
+                tone="ghost"
+                label="Own a business? Claim it"
+                onPress={() => {
+                  track('directory_get_featured', { from: 'today' });
+                  router.push('/directory/add');
+                }}
+              />
+            </View>
           </Sticker>
         ) : null}
 
