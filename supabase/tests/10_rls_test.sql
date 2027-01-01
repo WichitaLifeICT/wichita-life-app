@@ -59,6 +59,16 @@ do $$ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
+-- ...but can change their own name, interests and onboarding (broken Dec 28 to Jan 1, 2027)
+update public.profiles set display_name = 'Ana B', interests = array['music'], onboarded_at = now()
+where id = '11111111-1111-1111-1111-111111111111';
+do $$ begin
+  if (select display_name from public.profiles where id = '11111111-1111-1111-1111-111111111111') <> 'Ana B' then
+    raise exception 'member could not change their own name';
+  end if;
+end $$;
+update public.profiles set display_name = 'Ana' where id = '11111111-1111-1111-1111-111111111111';
+
 -- Capacity: two going, the third waitlisted, and moved up when someone cancels
 insert into public.rsvps (meetup_id, user_id) values ('bbbbbbbb-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111');
 select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
