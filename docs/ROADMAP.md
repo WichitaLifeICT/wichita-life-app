@@ -115,6 +115,7 @@
 - [ ] Your volunteering in Your spots: shifts you signed up for, with reminders, and the hours you've given (optional)
 
 ## Later
+- **Top 5 restaurants (idea, Jan 1, 2027).** Members pick and order their own top 5 Wichita restaurants, shown on Your spots and shareable as a card; later, a community Top 5 from everyone's picks.
 - **Featured pricing hidden (Dec 30, 2026).** Claiming a listing is free for now; the $29/month Featured price no longer shows anywhere in the app. Prices stay in `directory_settings` for when paid Featured launches.
 - Your spots: a month calendar on Been there, with the days you went filled in; tap a day to see that day's reviews (built Dec 30, 2026, then parked to keep the page simple; `app/src/components/month-calendar.tsx` is still used by the review form's "Pick a day")
 - Perks and a member card, ticket sales for your own events, scavenger hunts, a daily trivia game, premium "Insider" tier
