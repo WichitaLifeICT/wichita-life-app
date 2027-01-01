@@ -2938,7 +2938,7 @@
     "website": null,
     "cuisine": "ice cream",
     "verdict": "closed",
-    "evidence": "Google (Jan 1, 2027): OPERATIONAL, 200 m from our pin. Suite now occupied by Papa's Ice Cream & Treats (Visit Wichita, Uber Eats)",
+    "evidence": "Closed: Yelp and MapQuest list it closed (Aug 2026); Papa's Ice Cream & Treats (in the app) has Suite 30. Google still shows an old open entry. Google (Jan 1, 2027): OPERATIONAL, 200 m from our pin. Suite now occupied by Papa's Ice Cream & Treats (Visit Wichita, Uber Eats)",
     "evidence_url": "https://www.visitwichita.com/listing/papas-ice-cream-%26-treats/35691/",
     "checked_on": "2027-01-01",
     "times_checked": 2
@@ -3872,22 +3872,6 @@
     "times_checked": 2
   },
   {
-    "overture_id": "5ccba1b8-aa2d-4389-b4cb-7cba83662e1d",
-    "name": "Thai Village",
-    "address": "2020 S Rock Rd #50",
-    "city": "Wichita",
-    "phone": "(316) 685-6333",
-    "lat": 37.656939,
-    "lng": -97.243851,
-    "website": "https://www.facebook.com/136236010155975",
-    "cuisine": "thai",
-    "verdict": "closed",
-    "evidence": "Google (Jan 1, 2027): OPERATIONAL, 13 m from our pin. MapQuest marks 2020 S Rock Rd Thai Village permanently closed (last review Feb 2025)",
-    "evidence_url": "https://startpage.mapquest.com/us/kansas/thai-village-291819875",
-    "checked_on": "2027-01-01",
-    "times_checked": 2
-  },
-  {
     "overture_id": "7619c5d8-8ffe-4429-8143-c4dea328588a",
     "name": "The Alley Bar and Grill",
     "address": "11413 E 13th St N",
@@ -4042,7 +4026,7 @@
     "website": "http://www.wheatlys.com/",
     "cuisine": "burgers",
     "verdict": "closed",
-    "evidence": "Google (Jan 1, 2027): OPERATIONAL, 102 m from our pin. News: Wheatly's closed its Braeburn Square spot; Sungrano takes the space",
+    "evidence": "Closed: the 4510 E 19th St N spot closed and Sungrano (in the app) took it; 'The Wheatly' burger is now a Social Tap menu item. Google still shows it open. Google (Jan 1, 2027): OPERATIONAL, 102 m from our pin. News: Wheatly's closed its Braeburn Square spot; Sungrano takes the space",
     "evidence_url": "https://www.aol.com/news/wichita-burger-restaurant-just-closed-162733872.html",
     "checked_on": "2027-01-01",
     "times_checked": 2
