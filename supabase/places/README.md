@@ -17,3 +17,17 @@ A monthly check (a scheduled task in the staff Claude session) rechecks the `uns
 `checked_on` first, plus anything new in the latest Overture release. Anything confirmed open is added to
 `public.places` and removed from this file; `times_checked` goes up for the rest. Closed ones are kept so
 they don't get re-added by mistake.
+
+## Google check (Jan 1, 2027)
+
+The `google-place-check` function checks the watch list against Google (staff or cron only):
+`{"watchlist":{"offset":0}}` checks 100 unsure and closed spots at a time and saves what Google says in
+`place_watch_checks`; `{"add_watch":["<overture id>", ...]}` adds chosen spots to the app (anything already in
+the app within about 300 m is skipped).
+
+On Jan 1, 2027, 169 unsure spots that Google showed open at our address were added (165 new; 3 were already in
+the app; one duplicate was hidden), and 59 that Google showed permanently closed were marked closed. Left on the
+list as unsure on purpose: 5 franchises (Pokemoto, Smallcakes, Peachwave, Oh K-Dog, Paris Banh Mi), a food
+truck, a grocery, two tortilla shops, a private golf club bar, spots whose names are too generic to trust
+Google's match (The Eatery, Fried Rice, Mexican Burritos, Tacos Mexican Fast Food, Chicken Chicken), and
+duplicate addresses. Each checked entry's evidence starts with what Google said.
