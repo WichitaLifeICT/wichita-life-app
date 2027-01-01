@@ -220,7 +220,7 @@ export default function BusinessScreen() {
             </T>
           </View>
         ) : null}
-        {b && !b.claimed ? <GetFeatured from={`business:${b.slug}`} name={b.name} /> : null}
+        {b && !b.claimed ? <GetFeatured from={`business:${b.slug}`} name={b.name} slug={b.slug} /> : null}
       </Screen>
     </SafeAreaView>
   );

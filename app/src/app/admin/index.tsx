@@ -20,6 +20,7 @@ import {
   getStaffHealth,
   getThreadsForReview,
 } from '@/lib/admin';
+import { countPendingClaims } from '@/lib/claims';
 
 const SECTIONS: { href: Href; title: string; sub: string }[] = [
   { href: '/admin/board', title: 'Community board', sub: 'Approve new posts, handle reports' },
@@ -38,6 +39,7 @@ const SECTIONS: { href: Href; title: string; sub: string }[] = [
   { href: '/admin/stories', title: 'Stories', sub: 'Pick the Today hero, fix story types' },
   { href: '/admin/push', title: 'Send a push', sub: 'Notify members by topic' },
   { href: '/admin/feedback', title: 'Feedback', sub: 'What people are telling us, plus Spotlight nominations' },
+  { href: '/admin/claims', title: 'Listing claims', sub: 'Business owners claiming or adding their listing' },
 ];
 
 /** One thing waiting on staff; tapping it opens the page where it's handled. */
@@ -47,7 +49,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 export default function AdminHome() {
   const q = useQuery(async () => {
-    const [pending, reports, feedback, suggestions, weekly, clubs, groups, clubUpdates, plans, giveaways, health, platforms] =
+    const [pending, reports, feedback, suggestions, weekly, clubs, groups, clubUpdates, plans, giveaways, health, platforms, claims] =
       await Promise.all([
         getThreadsForReview('pending'),
         getOpenReports(),
@@ -61,6 +63,7 @@ export default function AdminHome() {
         getGiveaways(),
         getStaffHealth().catch(() => null),
         getMemberPlatforms().catch(() => null),
+        countPendingClaims().catch(() => 0),
       ]);
     const counts = {
       posts: pending.length,
@@ -84,6 +87,7 @@ export default function AdminHome() {
     if (counts.posts)
       todos.push({ label: `${count(counts.posts, 'new post', 'new posts')} waiting for approval`, href: '/admin/board' });
     for (const g of toDraw) todos.push({ label: `Draw a winner: ${g.title}`, href: '/admin/giveaways' });
+    if (claims) todos.push({ label: `${count(claims, 'listing claim', 'listing claims')} to approve`, href: '/admin/claims' });
     if (counts.plans) todos.push({ label: `${count(counts.plans, 'plan', 'plans')} to review`, href: '/admin/plans' });
     if (counts.weekly)
       todos.push({ label: `${count(counts.weekly, 'weekly special', 'weekly specials')} suggested`, href: '/admin/weekly' });
@@ -100,6 +104,7 @@ export default function AdminHome() {
       todos,
       board: counts.posts + counts.reports,
       feedback: counts.feedback,
+      claims,
       suggestions: counts.suggestions,
       weekly: counts.weekly,
       clubs: counts.clubs + counts.clubUpdates,
@@ -168,6 +173,7 @@ export default function AdminHome() {
                 <Tag label={`${q.data.suggestions} suggested`} />
               ) : null}
               {s.href === '/admin/feedback' && q.data?.feedback ? <Tag label={`${q.data.feedback} new`} /> : null}
+              {s.href === '/admin/claims' && q.data?.claims ? <Tag label={`${q.data.claims} waiting`} /> : null}
             </View>
             <T variant="small">{s.sub}</T>
           </PressableCard>

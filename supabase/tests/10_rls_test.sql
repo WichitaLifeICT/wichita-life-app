@@ -2887,6 +2887,90 @@ do $$ begin
 end $$;
 reset role;
 update public.directory_settings set live = false;
+-- Listing claims: signed-in members claim a listing (or ask to add a business); staff approve it in Staff tools.
+reset role;
+update public.profiles set role = 'admin' where id = '33333333-3333-3333-3333-333333333333';
+update public.places set claim_status = 'unclaimed', owner_user_id = null where id = 'dddddddd-0000-0000-0000-000000000004';
+set role anon;
+do $$ begin
+  begin
+    insert into public.listing_claims (kind, place_id, user_id, contact_name, role, phone)
+    values ('claim', 'dddddddd-0000-0000-0000-000000000004', '22222222-2222-2222-2222-222222222222', 'Someone', 'owner', '316-555-0100');
+    raise exception 'a visitor sent a claim';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-2222-2222-222222222222', false);
+do $$ declare c uuid; begin
+  if private.is_staff() then raise exception 'test user 2 is staff'; end if;
+  insert into public.listing_claims (kind, place_id, contact_name, role, phone, email, note, status)
+  values ('claim', 'dddddddd-0000-0000-0000-000000000004', '  Pat Owner ', 'owner', '(316) 555-0100', ' Pat@Example.com ', 'New hours', 'approved')
+  returning id into c;
+  if (select status from public.listing_claims where id = c) <> 'pending' then raise exception 'member approved their own claim'; end if;
+  if (select contact_name || email from public.listing_claims where id = c) <> 'Pat Ownerpat@example.com' then raise exception 'claim not tidied'; end if;
+  begin
+    insert into public.listing_claims (kind, place_id, contact_name, role, phone) values ('claim', 'dddddddd-0000-0000-0000-000000000004', 'Pat Owner', 'owner', '316-555-0100');
+    raise exception 'two pending claims for one listing';
+  exception when check_violation then null; end;
+  begin
+    insert into public.listing_claims (kind, place_id, contact_name, role) values ('claim', 'dddddddd-0000-0000-0000-000000000001', 'Pat Owner', 'owner');
+    raise exception 'a claim with no way to reach them';
+  exception when check_violation then null; end;
+  begin
+    insert into public.listing_claims (kind, place_id, user_id, contact_name, role, phone)
+    values ('claim', 'dddddddd-0000-0000-0000-000000000001', '44444444-4444-4444-4444-444444444444', 'Pat Owner', 'owner', '316-555-0100');
+    raise exception 'a claim sent in someone else''s name';
+  exception when insufficient_privilege then null; end;
+  insert into public.listing_claims (kind, business_name, business_kind, address, contact_name, role, email)
+  values ('add', 'Brand New Bakery', 'Bakery', '100 E Douglas', 'Pat Owner', 'owner', 'pat@example.com');
+  update public.listing_claims set status = 'approved' where id = c;
+  if (select status from public.listing_claims where id = c) <> 'pending' then raise exception 'member approved a claim by editing it'; end if;
+  begin
+    perform public.review_listing_claim(c, true, null);
+    raise exception 'member used the staff review';
+  exception when insufficient_privilege then null; end;
+end $$;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$ begin
+  if private.is_staff() then raise exception 'test user 4 is staff'; end if;
+  if exists (select 1 from public.listing_claims) then raise exception 'a member can see someone else''s claim'; end if;
+end $$;
+reset role;
+do $$ begin
+  if (select claim_status from public.places where id = 'dddddddd-0000-0000-0000-000000000004') <> 'claim_pending' then raise exception 'claimed listing not marked pending'; end if;
+  if (select count(*) from public.feedback where user_id = '22222222-2222-2222-2222-222222222222' and screen like 'directory:%'
+      and message like '%Approve or turn it down%') <> 2 then raise exception 'claims not in the Feedback inbox'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333333', false);
+do $$ declare c uuid; r jsonb; begin
+  if (select count(*) from public.listing_claims) <> 2 then raise exception 'staff can''t see the claims'; end if;
+  select id into c from public.listing_claims where kind = 'claim';
+  r := public.review_listing_claim(c, true, 'Called them');
+  if (r->>'listings')::int <> 1 then raise exception 'approval didn''t claim the listing: %', r; end if;
+  if (select status || reviewed_by::text from public.listing_claims where id = c) <> 'approved33333333-3333-3333-3333-333333333333'
+    then raise exception 'approval not recorded'; end if;
+end $$;
+reset role;
+do $$ begin
+  if (select claim_status || owner_user_id::text from public.places where id = 'dddddddd-0000-0000-0000-000000000004')
+     <> 'claimed22222222-2222-2222-2222-222222222222' then raise exception 'approved claim didn''t make them the owner'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub', '44444444-4444-4444-4444-444444444444', false);
+do $$ begin
+  begin
+    insert into public.listing_claims (kind, place_id, contact_name, role, phone) values ('claim', 'dddddddd-0000-0000-0000-000000000004', 'Someone Else', 'manager', '316-555-0199');
+    raise exception 'claimed an already-claimed listing';
+  exception when check_violation then null; end;
+end $$;
+reset role;
+update public.places set claim_status = 'unclaimed', owner_user_id = null where id = 'dddddddd-0000-0000-0000-000000000004';
+delete from public.listing_claims;
+delete from public.feedback where screen like 'directory:%';
+update public.profiles set role = 'member' where id = '33333333-3333-3333-3333-333333333333';
+
 delete from public.places where id::text like 'dddddddd-%';
 
 -- Preview links: a visitor with no account sees the directory only with a code that's on.

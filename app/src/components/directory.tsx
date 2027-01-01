@@ -107,7 +107,7 @@ export function BetaNote({ live }: { live: boolean }) {
  * The sticker at the end of directory pages: "Own a Wichita business? Claim your listing", or "Is this your business?".
  * Claiming is free for now (Featured pricing is hidden until it launches).
  */
-export function GetFeatured({ from, name }: { from: string; name?: string }) {
+export function GetFeatured({ from, name, slug }: { from: string; name?: string; slug?: string }) {
   const track = useTrack();
   return (
     <Sticker color={Brand.navy} shadow={Brand.orange}>
@@ -117,22 +117,15 @@ export function GetFeatured({ from, name }: { from: string; name?: string }) {
       <T color="#EAF0FA">
         {name
           ? `Claim ${name}’s listing for free to keep its hours, photos and details right.`
-          : 'Claim your listing for free to keep your hours, photos and details right.'}
+          : 'Add your business or claim your listing for free, and keep your hours, photos and details right.'}
       </T>
       <Button
         tone="orange"
-        label={name ? 'Claim this listing' : 'Claim your listing'}
+        label={name ? 'Claim this listing' : 'Add or claim your business'}
         onPress={() => {
           track('directory_get_featured', { from });
-          router.push({
-            pathname: '/feedback',
-            params: {
-              from: `directory:${from}`,
-              ask: name
-                ? `Is ${name} your business? Tell us your name and role there, and the best way to reach you, and we’ll help you claim the listing. It’s free.`
-                : 'Tell us your business’s name, and the best way to reach you, and we’ll help you claim your listing. It’s free.',
-            },
-          });
+          if (slug) router.push({ pathname: '/directory/claim/[slug]', params: { slug } });
+          else router.push('/directory/add');
         }}
       />
     </Sticker>
