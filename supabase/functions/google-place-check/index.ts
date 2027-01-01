@@ -7,8 +7,12 @@
 // Staff or cron only. Body:
 //   { "offset": 0, "limit": 100 }       a page of active/listed places, ordered by id (next_offset in the reply)
 //   { "place_ids": ["..."] }            just these places
-//   { "spots": [{ "key", "name", "address", "lat", "lng" }] }  places not in the app yet (e.g. the restaurant
-//                                       watch list); results are returned, nothing is saved
+//   { "spots": [{ "key", "name", "address", "lat", "lng" }] }  places not in the app yet; results are returned,
+//                                       nothing is saved
+//   { "watchlist": { "offset": 0 } }    the restaurant watch list (supabase/places/watchlist.json on GitHub main),
+//                                       unsure and closed spots; results saved in public.place_watch_checks
+//   { "add_watch": ["overture id"] }    adds these watch-list spots to the app (add_watchlist_place skips any the
+//                                       app already has); only for spots Google showed open
 // Only Google's place ID and the status are stored (Google's terms allow keeping place IDs).
 
 import { adminClient, cors, isCronRequest, json } from '../_shared/admin.ts';
@@ -93,7 +97,7 @@ async function search(key: string, s: Spot): Promise<GPlace[]> {
     }),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!res.ok) throw new Error(`Google: HTTP ${res.status} ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Google: HTTP ${res.status} ${(await res.text()).replace(/\s+/g, " ").slice(0, 900)}`);
   return ((await res.json()) as { places?: GPlace[] }).places ?? [];
 }
 
@@ -101,14 +105,20 @@ async function check(key: string, s: Spot): Promise<Result> {
   const base = { key: s.key, name: s.name, address: s.address };
   try {
     const found = await search(key, s);
-    let best: { g: GPlace; score: number; dist: number | null } | null = null;
-    for (const g of found) {
-      const score = nameScore(s.name, g.displayName?.text ?? '');
-      const dist = s.lat != null && s.lng != null && g.location ? meters(s.lat, s.lng, g.location.latitude, g.location.longitude) : null;
-      // Prefer the closest good name match.
-      const rank = score - (dist != null ? Math.min(dist, 5000) / 20000 : 0);
-      const bestRank = best ? best.score - (best.dist != null ? Math.min(best.dist, 5000) / 20000 : 0) : -1;
-      if (rank > bestRank) best = { g, score, dist };
+    // Prefer the closest good name match.
+    const cands = found
+      .map((g) => {
+        const score = nameScore(s.name, g.displayName?.text ?? '');
+        const dist = s.lat != null && s.lng != null && g.location ? meters(s.lat, s.lng, g.location.latitude, g.location.longitude) : null;
+        return { g, score, dist, rank: score - (dist != null ? Math.min(dist, 5000) / 20000 : 0) };
+      })
+      .sort((a, b) => b.rank - a.rank);
+    let best = cands[0] ?? null;
+    // Google often keeps an old closed entry beside the open one at the same spot (reopened, new owner):
+    // if any good match there is open, that's the one.
+    if (best && best.g.businessStatus !== 'OPERATIONAL') {
+      const open = cands.find((c) => c.g.businessStatus === 'OPERATIONAL' && c.score >= 0.6 && (c.dist == null || c.dist <= 500));
+      if (open) best = open;
     }
     if (!best || best.score < 0.34) {
       return { ...base, match: 'not_found', business_status: null, google_place_id: null, google_name: null, google_address: null, distance_m: null, maps_uri: null };
@@ -129,6 +139,69 @@ async function check(key: string, s: Spot): Promise<Result> {
     return { ...base, match: 'error', business_status: null, google_place_id: null, google_name: null, google_address: null, distance_m: null, maps_uri: null, error: String(e) };
   }
 }
+
+const WATCHLIST_URL = 'https://raw.githubusercontent.com/WichitaLifeICT/wichita-life-app/main/supabase/places/watchlist.json';
+type WatchEntry = {
+  overture_id: string;
+  name: string;
+  address: string | null;
+  city: string | null;
+  phone: string | null;
+  lat: number | null;
+  lng: number | null;
+  website: string | null;
+  cuisine: string | null;
+  verdict: string;
+};
+
+async function getWatchlist(): Promise<WatchEntry[]> {
+  const res = await fetch(`${WATCHLIST_URL}?t=${Date.now()}`, { signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) throw new Error(`Watch list: HTTP ${res.status}`);
+  return await res.json();
+}
+const watchAddress = (w: WatchEntry) => (w.address ? `${w.address}, ${w.city ?? 'Wichita'}, KS` : null);
+
+/** The watch list's food type as the app's kind, cuisine tags and food categories. */
+const CUISINE: Record<string, [string, string[], string[]]> = {
+  mexican: ['restaurant', ['mexican'], ['mexican']],
+  'tex-mex': ['restaurant', ['tex-mex'], ['mexican']],
+  salvadoran: ['restaurant', ['salvadoran'], ['mexican']],
+  american: ['restaurant', ['american'], ['american']],
+  southern: ['restaurant', ['southern'], ['american']],
+  'soul food': ['restaurant', ['soul_food'], ['american']],
+  'bar & grill': ['restaurant', ['american'], ['american', 'bar']],
+  chinese: ['restaurant', ['chinese'], ['asian']],
+  'chinese buffet': ['restaurant', ['chinese'], ['asian']],
+  vietnamese: ['restaurant', ['vietnamese'], ['asian']],
+  japanese: ['restaurant', ['japanese'], ['asian']],
+  sushi: ['restaurant', ['sushi'], ['asian']],
+  thai: ['restaurant', ['thai'], ['asian']],
+  korean: ['restaurant', ['korean'], ['asian']],
+  lao: ['restaurant', ['lao'], ['asian']],
+  asian: ['restaurant', ['asian'], ['asian']],
+  hawaiian: ['restaurant', ['hawaiian'], ['international']],
+  indian: ['restaurant', ['indian'], ['indian']],
+  'sri lankan': ['restaurant', ['sri_lankan'], ['indian']],
+  african: ['restaurant', ['african'], ['international']],
+  mediterranean: ['restaurant', ['mediterranean'], ['mediterranean']],
+  italian: ['restaurant', ['italian'], ['italian']],
+  pizza: ['restaurant', ['pizza'], ['pizza']],
+  bbq: ['restaurant', ['bbq'], ['bbq']],
+  seafood: ['restaurant', ['seafood'], ['steak_seafood']],
+  breakfast: ['restaurant', ['breakfast'], ['breakfast']],
+  burgers: ['fast_food', ['burger'], ['burgers']],
+  sandwiches: ['fast_food', ['sandwich'], ['sandwiches']],
+  chicken: ['fast_food', ['chicken'], ['chicken']],
+  donuts: ['fast_food', ['donut'], ['breakfast', 'dessert']],
+  coffee: ['cafe', ['coffee_shop'], ['coffee']],
+  bakery: ['dessert', ['bakery'], ['dessert']],
+  dessert: ['dessert', ['dessert'], ['dessert']],
+  'ice cream': ['dessert', ['ice_cream'], ['dessert']],
+  'frozen yogurt': ['dessert', ['frozen_yogurt'], ['dessert']],
+  smoothies: ['dessert', ['juice'], ['dessert']],
+  brewery: ['pub', ['brewery'], ['bar']],
+  'kombucha taproom': ['pub', ['kombucha'], ['bar']],
+};
 
 /** Runs the checks a few at a time. */
 async function checkAll(key: string, spots: Spot[]) {
@@ -153,8 +226,79 @@ Deno.serve(async (req) => {
   const key = Deno.env.get('GOOGLE_PLACES_API_KEY');
   if (!key) return json({ error: 'No GOOGLE_PLACES_API_KEY secret yet' }, 400);
 
-  const body = (await req.json().catch(() => ({}))) as { offset?: number; limit?: number; place_ids?: string[]; spots?: Spot[] };
+  const body = (await req.json().catch(() => ({}))) as {
+    offset?: number;
+    limit?: number;
+    place_ids?: string[];
+    spots?: Spot[];
+    watchlist?: { offset?: number; verdicts?: string[] };
+    add_watch?: string[];
+  };
   const limit = Math.min(Math.max(body.limit ?? 100, 1), 150);
+
+  // The restaurant watch list: check a page of it and save what Google says.
+  if (body.watchlist) {
+    const verdicts = body.watchlist.verdicts ?? ['unsure', 'closed'];
+    const all = (await getWatchlist()).filter((w) => verdicts.includes(w.verdict));
+    const off = Math.max(body.watchlist.offset ?? 0, 0);
+    const page = all.slice(off, off + limit);
+    const results = await checkAll(
+      key,
+      page.map((w) => ({ key: w.overture_id, name: w.name, address: watchAddress(w), lat: w.lat, lng: w.lng })),
+    );
+    const verdictOf = new Map(page.map((w) => [w.overture_id, w.verdict]));
+    const rows = results
+      .filter((r) => r.match !== 'error')
+      .map((r) => ({
+        overture_id: r.key,
+        name: r.name,
+        verdict: verdictOf.get(r.key),
+        google_place_id: r.google_place_id,
+        business_status: r.business_status,
+        match: r.match,
+        distance_m: r.distance_m,
+        checked_at: new Date().toISOString(),
+      }));
+    if (rows.length) {
+      const { error: saveErr } = await adminClient().from('place_watch_checks').upsert(rows);
+      if (saveErr) return json({ error: saveErr.message }, 500);
+    }
+    const counts: Record<string, number> = {};
+    for (const r of results) {
+      const k = `${verdictOf.get(r.key)}: ${r.match === 'matched' ? (r.business_status ?? 'UNKNOWN') : r.match}`;
+      counts[k] = (counts[k] ?? 0) + 1;
+    }
+    const done = off + page.length;
+    return json({ checked: results.length, total: all.length, next_offset: done < all.length ? done : null, counts });
+  }
+
+  // Add chosen watch-list spots (ones Google showed open) to the app.
+  if (body.add_watch) {
+    const ids = new Set(body.add_watch);
+    const db = adminClient();
+    const out: Record<string, string[]> = {};
+    for (const w of (await getWatchlist()).filter((x) => ids.has(x.overture_id))) {
+      const c = CUISINE[(w.cuisine ?? '').toLowerCase()];
+      let res = 'skipped: unknown food type';
+      if (c) {
+        const { data, error: addErr } = await db.rpc('add_watchlist_place', {
+          p_overture_id: w.overture_id,
+          p_name: w.name,
+          p_kind: c[0],
+          p_cuisine: c[1],
+          p_categories: c[2],
+          p_address: watchAddress(w),
+          p_lat: w.lat,
+          p_lng: w.lng,
+          p_website: w.website,
+          p_phone: w.phone,
+        });
+        res = addErr ? `error: ${addErr.message}` : String(data);
+      }
+      (out[res] ??= []).push(w.name);
+    }
+    return json(out);
+  }
 
   // Spots not in the app: check and return, save nothing.
   if (body.spots) {
