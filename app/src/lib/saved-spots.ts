@@ -47,6 +47,8 @@ export type MyReview = {
   price: number | null;
   /** YYYY-MM-DD, when you went (if you said). */
   visited_on: string | null;
+  /** You went "a while ago" (no day). */
+  visited_while_ago?: boolean;
   created_at: string;
   hidden: boolean;
 };

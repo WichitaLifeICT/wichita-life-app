@@ -34,8 +34,9 @@ export function ratingText(rating: number | null, count: number) {
 
 const posted = (iso: string) =>
   new Date(iso).toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', year: 'numeric' });
-/** "Went Sat, Dec 27", or when it was posted if they didn't say. */
-const when = (r: Pick<Review, 'visited_on' | 'created_at'>) => (r.visited_on ? `Went ${dayLabel(r.visited_on, { weekday: true })}` : posted(r.created_at));
+/** "Went Sat, Dec 27", "Went a while ago", or when it was posted if they didn't say. */
+const when = (r: Pick<Review, 'visited_on' | 'visited_while_ago' | 'created_at'>) =>
+  r.visited_on ? `Went ${dayLabel(r.visited_on, { weekday: true })}` : r.visited_while_ago ? 'Went a while ago' : posted(r.created_at);
 
 /**
  * Members' reviews of a place to eat or drink: the star average, the dishes people recommend most, your own
@@ -198,6 +199,9 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
     return { today: t, yesterday: shiftDay(t, -1) };
   });
   const [visited, setVisited] = useState<string | null>(mine ? mine.visited_on : today);
+  const [whileAgo, setWhileAgo] = useState(!!mine?.visited_while_ago);
+  /** A day they went (or none, for "Rather not say"); either way it's not "a while ago". */
+  const pickDay = (d: string | null) => (setVisited(d), setWhileAgo(false));
   const [picking, setPicking] = useState(false);
   const [month, setMonth] = useState(monthOf(mine?.visited_on ?? today));
   const [price, setPrice] = useState<number | null>(mine?.price ?? null);
@@ -210,8 +214,17 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
     setBusy(true);
     setError(undefined);
     try {
-      await saveReview(b.id, session.user.id, { rating, body, dish, visited_on: visited, price });
-      track('review_saved', { slug: b.slug, rating, dish: !!dish.trim(), words: !!body.trim(), edit: !!mine, dated: !!visited, price: !!price });
+      await saveReview(b.id, session.user.id, { rating, body, dish, visited_on: whileAgo ? null : visited, visited_while_ago: whileAgo, price });
+      track('review_saved', {
+        slug: b.slug,
+        rating,
+        dish: !!dish.trim(),
+        words: !!body.trim(),
+        edit: !!mine,
+        dated: !whileAgo && !!visited,
+        while_ago: whileAgo,
+        price: !!price,
+      });
       onDone(true);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'That didn’t save. Try again.');
@@ -240,24 +253,25 @@ function ReviewForm({ b, mine, onDone }: { b: DirBusiness; mine?: Review; onDone
       <View style={{ gap: Spacing.one }}>
         <T variant="label">When did you go?</T>
         <ChipRow>
-          <Chip label="Today" active={visited === today} onPress={() => (setVisited(today), setPicking(false))} />
-          <Chip label="Yesterday" active={visited === yesterday} onPress={() => (setVisited(yesterday), setPicking(false))} />
+          <Chip label="Today" active={!whileAgo && visited === today} onPress={() => (pickDay(today), setPicking(false))} />
+          <Chip label="Yesterday" active={!whileAgo && visited === yesterday} onPress={() => (pickDay(yesterday), setPicking(false))} />
           <Chip
-            label={visited && visited !== today && visited !== yesterday ? dayLabel(visited, { weekday: true }) : 'Pick a day'}
-            active={picking || (!!visited && visited !== today && visited !== yesterday)}
+            label={!whileAgo && visited && visited !== today && visited !== yesterday ? dayLabel(visited, { weekday: true }) : 'Pick a day'}
+            active={picking || (!whileAgo && !!visited && visited !== today && visited !== yesterday)}
             onPress={() => setPicking((p) => !p)}
           />
-          <Chip label="Rather not say" active={!visited} onPress={() => (setVisited(null), setPicking(false))} />
+          <Chip label="A while ago" active={whileAgo} onPress={() => (setVisited(null), setWhileAgo(true), setPicking(false))} />
+          <Chip label="Rather not say" active={!whileAgo && !visited} onPress={() => (pickDay(null), setPicking(false))} />
         </ChipRow>
         {picking ? (
           <MonthCalendar
             month={month}
             onMonth={setMonth}
-            selected={visited}
+            selected={whileAgo ? null : visited}
             maxDay={today}
             minMonth={addMonths(monthOf(today), -36)}
             onSelect={(d) => {
-              setVisited(d);
+              pickDay(d);
               setPicking(false);
             }}
           />

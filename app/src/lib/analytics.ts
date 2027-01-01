@@ -214,7 +214,7 @@ export type AnalyticsEvents = {
   /** "Get featured" / "Claim it" on the bar at the bottom of directory pages. */
   directory_get_featured: { from: string };
   /** Posted or changed a review of a place to eat or drink (no text sent here). */
-  review_saved: { slug: string; rating: number; dish: boolean; words: boolean; edit: boolean; dated: boolean; price: boolean };
+  review_saved: { slug: string; rating: number; dish: boolean; words: boolean; edit: boolean; dated: boolean; while_ago: boolean; price: boolean };
   /** Opened Your spots (To try list and review history). */
   my_spots_opened: { from: string };
   my_spots_tab: { tab: 'to_try' | 'saved' | 'been' };

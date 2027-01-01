@@ -20,6 +20,9 @@ import { useWebTitle } from '@/lib/web-title';
 type Tab = 'to_try' | 'saved' | 'been';
 const TABS: Tab[] = ['to_try', 'saved', 'been'];
 
+/** The group for visits with no day ("a while ago"), shown last on Been there. */
+const WHILE_AGO = 'while-ago';
+
 /** The day a review counts for: when they went, or else when they posted it. */
 const reviewDay = (r: MyReview) => r.visited_on ?? todayCentral(new Date(r.created_at));
 
@@ -57,13 +60,15 @@ export default function MySpotsScreen() {
   const shown = reviews.filter(
     (r) => !words || [r.name, r.dish, r.body, r.category, r.neighborhood].some((t) => t?.toLowerCase().includes(words)),
   );
-  // Grouped by day, newest first (reviews already arrive newest visit first).
+  // Grouped by day, newest first (reviews already arrive newest visit first); "a while ago" visits together at the end.
   const groups: { day: string; items: MyReview[] }[] = [];
-  for (const r of shown) {
+  for (const r of shown.filter((x) => !x.visited_while_ago)) {
     const d = reviewDay(r);
     if (groups.at(-1)?.day === d) groups.at(-1)!.items.push(r);
     else groups.push({ day: d, items: [r] });
   }
+  const longAgo = shown.filter((x) => x.visited_while_ago);
+  if (longAgo.length) groups.push({ day: WHILE_AGO, items: longAgo });
   const average = reviews.length ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length : 0;
   const back = () => (router.canGoBack() ? router.back() : router.replace('/explore'));
 
@@ -159,7 +164,7 @@ export default function MySpotsScreen() {
                     />
                     {groups.map((g) => (
                       <View key={g.day} style={{ gap: Spacing.two }}>
-                        <T variant="label">🕓 {dayLabel(g.day, { weekday: true })}</T>
+                        <T variant="label">🕓 {g.day === WHILE_AGO ? 'A while ago' : dayLabel(g.day, { weekday: true })}</T>
                         {g.items.map((r) => (
                           <ReviewHistoryCard key={r.id} r={r} />
                         ))}

@@ -86,6 +86,8 @@ export type Review = {
   created_at: string;
   /** YYYY-MM-DD, when they went (if they said). */
   visited_on: string | null;
+  /** They went "a while ago" (no day). */
+  visited_while_ago?: boolean;
   price: number | null;
   name: string;
   mine: boolean;
@@ -201,12 +203,15 @@ export async function getBusiness(slug: string): Promise<DirBusiness | { redirec
 export async function saveReview(
   placeId: string,
   userId: string,
-  r: { rating: number; body: string; dish: string; visited_on: string | null; price: number | null },
+  r: { rating: number; body: string; dish: string; visited_on: string | null; visited_while_ago: boolean; price: number | null },
 ) {
   const { error } = await db()
     .from('place_reviews')
     .upsert(
-      { place_id: placeId, user_id: userId, rating: r.rating, body: r.body, dish: r.dish, visited_on: r.visited_on, price: r.price },
+      { place_id: placeId, user_id: userId, rating: r.rating, body: r.body, dish: r.dish, visited_on: r.visited_on,
+        visited_while_ago: r.visited_while_ago,
+        price: r.price,
+      },
       { onConflict: 'place_id,user_id' },
     );
   if (error) throw error;

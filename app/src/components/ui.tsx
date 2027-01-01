@@ -58,7 +58,15 @@ export function T({
     cardTitle: { fontFamily: Fonts.display, fontSize: 15, lineHeight: 20, color: theme.heading },
     script: { fontFamily: Fonts.script, fontSize: 34, lineHeight: 38, color: theme.script },
   };
-  return <Text {...rest} style={[styles[variant], color ? { color } : null, style]} />;
+  // A bigger size set without its own line height (an emoji used as an icon, say) gets room to match, so iPhone
+  // doesn't clip the top of it.
+  const own = StyleSheet.flatten(style) as TextStyle | undefined;
+  const base = styles[variant];
+  const roomy =
+    own?.fontSize && own.lineHeight == null && base.lineHeight != null && own.fontSize * 1.2 > base.lineHeight
+      ? { lineHeight: Math.ceil(own.fontSize * 1.3) }
+      : null;
+  return <Text {...rest} style={[base, color ? { color } : null, style, roomy]} />;
 }
 
 /** Scrollable screen body with a content width cap and pull-to-refresh. */

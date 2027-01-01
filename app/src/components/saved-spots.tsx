@@ -10,6 +10,7 @@ import { useTrack } from '@/lib/analytics';
 import { useAuth, useRequireSignIn } from '@/lib/auth';
 import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
+import { useFolds } from '@/lib/folds';
 import {
   getSavedSpots,
   isSpotSaved,
@@ -169,20 +170,31 @@ export function SavedSpotsList({ empty, from, list = 'to_try' }: { empty?: strin
   const { refresh } = q;
   useEffect(() => onSavedSpotsChanged(refresh), [refresh]);
 
+  // Tapping the title folds the list away; it stays folded on this device (on every screen that shows it).
+  const folds = useFolds('spots');
+  const open = folds.isOpen(list);
+
   const spots = (q.data ?? []).filter((s) => s.list === list);
   if (!userId || (!spots.length && !empty)) return null;
   const shown = spots.slice(0, FIRST);
+  const title = list === 'saved' ? '✓ Saved businesses' : '✓ Your To try list';
   return (
     <View style={{ gap: Spacing.two }}>
       <SectionHeader
-        title={list === 'saved' ? '✓ Saved businesses' : '✓ Your To try list'}
+        title={!open && spots.length ? `${title} (${spots.length})` : title}
+        open={open}
+        onToggle={() => folds.toggle(list)}
         action={spots.length > FIRST ? `See all ${spots.length}` : 'Your spots'}
         onAction={() => router.push({ pathname: '/my-spots', params: { from, tab: list } })}
       />
-      {spots.length ? null : <T variant="small">{empty}</T>}
-      {shown.map((s) => (
-        <SpotCard key={s.id} spot={s} />
-      ))}
+      {open ? (
+        <>
+          {spots.length ? null : <T variant="small">{empty}</T>}
+          {shown.map((s) => (
+            <SpotCard key={s.id} spot={s} />
+          ))}
+        </>
+      ) : null}
     </View>
   );
 }

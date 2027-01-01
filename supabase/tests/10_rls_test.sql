@@ -2796,6 +2796,12 @@ do $$ declare b jsonb; begin
     update public.place_reviews set visited_on = current_date + 5 where user_id = auth.uid();
     raise exception 'review dated in the future';
   exception when check_violation then null; end;
+  -- "A while ago" clears the day; picking a day again is fine.
+  update public.place_reviews set visited_while_ago = true where user_id = auth.uid();
+  if (select visited_on from public.place_reviews where user_id = auth.uid()) is not null
+    or not (public.my_spots()->'reviews'->0->>'visited_while_ago')::boolean
+    then raise exception '"a while ago" kept a day or was lost'; end if;
+  update public.place_reviews set visited_while_ago = false, visited_on = current_date - 3 where user_id = auth.uid();
   b := public.my_spots();
   if jsonb_array_length(b->'reviews') <> 1 or (b->'reviews'->0->>'price')::int <> 2
     or (b->'reviews'->0->>'visited_on')::date <> current_date - 3 or b->'reviews'->0->>'slug' is null

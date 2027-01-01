@@ -134,42 +134,22 @@ export default function ExploreScreen() {
         {/* The business directory first: search, its main categories, Browse all. */}
         {directory.data?.open ? <DirectoryHero userId={userId} /> : null}
 
-        {/* Restaurants and Your spots side by side, easy to find (testers looked for both and couldn't find them). */}
+        {/* Your spots and the map side by side (Restaurants is a button in the directory card above). */}
         <View style={styles.quickRow}>
-          {directory.data?.open ? (
-            <PressableCard
-              accessibilityRole="button"
-              onPress={() => {
-                track('directory_opened_from', { from: 'explore_restaurants' });
-                router.push({ pathname: '/directory/category/[slug]', params: { slug: 'restaurants' } });
-              }}
-              style={styles.quickCard}>
-              <T style={{ fontSize: 26 }}>🍽️</T>
-              <T variant="cardTitle">Restaurants ›</T>
-              <T variant="small">Ratings, reviews and top dishes</T>
-            </PressableCard>
-          ) : null}
           <PressableCard
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/my-spots', params: { from: 'explore' } })}
             style={styles.quickCard}>
             <T style={{ fontSize: 26 }}>⭐</T>
             <T variant="cardTitle">Your spots ›</T>
-            <T variant="small">
-              {directory.data?.open ? 'Your To try list, where you’ve been, your ratings and dishes' : 'Your To try list and saved places'}
-            </T>
+            <T variant="small">Your To try list, where you’ve been, your ratings and dishes</T>
+          </PressableCard>
+          <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.quickCard}>
+            <T style={{ fontSize: 26 }}>🗺️</T>
+            <T variant="cardTitle">What’s near me ›</T>
+            <T variant="small">Today’s events, happy hours, food and things to do, on a map</T>
           </PressableCard>
         </View>
-
-        {/* The map: what's on near you. */}
-        <PressableCard accessibilityRole="button" onPress={() => router.push('/near-me')} style={styles.mapCard}>
-          <T style={{ fontSize: 30 }}>🗺️</T>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T variant="cardTitle">What’s near me</T>
-            <T variant="small">Today’s events, happy hours, places to eat and things to do, on a map.</T>
-          </View>
-          <T variant="cardTitle">›</T>
-        </PressableCard>
 
         {/* This week's vote and the last few results, folded away with one tap (remembered on this device). */}
         {polls.data?.current || polls.data?.past.length ? (
@@ -408,7 +388,6 @@ export default function ExploreScreen() {
 }
 
 const styles = StyleSheet.create({
-  mapCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   quickRow: { flexDirection: 'row', gap: Spacing.three - 4 },
   quickCard: { flex: 1, gap: 2 },
   guideRow: { gap: Spacing.three - 4, paddingRight: Spacing.three, paddingBottom: Spacing.one },
