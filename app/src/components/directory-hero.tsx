@@ -14,6 +14,7 @@ const PICKS = [
   'coffee-shops',
   'bars-breweries',
   'bakeries-desserts',
+  'food-trucks',
   'boutiques-clothing',
   'salons-barbershops',
   'auto-repair',

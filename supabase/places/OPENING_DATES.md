@@ -1,0 +1,401 @@
+# Opening dates: sources and leads
+
+Opening dates (places.opened_on) drive the "Open since" line on business pages and the anniversary list. A date goes in only when two independent sources agree (the Wichita Life newsletter counts as one). Chain branches don't get the chain's founding year.
+
+## Loaded Jan 1, 2027 (52)
+
+From the newsletter archive (Jan 2025 to Dec 2026) and local news, each checked against a second source.
+
+- **Al's Old and New Books** (`als-old-and-new-books`): 1957. Helen Woodward acquired and renamed the store in 1957 (older predecessor shop); listings agree
+- **Aroma Coffeehouse** (`aroma-coffeehouse`): 2022-06. Jun 29, 2026 issue: 4 years || Shop's Yelp description: opened June 13, 2022 (KSN says 2023)
+- **Artichoke Sandwichbar** (`artichoke-sandwichbar`): 1984. Jan 23, 2025 issue: 41st anniversary bash || Restaurant website: opened 1984
+- **Bagatelle Bakery** (`bagatelle-bakery`): 1983. Features and listings agree: family bakery since 1983
+- **Blazin Halal Food** (`blazin-halal-food`): 2025-11. Nov 24, 2025 issue: now open at 602 N West; grand opening 12/1 || KMUW Nov 28, 2025: took over the building in late November (grand opening date reported incons
+- **Bliss Climbing and Fitness** (`bliss-climbing-and-fitness`): 2015-11-27. Nov 25, 2026 issue: opened Black Friday 2015 || Gym's event page: opened Black Friday 2015
+- **Central Standard Brewing** (`central-standard-brewing`): 2015-08. Aug 22, 2025 issue: 10 years this Saturday || The Sunflower: opened August 2015
+- **Chilaquiles Tacos & More** (`chilaquiles-tacos-and-more`): 2026-06. Jun 26, 2026 issue: now open at 612 E Douglas || Wichita Eagle via Yahoo Jun 16, 2026: just opened
+- **Cholita's** (`cholitas`): 1986. Aug 31, 2026 issue: 40 years || Directory listings: founded 1986, about 40 years
+- **Connie's Mexico Cafe** (`connies-mexico-cafe`): 1963-04. KFDI, May 2023: doors opened April 1963; Kansas Historical Society and Chamber profile agree
+- **Credit Union of America** (`credit-union-of-america`): 1935. Own history and American Banker: chartered 1935 as Wichita Teachers CU
+- **Eric Fisher Salon** (`eric-fisher-salon`): 1987. Chamber and trade profiles: opened 1987
+- **Exploration Place - Science and Discovery Center** (`exploration-place-science-and-discovery-center`): 2000-04-01. Encyclopedia: April 1, 2000; other sources agree on April 2000
+- **GraceMed** (`gracemed`): 1979. GraceMed history page and others: founded 1979
+- **Green Acres Market** (`green-acres-market`): 1994. Trade press: founded 1994 at Bradley Fair; one source says 1993
+- **Hillside Nursery** (`hillside-nursery`): 1925. Jun 2, 2025 issue: 100 years in business || Nursery website: established 1925 (Eagle notes it may be 1926)
+- **Himalayan Sherpa Indian & Nepali Cuisine** (`himalayan-sherpa-indian-and-nepali-cuisine`): 2026-06. Jun 12, 2026 issue: now open at 2706 N Amidon || Wichita Business Journal Jun 2, 2026: opening that month
+- **Hopping Gnome Brewing** (`hopping-gnome-brewing`): 2015-05. Apr 28, 2025 issue: 10th anniversary in May || SBA success story and KWCH (May 2026): opened May 2015
+- **Intrust Bank** (`intrust-bank`): 1876-11-01. Founded Nov 1, 1876 as First National Bank in Wichita; most sources agree on 1876
+- **Kansas African American Museum** (`kansas-african-american-museum`): 1998. Museum's site and Clio: founded 1998
+- **Kansas Sports Hall of Fame** (`kansas-sports-hall-of-fame`): 1961. Own site, Wikipedia and Journal-World: established 1961
+- **Kobe Steak House of Japan** (`kobe-steak-house-of-japan`): 1980. Several directory listings: Japanese steakhouse since 1980
+- **La Galette Cafe** (`la-galette-cafe`): 1986-05. Listing and local feature: French bakery founded May 1986
+- **Mark Arts** (`mark-arts`): 1920. Visit Wichita: founded 1920 as Wichita Art Association
+- **Mena's Donut House** (`menas-donut-house`): 2025-04-01. Apr 4, 2025 issue: now open || Wanderlog review and local coverage: opened April 1, 2025
+- **Meritrust Credit Union** (`meritrust-credit-union`): 1935. Own history and NCUA directory: chartered 1935 for Stearman employees
+- **Midwest Roofing Services** (`midwest-roofing-services`): 1955. GAF contractor profile and company text: in business since 1955
+- **MMTH Clubhouse** (`mmth-clubhouse`): 2026-08-07. Aug 7, 2026 issue: grand opening today on Webb Rd || KWCH Aug 6, 2026: opens Friday (Aug 7)
+- **Morgan's Steakhouse** (`morgans-steakhouse`): 2025-12. Dec 5, 2025 issue: now open in Derby || Derby Informer: ribbon cutting Dec 3, 2025 after soft opening
+- **Mort's Cigar Bar** (`morts-cigar-bar`): 1996-06. Jun 11, 2026 issue: 30th anniversary party || Wichita Eagle via AOL (Jun 2026): turned 30; founded 1996
+- **NuWay Crumbly Burgers** (`nuway-crumbly-burgers`): 1930-07-04. Visit Wichita: opened July 4, 1930 at 1416 W Douglas; Wikipedia agrees on 1930
+- **Orpheum Theatre** (`orpheum-theatre`): 1922-09-04. Sep 3, 2026 issue: 104th anniversary || Wikipedia: opened Sept 4, 1922
+- **Planet Hair** (`planet-hair`): 1992-11. Nov 10, 2025 issue: celebrating 33 years (a Nov 24 issue says 23) || Salon's story page: opened November 1992 (newsletter's '23 years' on Nov 24, 2025 is wrong;
+- **Play & Party Co.** (`play-and-party-co`): 2025-06. Jun 6, 2025 issue: now open at 8981 W Central || KMUW Feb 27, 2026: opened last June
+- **Purpose and Pour Energy & Nutrition** (`purpose-and-pour-energy-and-nutrition`): 2026-08. Aug 10, 2026 issue: now open in Haysville || Wichita Eagle via Yahoo Aug 9, 2026: opened recently
+- **Rajadhani Indian Cuisine** (`rajadhani-indian-cuisine`): 2026-01. Jan 5, 2026 issue: now open || The Sunflower: opened early January 2026 at Braeburn Square
+- **Reflection Ridge Golf Club** (`reflection-ridge-golf-club`): 1989-06. Golf listings: course opened for play June 1989
+- **Riverside Bohemian** (`riverside-bohemian`): 2025-09. Oct 17, 2025 issue: opened in September || Wichita Eagle via Yahoo (Aug 2025): grand opening set for Sept 19
+- **Savute's Italian Ristorante** (`savutes-italian-ristorante`): 1944. Eagle (reposted) and listings: Savute's open since 1944
+- **Skyward Credit Union** (`skyward-credit-union`): 1941-07-16. Nov 23, 2026 issue: 85 years || Credit union page: chartered 1941; directory gives July 16, 1941
+- **Southwest National Bank** (`southwest-national-bank`): 1915. Bank directories: founded January 1915
+- **Spears Restaurant** (`spears-restaurant`): 1956. Several features: Spear's in Wichita since 1956
+- **Sungrano** (`sungrano`): 2021-07. WSU News, Jul 29 2021: Social Tap and Sungrano now open at Braeburn Square
+- **The Pinnacle Pizza Company** (`the-pinnacle-pizza-company`): 2026-03-04. Mar 9, 2026 issue: now open at 832 N Webb || Preview gave Wed Mar 4, 2026; KMUW Mar 6 confirmed it opened that week
+- **Tillie's Flower Shop** (`tillies-flower-shop`): 1876. Dec 1, 2025 issue: 150 years || Wichita Business Journal / KAKE: founded 1876
+- **Ty's Diner** (`tys-diner`): 1953. Features and listings agree: Ty's Diner since 1953
+- **Wichita - Sedgwick County Historical Museum** (`wichita-sedgwick-county-historical-museum`): 1939. Museum history and Wikipedia: established 1939
+- **Wichita Art Museum** (`wichita-art-museum`): 1935-09-22. Sep 25, 2025 issue: 90th birthday || Museum site: opened Sept 22, 1935
+- **Wichita Brewing Company** (`wichita-brewing-company`): 2011. Jul 31, 2026 issue: 15 years on 8/1 || Brewery about page and others: opened 2011 (summer); no source gives Aug 1
+- **Wichita Collegiate School** (`wichita-collegiate-school`): 1963. Encyclopedia and Malone Foundation: founded 1963
+- **Wichita Ice Center** (`wichita-ice-center`): 1996. Oct 1, 2026 issue: 30th birthday bash || Rink's own post: 30th birthday bash, Oct 2026 (year 1996 implied by the count)
+- **Willowbend Golf Club** (`willowbend-golf-club`): 1987. Golf listings: Morrish/Weiskopf course opened 1987
+
+## Left out: one source only (check before using)
+
+- `6s-steakhouse`: 2018 (news). Eagle: open since 2018 https://aol.com/two-wichita-fine-dining-restaurants-205655198.html
+- `argentinas-empanadas`: 2024-12 (news). KMUW, Dec 27, 2024: first brick-and-mortar opened earlier that month https://www.kmuw.org/podcast/dining-with-denise/2024-12-27/they-both-started-off-as-food-trucks-now-both-have-brick-and-mortar-locations-in-the-wichita-area
+- `assistance-league`: 1984 (news). Chapter site: began 1984 as Assistance Guild (chartered 1987) https://chapters.assistanceleague.org/chapter/wichita/about-us
+- `auburn-hills-golf-course`: 2001-05-24 (news). City golf guide: opened for play May 24, 2001 https://www.visitwichita.com/blog/post/-guide-to-wichitas-public-golf-courses/
+- `auburn-spirits`: 2008 (news). Visit Wichita: founded 2008 https://www.visitwichita.com/listing/auburn-spirits-llc/35978/
+- `b-29-doc-hangar-education-and-visitors-center`: 2019-01-26 (news). Encyclopedia: hangar opened to public Jan 26, 2019 https://en.wikipedia.org/wiki/B-29_Doc_Hangar,_Education_and_Visitors_Center
+- `bann-thai`: 2025-04 (newsletter). Apr 28, 2025 issue: now open at 5255 N Maize Rd || No dated independent source; appears to have moved to Maize some time before Apr 2025
+- `beards-floral-design`: 2009 (news). MapQuest listing: established 2009 https://startpage.mapquest.com/us/kansas/beards-floral-design-304457233
+- `bella-vita-bistro`: 2004 (news). Eagle roundup: first opened 2004 by Schane Gross, later moved https://www.aol.com/articles/memoriam-restaurants-wichita-loved-then-110900910.html
+- `bicycle-x-change`: 1973 (news). Listings/shop profile: since 1973 https://reviews.birdeye.com/bicycle-x-change-shops-810368576?page=12
+- `bills-charcoal-grill`: 1987 (news). Profile page: open since 1987 https://www.novacircle.com/spots/north-america/united-states/kansas/wichita/wichita-ks/bills-charcoal-grill-71c63f
+- `bionic-burger`: 1977 (news). Own history page: first Bionic Burger opened in Wichita 1977 https://bionic-burger.getbento.com/history
+- `blue-fin-sake-bar-and-sushi`: 2017 (news). Directory: operating since 2017 https://threebestrated.com/sushi-in-wichita-ks
+- `brady-nursery`: 1952 (news). Listing: founded 1952 by Joe and Catherine Brady https://local.aarp.org/place/brady-nursery-wichita-ks.html
+- `burnells-fine-jewelry-and-design`: 2000 (news). Jewelers of America: established 2000 https://www.jewelers.org/buying-jewelry/shop-with-a-member-jeweler/find-a-jeweler/burnells-fine-jewelry-design-0003105
+- `calico-creek-tattoo-co`: 2025-11 (newsletter). Nov 12, 2026 issue: one year || No dated source found
+- `carlos-okellys`: 1981 (news). Directory listings: serving since 1981 https://startpage.mapquest.com/us/kansas/carlos-okellys-mexican-cafe-8333694
+- `cheris-bakery`: 2002 (news). Visit Wichita listing: founded 2002 by Cheri Kovacic https://www.visitwichita.com/listing/cheris-bakery/25855/
+- `colmex-meat-market`: 2025-10 (newsletter). Oct 17, 2025 issue: now open at 2920 W Central || No dated source found
+- `crestview-country-club`: 1921 (news). Club's About page: founded 1921 https://crestviewcountryclub.com/about-us
+- `da-chicken-shak-and-more`: 2018 (news). Eagle: business started 2018 at 2428 W 13th https://www.aol.com/wichita-chicken-restaurant-closed-owner-162057376.html
+- `da-chicken-shak-and-more-south-wichita`: 2019-01 (news). Eagle: 31st St South location originally opened Jan 2019 https://www.aol.com/wichita-chicken-restaurant-closed-owner-162057376.html
+- `davis-moore-auto-group`: 1955 (news). Own site: serving Kansas drivers since 1955 https://www.davis-moore.com/aboutus.aspx
+- `deanos-grill-and-tapworks`: 2013 (news). Listing: original Deano's has operated at 21st and Webb since 2013 https://www.visitwichita.com/listing/deanos-grill-%26-tapworks/29896/
+- `donut-palace`: 2021 (news). Listing: opened 2021 in former Sonic on N Broadway (one source) https://nearbydonuts.com/us/kansas/wichita/the-donut-palace
+- `eight-day-books`: 1988 (news). Encyclopedia entry: first opened in Wichita 1988 https://wikipedia.com/wiki/Eighth_Day_Books
+- `elektrik-chair-tattoo`: 2002 (news). Directories: since 2002 (one gives 2008) https://tatscout.com/shops/elektrik-chair-tattoo-wichita
+- `farha-roofing`: 1978 (news). Angi profile: parent company founded 1978 https://angi.com/companylist/us/ks/wichita/farha-roofing-reviews-7375227.htm
+- `fat-ernies-family-dining`: 2000 (news). Eagle: Ernie Fincher opened it in 2000 https://news.yahoo.com/favorite-south-wichita-diner-closed-210327157.html
+- `fidelity-bank`: 1905 (news). Own history page: forerunner opened in Wichita 1905 https://www.fidelitybank.com/resources/about-fidelity/history/
+- `flint-hills-national-golf-club`: 1997 (news). Golf directory: year opened 1997 (Andover) https://golflink.com/golf-courses/ks/wichita
+- `frost`: 2020-12 (news). Dessert guide: Frost opened December 2020 https://www.visitwichita.com/blog/post/sweet-in-wichita/
+- `genesis-health-clubs`: 1986 (news). Own history: first club opened in Wichita 1986 https://www.genesishealthclubs.com/history.html
+- `georges-french-bistro`: 2015 (news). Restaurant profiles: Georges opened 2015 in the former Bella Luna space https://www.opentable.com/r/georges-french-bistro-wichita
+- `halstead-bank`: 1882 (news). Bank directory: established March 1882 https://www.bankbranchlocator.com/the-halstead-bank-history.html
+- `haven-restaurant-and-lounge`: 2025-09 (news). Community Voice/local newsletter, late Sep 2025: newly opened at 315 N Mead https://www.communityvoiceks.com/2025/10/10/haven-restaurant-lounge-old-town-wichita/
+- `home-bank-and-trust`: 1904 (news). Bank directory: founded Aug 1904 in Eureka https://www.bankbranchlocator.com/home-bank-and-trust-company-history.html
+- `homegrown`: 2017 (news). KC Star: Jon Rolph opened HomeGrown in Wichita in 2017 https://www.aol.com/brunch-want-savory-sweet-growing-103000999.html
+- `hot-asana-yoga-studio`: 2014 (news). Directory: since 2014 https://www.poyst.com/business/hot-asana-yoga-studio-west-wichita
+- `jury-eye-care`: 1988 (news). Listing description: since 1988 https://mapquest.com/us/kansas/jury-eye-care-374873369
+- `k-westphal-jewelers`: 2022 (news). Andover chamber listing: Katie Westphal established it 2022 https://chamberorganizer.com/andoverchamber/mp_KWJewelers
+- `kababji-grill`: 2021 (news). The Sunflower review: opened 2021 https://thesunflower.com/77836/uncategorized/review-kababji-grill-is-a-must-try-for-middle-eastern-cuisine
+- `kansas-aviation-museum`: 1991 (news). Visit Wichita: museum in the old airport terminal since 1991 https://www.visitwichita.com/things-to-do/attractions/kansas-aviation-museum/
+- `kansas-orthopaedic-center`: 1978 (news). Business data site: founded 1978 https://www.bouncewatch.com/explore/startup/kansas-orthopaedic-center-pa
+- `kyuramen-x-tbaar`: 2024-08 (news). KMUW, Jul 2024: soft open Aug 1, grand opening Aug 5 at 314 N Rock (announced dates) https://www.kmuw.org/podcast/dining-with-denise/2024-07-12/lots-of-restaurant-news-for-both-east-and-west-wichita
+- `la-chinita-mexican-restaurant`: 1976 (news). Search listing: serving since 1976 (one source) https://startpage.mapquest.com/us/kansas/la-chinita-mexican-restaurant-downtown-8338234
+- `limitless-yoga-and-pilates-studio`: 2017 (news). Directory: since 2017 https://www.poyst.com/business/limitless-yoga-studio
+- `livingstons-cafe`: 1910 (news). Family history as repeated in features: Livingston's began 1910 (no independent record) https://www.onlyinyourstate.com/?p=3795505
+- `los-cocos-mexican-restaurant`: 2007 (news). Restaurant's delivery profile: since 2007 https://www.doordash.com/store/592841
+- `magnolia-southern-kitchen`: 2022-05 (news). Eagle: Jeremy Wade opened Magnolia at 2424 N Woodlawn in May 2022 https://www.aol.com/chef-jeremy-wade-making-big-195000619.html
+- `mokas-cafe`: 2022-02 (news). KMUW: first Wichita Mokas opened Feb 2022 near downtown library https://www.kmuw.org/podcast/dining-with-denise/2026-04-17/big-chains-coming-to-wichita
+- `moore-flowers`: 1947 (news). Listing says since 1947 (one source) https://www.giftly.com/gift-card/moore-flowers-wichita
+- `mortdecais-tavern-and-eatery`: 2021-03 (newsletter). Mar 12, 2025 issue: 4th anniversary St Patrick's || Only Wichita Life's own pages give the anniversary
+- `napoli-italian-eatery`: 2020 (news). Visit Wichita: opened 2020 https://www.visitwichita.com/blog/post/italian-restaurants-in-wichita-ks/
+- `nifty-nuthouse`: 1937 (news). Visit Wichita: Wichita tradition since 1937 (one source) https://www.visitwichita.com/blog/post/meet-wichitas-longest-operating-businesses/
+- `ninza-sushi-bar-west-wichita`: 2013 (news). Listing: west location open since 2013 https://startpage.mapquest.com/us/kansas/ninza-sushi-bar-284348508
+- `paradise-donuts`: 2014 (news). WSU blog donut guide: opened 2014 (one source) https://wichita.edu/admissions/undergraduate/blog/2023/06_02_Local_Donuts.php
+- `passage-to-india`: 1994 (news). Eagle: Wichita's first Indian restaurant, opened 1994 https://www.aol.com/wichita-restaurant-around-30-years-100200406.html
+- `pine-bay-golf-course`: 1986 (news). GolfLink: opened 1986 https://www.golflink.com/golf-courses/ks/wichita/pine-bay-golf-course
+- `poormans-auto-supply`: 1929 (news). Listing: founded 1929 as Kansas Rebabbitting, fourth-generation family https://mapquest.com/us/kansas/poorman-auto-supply-8338310
+- `powell-jewelry`: 1932 (news). Jewelers of America: established 1932 https://www.jewelers.org/buying-jewelry/shop-with-a-member-jeweler/find-a-jeweler/powell-jewelry-80306174
+- `red-sea-tattoo`: 2002 (news). Listing: serving since 2002 https://startpage.mapquest.com/us/kansas/red-sea-tattoo-8334371
+- `restaurante-usuluteco`: 2015 (news). Eagle: operating at 2265 S Seneca since 2015 https://www.aol.com/wichita-just-added-another-restaurant-170048996.html
+- `reverie-roasters`: 2013-06-10 (news). Daily Coffee News, Jun 2013: first opened June 10, 2013 https://dailycoffeenews.com/2013/06/21/in-reverie-wichita-has-new-high-end-roastery-and-coffee-bar
+- `river-city-sweet-shop`: 2010 (news). Eagle: bakery opened 2010 as Sweetly Scrumptious (later announced possible closure) https://news.yahoo.com/12-old-wichita-bakery-faced-183556609.html
+- `rolling-hills-country-club`: 1919 (news). Golf directory: founded 1919 (one source) https://privateiq.golf/clubs/kansas/wichita
+- `sara-and-tedros-ethiopian-restaurant`: 2025-12 (newsletter). Dec 5, 2025 issue: now open inside King Coal lounge || No dated source found
+- `scheels`: 2023-07-01 (news). Scheels store page: Wichita store opened July 1, 2023 https://www.scheels.com/store/wichita/038
+- `scotch-and-sirloin`: 1968 (news). Business listings say serving since 1968; Visit Wichita article says 1969, so year is uncertain https://oysterlink.com/company-profile/scotch-and-sirloin-steakhouse-llc
+- `simmons-plumbing-water-heater-repair-and-drain-cleaning`: 1978 (news). Expertise.com: serving Wichita since 1978 https://www.expertise.com/home-improvement/plumbing/kansas/wichita
+- `sunflour-cafe-and-collective`: 2022-06 (news). Eagle list of openings since 2022: opened late June (year inferred as 2022) https://www.aol.com/restaurants-wichita-added-since-calendar-093800225.html
+- `super-east-buffet`: 2025-03 (newsletter). Mar 14, 2025 issue: now open at 7607 E Douglas || No dated source found
+- `tall-grass-country-club`: 1982 (news). GolfLink: course opened 1982 https://www.golflink.com/golf-courses/ks/wichita/tallgrass-country-club
+- `terradyne-country-club`: 1988 (news). Golf listing: opened 1988 https://golftrips.com/golfcourses/terradyne-country-club
+- `the-spice-merchant`: 1980 (news). Visit Wichita: since 1980 (one source) https://www.visitwichita.com/blog/post/meet-wichitas-longest-operating-businesses/
+- `the-vault-nutrition-and-energy`: 2025-02-28 (newsletter). Feb 28, 2025 issue: grand opening 2/28-3/1 || Only the newsletter mentions the opening
+- `through-breath-yoga`: 2018 (news). Directory: since 2018 https://www.poyst.com/business/through-breath-yoga
+- `tokizo`: 2026-03 (newsletter). Mar 27, 2026 issue: now open at 5231 E Central || Only a pre-opening 'early 2026' announcement and the newsletter
+- `tokyo-japanese-cuisine`: 2015 (news). Directory listing: dates to 2015 at 446 N West St https://www.poyst.com/de/unternehmen/tokyo-japanese-cuisine
+- `ulrich-museum-of-art`: 1974 (news). Ulrich Museum: established 1974 at WSU https://ulrich.wichita.edu/?p=1004
+- `up-in-sweets`: 2025-09 (newsletter). Sep 26, 2025 issue: now open at 2726 N Amidon || No dated source found
+- `urban-air-adventure-park`: 2014 (news). Eagle: first Urban Air franchise opened in west Wichita 2014 https://www.aol.com/six-soon-come-sports-entertainment-210614244.html
+- `usa-donuts`: 2026-01 (newsletter). Jan 5, 2026 issue: now open at 1530 S Oliver || No opening date found; a 2026 preview says it was already doing business there
+- `wichita-community-theatre`: 1946 (news). Own history: reborn 1946 (roots 1927) https://www.wichitact.org/history
+- `wichita-country-club`: 1900 (news). Club history (1900-1975) and listings point to 1900; some say 1898/1901 https://soar.wichita.edu/items/f161c004-d8f1-4824-9e18-a2663c67c771
+- `wichita-furniture-and-mattress-superstore`: 1989 (news). Company history: Wichita Furniture started 1989 https://prod.bbb.org/us/ks/wichita/profile/furniture-stores/wichita-furniture-mattress-0714-6659
+- `wichita-union-stockyards`: 1887 (news). 1962 Eagle anniversary feature: company formed January 1887 https://specialcollections.wichita.edu/collections/local_history/tihen/pdf/eagle/Eag1887.pdf
+- `wizards-alley`: 1994 (news). Frontline Gaming profile: operating in Wichita since 1994 https://frontlinegaming.org/?p=141305
+- `yokohama-ramen-joint`: 2016 (news). Eagle: owner opened Yokohama Ramen Joint in Delano in 2016 https://www.aol.com/restaurant-just-opened-south-wichita-184257890.html
+
+## Left out: sources disagree or a date would mislead
+
+- `pizza-shuttle`: news says Jan 2026, newsletter Feb 2, 2026.
+- `social-tap-drinkery`: we have Dec 2023; WSU News has Social Tap opening at Braeburn Square in July 2021 (maybe another location).
+- `cocoa-dolce`: we have 2019 (Bradley Fair); the company dates to 2005.
+- `old-cowtown-museum`: founded 1950, opened to the public 1952.
+- `larchers-market`: the 1922 date is the original store; the current one is a revival.
+- `mega-pines-mini-golf`: mini golf opened May 2025; the business (inflatables) started Nov 2024.
+- Chain branches skipped: nuway-burgers (7301 W Central), spangles-park-city, taco-grande, taco-tico, freddys-frozen-custard, meddys, jimmies-diner.
+
+## Newsletter slips found while checking
+
+- Historical Museum "155 years" (Jul 2025): 1870 is the city; the museum dates to 1939.
+- Planet Hair: "23 years" (Nov 24, 2025) vs "33 years" (Nov 10). 33 is right (Nov 1992).
+- Everyday Beaut "3 years" (Mar 2026): founded 2014.
+- Pho ICT called newly open (Jun 2026): opened May 4, 2024.
+- Kelly's Family Diner "now open" (Feb 2025): it moved to 1825 S Broadway (about Oct 2024); first opened Nov 15, 2017.
+- Delano's Diner "10 years" (Dec 2026): listings say April 2017.
+- Reverie Roasters July anniversary: the company says June 2013.
+- Flying Pig Improv: "10 years" (Nov 2025) vs "7 years" (Apr 2026).
+- Dorothy's Lane: "just opened" (Aug 2025) vs "turns 10" (Nov 2026).
+
+## Newsletter openings not in the directory
+
+Businesses the newsletter said opened (2025 and 2026) that don't match a listing. Not checked; some were planned openings. Leads for adding places.
+
+- Khan Lab School Wichita: 2024-01. Mar 25, 2026 issue: opened its doors in 2024
+- Left on Read: 2024-11. Jan 6, 2025 issue: opened in November
+- Jimmy's Egg (Hawthorne Court, 127th E & 21st): 2025-01. Jan 6, 2025 issue: new location now open
+- Taco Loco: 2025-01. Jan 10, 2025 issue: now open at 1302 N Broadway
+- Gyoza Bar Modern Japanese Eatery: 2025-01. Jan 10, 2025 issue: now open at 6428 E Central
+- Ziggi's Coffee (906 N Rose Hill Rd): 2025-01. Jan 10, 2025 issue: now open in Rose Hill
+- The Sweet Spot: 2025-01. Jan 10, 2025 issue: now open at 7703 E Douglas
+- A Little Leaf: 2025-01. Jan 20, 2025 issue: now open in Revolutsia
+- Manhattan Brewing Company: 2025-01. Jan 24, 2025 issue: now open at 117 N Handley
+- J.Crew Factory (1816 N Rock): 2025-01. Jan 31, 2025 issue: now open by Trader Joe's
+- Nameless Coffee Co: 2025-01. Jan 31, 2025 issue: now open at 7130 W Maple
+- Fat Boyz Soul Food: 2025-01. Jan 31, 2025 issue: now open at 1901 E 21st
+- Connekt Cafe: 2025-02. Feb 14, 2025 issue: now open at 9310 W Central
+- Cottage Crumbs: 2025-02. Feb 14, 2025 issue: now open at 8643 W Central
+- LegacyWorks Coffee Shop: 2025-02. Feb 21, 2025 issue: now open in Advanced Learning Library
+- The Wash House: 2025-02. Feb 24, 2025 issue: just opened
+- ShotSuite: 2025-02. Jan 24, 2025 issue: grand opening 2/1
+- Moroccan Cafe: 2025-03. Mar 7, 2025 issue: now open in Epic Center
+- Louis Fried Rice: 2025-03. Mar 10, 2025 issue: now open at 1710 S West St
+- Aguas Frescas Laguna: 2025-03. Mar 17, 2025 issue: food truck now open
+- As I Am Studios: 2025-03. Mar 17, 2025 issue: now open at 514 N Dodge
+- Scooped Up: 2025-03. Mar 21, 2025 issue: now open (catering cart)
+- ICT Pizza Bus: 2025-03. Mar 24, 2025 issue: now open
+- Wichita Brewing Company (Delano): 2025-03. Mar 28, 2025 issue: just opened Delano rooftop location
+- Rice House: 2025-03. Mar 31, 2025 issue: food truck now open
+- Carhartt (Bradley Fair): 2025-04. Apr 7, 2025 issue: now open
+- Abode Bar & Bistro: 2025-04. Apr 7, 2025 issue: now open at 837 N Andover Rd
+- Victory Sports Bar: 2025-04. Apr 14, 2025 issue: now open at 418 N Andover Rd
+- Smalls Sliders (1370 N Greenwich): 2025-04. Apr 18, 2025 issue: now open
+- Bloc Digital: 2025-04. Apr 18, 2025 issue: now open in Epic Center
+- Willow Roots East: 2025-04. Apr 25, 2025 issue: now open at 7732 E Central
+- BBQ Express: 2025-04. Apr 25, 2025 issue: now open at 6249 E 21st
+- Sally Sue's NY Deli: 2025-04. Apr 28, 2025 issue: food truck now open
+- Bridely Boutique: 2025-04. Apr 28, 2025 issue: now open at 3200 E Douglas
+- D1 Training (West): 2025-04. Apr 7, 2025 issue: grand opening party 4/10
+- The James & Rye: 2025-05. May 5, 2025 issue: now open at 917 E Douglas
+- PromptCare Infusion Suite: 2025-05. May 5, 2025 issue: now open
+- Park Bench Brewing Co: 2025-05. May 9, 2025 issue: now open in Augusta
+- Bloom Coffee Co: 2025-05. May 12, 2025 issue: now open at 4605 N Maize
+- Crispy Donut (El Dorado): 2025-05. May 23, 2025 issue: now open
+- Foiled: 2025-05. May 23, 2025 issue: now open at 2900 E Douglas
+- Todd's Creole Kitchen: 2025-05. May 30, 2025 issue: now open at 8641 W 13th
+- The Burnt End by Chef & Smoker: 2025-06. Jun 13, 2025 issue: now open at 1337 N Ridge
+- Swing 365: 2025-06. Jun 16, 2025 issue: now open at 12627 E Central
+- Golden Chick (1705 S Webb): 2025-06. Jun 27, 2025 issue: now open
+- Raising Cane's (350 S Ridge): 2025-06. Jun 27, 2025 issue: now open
+- N&J Mediterranean Bar & Grill (8488 W Central): 2025-06. Jun 30, 2025 issue: now open (west side)
+- Wichita BBQ Store: 2025-06. Jun 27, 2025 issue: grand opening tomorrow
+- Majesties Bar N Grill: 2025-07. Jul 11, 2025 issue: now open at 1111 E Lincoln
+- Candiles Tacos & Tequila: 2025-07. Jul 14, 2025 issue: now open in Derby
+- Sander Orthodontic Arts: 2025-07. Jul 14, 2025 issue: now open in Andover
+- Hot Berries & Crepes: 2025-07. Jul 18, 2025 issue: now open at 127 W Central, Andover
+- Eve's Drop Coffee Shop: 2025-07. Jul 18, 2025 issue: now open in Derby
+- AC Hotel by Marriott (Downtown): 2025-07. Jul 18, 2025 issue: now open at 150 S Broadway
+- Different Type of Flava: 2025-07. Jul 21, 2025 issue: now open at 4601 E 13th
+- Bready or Knot: 2025-07. Jul 25, 2025 issue: food truck now open
+- Point Nine: 2025-07. Jul 25, 2025 issue: now open in Andover
+- The Burrito Stand: 2025-07. Jul 25, 2025 issue: now open inside Little House
+- The Easy Egg (3520 N Maize): 2025-07. Jul 21, 2025 issue: soft opening today
+- Chicken Chicken (922 E 13th): 2025-08. Aug 1, 2025 issue: second location now open
+- Mai BBQ: 2025-08. Aug 1, 2025 issue: food truck now open
+- Kidlyn Couture: 2025-08. Aug 8, 2025 issue: ribbon cutting, now open
+- Thai Riffic: 2025-08. Aug 8, 2025 issue: now open in Derby
+- The Daily Deli: 2025-08. Aug 29, 2025 issue: opened as ghost kitchen
+- Waaargh Hammer Gaming: 2025-08. Aug 18, 2025 issue: now open at 8999 W Central
+- Elisabeth's Lounge: 2025-08. Aug 25, 2025 issue: now open at 6160 E 21st
+- An Eckcellent Story Bookmobile: 2025-08. Aug 15, 2025 issue: now open
+- Midwest Dance Mechanix (Andover): 2025-08. Aug 1, 2025 issue: grand opening 8/9
+- Stretch Life: 2025-08. Aug 29, 2025 issue: grand opening 8/30
+- Urban Nails: 2025-09. Sep 19, 2025 issue: now open at 4817 E Douglas
+- Prints of Darkness: 2025-09. Sep 22, 2025 issue: now open at 211 N Hillside
+- Prost: 2025-10. Oct 10, 2025 issue: now open at 134 N St Francis
+- Cofellow Coffee Parlor: 2025-10. Oct 6, 2025 issue: now open inside Vima Church
+- KPOT Korean BBQ & Hot Pot: 2025-10. Oct 6, 2025 issue: now open at 2243 N Tyler
+- Harmoniq Head Space: 2025-10. Oct 10, 2025 issue: now open at 11333 E Kellogg
+- Viva Tacos & Tequila: 2025-10. Oct 10, 2025 issue: now open at 9719 E 21st
+- Ourfolk Coffee Camper: 2025-10. Oct 10, 2025 issue: now open
+- El Alteno: 2025-10. Oct 13, 2025 issue: food truck now open
+- Broadleaf Yoga: 2025-10. Oct 13, 2025 issue: now open at 1809 E Douglas
+- Kusina Ni Cheska: 2025-10. Oct 24, 2025 issue: now open at 2516 E Central
+- Mr. Wingz: 2025-10. Oct 27, 2025 issue: now open at 3337 E Central
+- Parlor Doughnuts (7010 W 21st): 2025-10. Oct 24, 2025 issue: grand opening 10/25
+- My Pink Closet: 2025-11. Nov 7, 2025 issue: now open at 1958 S Washington
+- Bar Louie: 2025-11. Nov 7, 2025 issue: now open at 1523 S Ridge
+- Arnold Apartments: 2025-11. Nov 14, 2025 issue: now open at 333 E English
+- Wichita's Edge Sports Complex: 2025-11. Nov 17, 2025 issue: now open in Bel Aire
+- Eat At the Museum: 2025-11. Nov 21, 2025 issue: now open at Wichita Art Museum
+- Toys R Us (Towne East): 2025-11. Nov 24, 2025 issue: now open
+- Social Tap Drinkery (Andover): 2025-11. Nov 24, 2025 issue: now open at 420 S Heritage Way
+- Rooted Hair Co: 2025-11. Nov 26, 2025 issue: grand opening festivities
+- Sin City Live: 2025-11. Nov 7, 2025 issue: grand opening 11/8
+- Stone + Hill Suites: 2025-11. Nov 10, 2025 issue: grand opening 11/22
+- Smalls Sliders (3500 N Maize): 2025-11. Nov 21, 2025 issue: grand opening 11/25
+- Serendibz: 2025-12. Dec 5, 2025 issue: now open at 3700 N Woodlawn
+- Paris Baguette: 2025-12. Dec 8, 2025 issue: now open at 1320 N Tyler
+- Birria Estilo Zacatecas: 2025-12. Dec 8, 2025 issue: now open at 2119 W 21st
+- Chipotle (520 E Cloud, Andover): 2025-12. Dec 12, 2025 issue: now open
+- Davito's Kitchen & Bakery: 2025-12. Dec 12, 2025 issue: now open at 2131 S Broadway
+- Freddy's (646 E Cloud, Andover): 2025-12. Dec 12, 2025 issue: now open
+- Culver's (2925 S Rock, Derby): 2025-12. Dec 15, 2025 issue: now open
+- Signature Solutions: 2025-12. Dec 15, 2025 issue: now open
+- The Big Biscuit (2330 N Maize): 2025-12. Dec 15, 2025 issue: now open
+- SK Donuts (5255 N Maize): 2025-12. Dec 19, 2025 issue: now open
+- AuraLuxe Nails & Spa: 2025-12. Dec 19, 2025 issue: now open at 311 S Greenwich
+- Emler Swim School (Bradley Fair): 2025-12. Dec 19, 2025 issue: now open
+- Fidelity Bank (Bradley Fair): 2025-12. Dec 19, 2025 issue: now open
+- Planet Mofongo: 2025-12. Dec 22, 2025 issue: food trailer now open
+- Jersey Mike's Subs (Maple & Ridge): 2025-12. Nov 14, 2025 issue: grand opening 12/3
+- Bella Bonita Designs: 2025-12. Dec 1, 2025 issue: grand opening 12/6
+- Newk's Eatery (Waterfront): 2025-12. Nov 17, 2025 issue: grand opening 12/8
+- Newt's Eatery: 2025-12. Nov 14, 2025 issue: grand opening 12/8
+- Lvl 1 Nightclub & Lounge: 2025-12. Dec 12, 2025 issue: grand opening 12/13
+- Gilley's Casino: 2025-12. Oct 20, 2025 issue: grand opening 12/15
+- Uno Mas Cantina: 2026-01. Jan 5, 2026 issue: now open in Andover
+- Ziggi's Coffee (1728 N Nelson, Derby): 2026-01. Jan 9, 2026 issue: now open
+- Taste of Flavors: 2026-01. Jan 12, 2026 issue: now open at 2545 N Hillside
+- AOA Now Orthopedic Immediate Care: 2026-01. Jan 12, 2026 issue: now open
+- Cozy Cabin Igloos: 2026-01. Jan 19, 2026 issue: now open at Point Nine
+- The Gallery at Wichita Furniture: 2026-01. Jan 23, 2026 issue: now open
+- Crispy Donuts (2110 N Maize): 2026-01. Jan 23, 2026 issue: now open
+- Vivre Espresso + Bubbles: 2026-01. Jan 23, 2026 issue: now open at 3221 N Ridge
+- Sushi Do: 2026-01. Jan 30, 2026 issue: now open at WSU RSC
+- Amazon Warehouse (Bel Aire): 2026-02. Feb 2, 2026 issue: last-mile center now open
+- SK Donuts (1920 W 21st): 2026-02. Feb 9, 2026 issue: now open
+- Goldfinch Coffee and Cocktails: 2026-02. Feb 20, 2026 issue: now open at 1640 E Waterman
+- One Allergy Asthma and Immunology Center: 2026-02. Feb 20, 2026 issue: now open
+- Johnny's Tavern: 2026-02. Feb 23, 2026 issue: now open at 1109 E Douglas
+- Sesame Mediterranean Kitchen: 2026-02. Feb 27, 2026 issue: now open at 1906 N Rock, Derby
+- 11:11 Coquetry Maison: 2026-03. Mar 9, 2026 issue: now open (grand opening 3/6)
+- Connect With Source: 2026-03. Mar 16, 2026 issue: now open at 611 S St Francis
+- Mexican Burritos (616 S Tyler): 2026-03. Mar 16, 2026 issue: now open
+- Treasure Depot: 2026-03. Mar 20, 2026 issue: now open at 1440 W Douglas
+- Ink and Honey Studios: 2026-03. Mar 23, 2026 issue: now open
+- Alejandros Mexican Fast Food (1530 S Oliver): 2026-03. Mar 27, 2026 issue: now open
+- Adelitas Coffee Co (Revolutsia): 2026-03. Mar 30, 2026 issue: now open
+- Cafe On Me + Verdant Coven Plant Co: 2026-03. Mar 30, 2026 issue: now open; grand opening 5/15
+- Envision Arts Center (Delano): 2026-03. Mar 6, 2026 issue: public grand opening tonight
+- Heartland Plastic Surgery: 2026-03. Mar 27, 2026 issue: grand opening today
+- The Coffee Barn: 2026-04. Apr 3, 2026 issue: now open in Valley Center
+- Blazin D's & Grill: 2026-04. Apr 3, 2026 issue: now open at 2021 S Oliver
+- The Imagine Lab: 2026-04. Apr 13, 2026 issue: now open at 1443 N Ridge
+- Kansas Joint and Spine Specialists (Derby): 2026-04. Apr 13, 2026 issue: now open
+- Madras Meals: 2026-04. Apr 17, 2026 issue: pop-up now open
+- Foxi Ice Cream: 2026-04. Apr 17, 2026 issue: now open at 436 S Khedive
+- Flo and Co Luxury Picnics: 2026-04. Apr 17, 2026 issue: now open
+- Rackd: 2026-04. Apr 20, 2026 issue: now open at 4800 W Maple
+- The Upper Deck: 2026-04. Apr 20, 2026 issue: mobile bar now open
+- David's Mexican Grill & Bar: 2026-04. Apr 20, 2026 issue: now open at 120 N West
+- Night Owl Cafe: 2026-04. Apr 24, 2026 issue: now open at 1018 W Maple
+- Los Laureles Cocina Economica: 2026-04. Apr 27, 2026 issue: now open at 3088 W 13th
+- Culver's (3620 N Rock): 2026-04. Apr 27, 2026 issue: now open
+- Joy Lab Fitness & Social Club: 2026-05. May 1, 2026 issue: now open at 2424 N Woodlawn
+- Mokas Coffee & Eatery (3851 N Ridge): 2026-05. May 1, 2026 issue: now open
+- Da Liq: 2026-05. May 8, 2026 issue: now open at 1360 N Hillside
+- Bodybar Pilates West: 2026-05. May 8, 2026 issue: now open at 3807 N Maize
+- Thai Kitchen & Sushi: 2026-05. May 11, 2026 issue: now open in Park City
+- Tee Box East: 2026-05. Mar 30, 2026 issue: grand opening 5/1
+- Wichita Wagyu (Waterfront): 2026-05. May 15, 2026 issue: grand opening 5/16
+- The Big Biscuit (106 S Hydraulic): 2026-06. Jun 5, 2026 issue: now open
+- Beck Wellness Co: 2026-06. Jun 8, 2026 issue: now open in Park City
+- Lima Catering Co: 2026-06. Jun 12, 2026 issue: now open
+- Tommy's Apizza: 2026-06. Jun 19, 2026 issue: now open at 2330 E Douglas
+- Magnolia Soap & Bath Co: 2026-06. Jun 19, 2026 issue: now open at 2350 N Greenwich
+- Gorditos: 2026-06. Jun 19, 2026 issue: now open at 3105 S Seneca
+- Final Draft: 2026-06. Jun 29, 2026 issue: now open at 1029 W Douglas
+- Friendly Bingo ICT: 2026-06. Jun 25, 2026 issue: grand opening event
+- Banh Mi Bites: 2026-06. Jun 5, 2026 issue: opened yesterday at 2755 N Maize
+- Chicken Salad Chick (Derby): 2026-06. Jun 29, 2026 issue: opening Tuesday 6/30
+- Wingstop (3000 N Rock): 2026-07. Jul 13, 2026 issue: now open
+- Sky Zone: 2026-07. Jul 13, 2026 issue: now open at 3535 N Rock
+- Children's Mercy Specialty Care Clinic: 2026-07. Jul 17, 2026 issue: now open at 29th & Greenwich
+- Elevate Nutrition: 2026-07. Jul 20, 2026 issue: now open in Andover
+- The Coop (1140 S Rock): 2026-07. Jul 20, 2026 issue: now open
+- Inner Oasis Mobile Wellness Studio: 2026-07. Jul 27, 2026 issue: now open
+- Dreamers Cocktail Lounge: 2026-07. Jul 27, 2026 issue: now open at 417 E Douglas
+- AMR Clinical Wichita: 2026-07. Jul 27, 2026 issue: grand opening 7/28
+- Ghoulish Guild: 2026-08. Aug 7, 2026 issue: now open at 1405 S Hydraulic
+- Siam Pinto: 2026-08. Aug 7, 2026 issue: food truck now open
+- Co ChaCha Ceremonial: 2026-08. Aug 10, 2026 issue: now open at 6401 E Kellogg
+- Pho 316: 2026-08. Aug 14, 2026 issue: now open at 6157 E Harry
+- Sabrosura: 2026-08. Aug 14, 2026 issue: now open at 2648 N Arkansas
+- Seniors Helping Seniors: 2026-08. Aug 17, 2026 issue: now open in Wichita
+- Arena Hobbies: 2026-08. Aug 28, 2026 issue: now open in Derby
+- Stoner's Pizza Joint: 2026-08. Aug 28, 2026 issue: now open at 645 E Douglas
+- Flatlanders Brewing: 2026-08. Aug 28, 2026 issue: now open at 623 W Douglas
+- New Meta: 2026-08. Aug 28, 2026 issue: now open in Andover
+- Hawaiian Bros Island Grill (10291 W 37th): 2026-08. Aug 10, 2026 issue: grand opening today
+- Chiang Mai Thai Restaurant (313 S Greenwich): 2026-09. Sep 4, 2026 issue: doors opening Friday
+- Lazy Day Cafe and Gi Bodyworks: 2026-09. Sep 11, 2026 issue: now open at 2142 N Market
+- Dugan Food Brands & Shirley's Yogurt: 2026-09. Sep 11, 2026 issue: now open
+- The Pit ICT: 2026-09. Sep 14, 2026 issue: now open at 919 E Douglas
+- Buckets Ca Phe: 2026-09. Sep 18, 2026 issue: now open at 4100 E Harry
+- Lashed by ATM: 2026-09. Sep 18, 2026 issue: now open in As I Am Studios
+- The Big Biscuit (1906 N Rock, Derby): 2026-09. Sep 21, 2026 issue: now open
+- ReCreate (2530 W 13th): 2026-09. Sep 11, 2026 issue: grand opening 9/12
+- Bronze Edit: 2026-09. Sep 25, 2026 issue: grand opening 9/26
+- Patsy Jo's Sewing Co: 2026-09. Sep 25, 2026 issue: grand opening 9/30
+- Chipotle (13333 W Maple): 2026-10. Oct 2, 2026 issue: now open
+- 7 Brew (21st & Maize): 2026-10. Oct 2, 2026 issue: now open
+- Newk's Eatery (3905 N Ridge): 2026-10. Oct 9, 2026 issue: now open
+- Wingstop (2357 N Maize): 2026-10. Oct 12, 2026 issue: now open
+- B & A HOA Management Services: 2026-10. Oct 16, 2026 issue: now open
+- Quick Pick: 2026-10. Oct 16, 2026 issue: now open at 21st & Grove
+- Dave's Hot Chicken (2692 N Greenwich): 2026-10. Oct 16, 2026 issue: now open
+- Hacienda Rosa: 2026-10. Oct 16, 2026 issue: now open at 21st & Arkansas
+- Q's Your Daddy BBQ: 2026-10. Oct 23, 2026 issue: now open at 5125 N Maize
+- Recreate Craft Store: 2026-10. Oct 23, 2026 issue: second location now open
+- Toure by Fredo: 2026-10. Oct 30, 2026 issue: soft-opened at 2146 N Collective
+- Petal Pop: 2026-11. Nov 9, 2026 issue: now open
+- Cafe Main: 2026-11. Nov 13, 2026 issue: now open in Benton
+- Nailedbyjoz: 2026-11. Nov 16, 2026 issue: now open
+- Velvet Tiger: 2026-11. Nov 30, 2026 issue: now open at 429 S Hydraulic
+- Vintage Vibes: 2026-11. Nov 30, 2026 issue: now open in Andover
+- Wild Sunflower Silver (Revolutsia): 2026-11. Nov 20, 2026 issue: grand opening 11/28
+- Crispy Donuts (4601 E 13th): 2026-11. Nov 23, 2026 issue: grand opening 11/29
+- Hikari Sushi & Ramen (2516 E Central): 2026-12. Dec 4, 2026 issue: now open
+- 3sixteen Lounge: 2026-12. Dec 21, 2026 issue: now open at 252 N Mosley
+- The Coop Chicken Fingers (8977 W Central): 2026-12. Dec 21, 2026 issue: now open
+- Face Foundrie West Wichita: 2026-12. Dec 11, 2026 issue: grand opening 12/12
+- Argentina's Empanadas (Central & Greenwich): 2026-12. Dec 14, 2026 issue: soft opening 12/17
+- Chuan Harbor: 2026-12. Dec 18, 2026 issue: soft opening 12/21
+- Ebisu Life Store: 2026-12. Dec 23, 2026 issue: grand opening 12/26

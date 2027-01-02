@@ -6,7 +6,10 @@ import { Button, Card, Chip, ChipRow, Field, LoadState, T, Tag } from '@/compone
 import { Brand, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { addPlace, getAdminPlaces, updatePlace } from '@/lib/admin';
-import { cuisineLabel, EAT_CATEGORIES, type Place } from '@/lib/places';
+import { cuisineLabel, EAT_CATEGORIES, FOOD_TRUCK_CATEGORY, type Place } from '@/lib/places';
+
+// Staff can also tag a place as a food truck (it then shows under Food Trucks in the directory).
+const TAGS = [...EAT_CATEGORIES, FOOD_TRUCK_CATEGORY];
 
 type Filter = 'active' | 'local' | 'picks' | 'chains' | 'off' | 'no_cuisine';
 
@@ -76,7 +79,7 @@ export default function AdminPlaces() {
             keyboardType="url"
           />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-            {EAT_CATEGORIES.map((c) => (
+            {TAGS.map((c) => (
               <Chip
                 key={c.id}
                 label={c.label}
@@ -190,7 +193,7 @@ export default function AdminPlaces() {
             {open === p.id ? (
               <View style={{ gap: Spacing.two, marginTop: Spacing.two }}>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-                  {EAT_CATEGORIES.map((c) => (
+                  {TAGS.map((c) => (
                     <Chip key={c.id} label={c.label} active={p.categories.includes(c.id)} onPress={() => toggleCategory(p, c.id)} />
                   ))}
                 </View>

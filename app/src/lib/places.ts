@@ -21,6 +21,12 @@ export type Place = {
   source: 'osm' | 'staff';
 };
 
+/**
+ * Food trucks: places with this in categories. They're in the directory (Food Trucks) but not in Where should I eat?
+ * (random_place_in skips them unless asked), so only Staff tools offers this tag.
+ */
+export const FOOD_TRUCK_CATEGORY = { id: 'food_truck', label: '🚚 Food truck' };
+
 /** The cuisine chips, matching the groups sync-places assigns. */
 export const EAT_CATEGORIES: { id: string; label: string }[] = [
   { id: 'mexican', label: '🌮 Mexican & Latin' },

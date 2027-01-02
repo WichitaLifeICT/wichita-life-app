@@ -13,11 +13,12 @@ import { openDirections } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
 
 /** "What should we do?": a random thing to do around town, optionally of one kind. */
-export function ActivityPicker() {
+/** `filters` opens with the kind chips showing (its own page, reached from Today's Filter button). */
+export function ActivityPicker({ filters = false }: { filters?: boolean } = {}) {
   const theme = useTheme();
   const track = useTrack();
   // The kind chips stay folded away until they tap Filter by type.
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(filters);
   const q = useQuery(getActivities, [], { cacheKey: 'activities' });
   const list = q.data ?? [];
   const [kinds, setKinds] = useState<(ActivityKind | 'season')[]>([]);

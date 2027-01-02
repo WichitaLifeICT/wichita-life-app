@@ -14,13 +14,14 @@ import { openLink } from '@/lib/links';
 import { cuisineLabel, EAT_CATEGORIES, randomPlace, type Place } from '@/lib/places';
 
 /** "Where should I eat?": a random local spot, from any of the cuisines picked (or anything). */
-export function EatPicker() {
+/** `filters` opens with the cuisine chips showing (its own page, reached from Today's Filter button). */
+export function EatPicker({ filters = false }: { filters?: boolean } = {}) {
   const theme = useTheme();
   const track = useTrack();
   const [categories, setCategories] = useState<string[]>([]);
   const [localOnly, setLocalOnly] = useState(true);
   // The cuisine chips stay folded away until they tap Filter by food.
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(filters);
   const [place, setPlace] = useState<Place | null>();
   const [shown, setShown] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);

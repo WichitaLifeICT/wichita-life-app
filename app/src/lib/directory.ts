@@ -259,6 +259,7 @@ export const QUICK_FILTERS: { label?: string; category?: string; neighborhood?: 
   { category: 'coffee-shops' },
   { category: 'bars-breweries' },
   { category: 'bakeries-desserts' },
+  { category: 'food-trucks' },
   { category: 'salons-barbershops' },
   { category: 'auto-repair' },
   { category: 'dentists' },

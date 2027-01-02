@@ -220,7 +220,7 @@ export function TodaySpotlight({
                   }
                 />
               ) : (
-                <Button tone="ghost" label="Filter by food" onPress={() => open('eat', 'more', '/explore')} />
+                <Button tone="ghost" label="Filter by food" onPress={() => open('eat', 'more', '/eat')} />
               )}
             </Buttons>
           </Slide>
@@ -269,7 +269,7 @@ export function TodaySpotlight({
                   }}
                 />
               ) : (
-                <Button tone="ghost" label="Filter by type" onPress={() => open('do', 'more', '/explore')} />
+                <Button tone="ghost" label="Filter by type" onPress={() => open('do', 'more', '/things-to-do')} />
               )}
             </Buttons>
           </Slide>
