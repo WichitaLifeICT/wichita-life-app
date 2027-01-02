@@ -121,3 +121,4 @@
 - **Featured pricing hidden (Dec 30, 2026).** Claiming a listing is free for now; the $29/month Featured price no longer shows anywhere in the app. Prices stay in `directory_settings` for when paid Featured launches.
 - Your spots: a month calendar on Been there, with the days you went filled in; tap a day to see that day's reviews (built Dec 30, 2026, then parked to keep the page simple; `app/src/components/month-calendar.tsx` is still used by the review form's "Pick a day")
 - Perks and a member card, ticket sales for your own events, scavenger hunts, a daily trivia game, premium "Insider" tier
+- **Post events straight to the app (to consider, Jan 2, 2027).** Let businesses and members submit events in the app itself (with the same review before they go live), instead of sending them to the What's Good calendar first and syncing from there. Fewer steps, fewer copies of one event, and submitters could fix their own listings.
