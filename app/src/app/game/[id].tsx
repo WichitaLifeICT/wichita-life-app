@@ -64,15 +64,18 @@ export default function GameScreen() {
         ) : session ? (
           <GameFrame url={gameUrl(game.id)} />
         ) : (
-          <View style={{ flex: 1, justifyContent: 'center', padding: Spacing.four, gap: Spacing.three }}>
-            <T style={{ textAlign: 'center' }}>{game.title} is free for Wichita Life members. Sign in to play.</T>
-            <Button
-              tone="red"
-              label="Sign in to play"
-              onPress={() =>
-                router.push({ pathname: '/sign-in', params: { reason: `Sign in to play ${game.title}`, next: `/game/${game.id}` } })
-              }
-            />
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: Spacing.four, gap: Spacing.three }}>
+            <T style={{ textAlign: 'center', maxWidth: 420 }}>{game.title} is free for Wichita Life members. Sign in to play.</T>
+            {/* Buttons line up on the left by default; this one sits centered under the line above. */}
+            <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+              <Button
+                tone="red"
+                label="Sign in to play"
+                onPress={() =>
+                  router.push({ pathname: '/sign-in', params: { reason: `Sign in to play ${game.title}`, next: `/game/${game.id}` } })
+                }
+              />
+            </View>
           </View>
         )}
       </View>

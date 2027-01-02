@@ -13,6 +13,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
   type PressableProps,
   type StyleProp,
   type TextInputProps,
@@ -470,7 +471,15 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
   );
 }
 
+/**
+ * A row of chips that scrolls sideways on phones. On a wide web screen (a mouse can't swipe, and the cut-off chips
+ * gave no hint there were more) they wrap onto more lines instead.
+ */
 export function ChipRow({ children }: { children: ReactNode }) {
+  const { width } = useWindowDimensions();
+  if (Platform.OS === 'web' && width >= 700) {
+    return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, paddingVertical: 2 }}>{children}</View>;
+  }
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: Spacing.two, paddingVertical: 2 }}>
       {children}

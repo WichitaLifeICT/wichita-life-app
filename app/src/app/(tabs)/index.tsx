@@ -56,10 +56,16 @@ const KIND_LABEL: Record<Post['kind'], string> = {
 
 const FEED_PAGE = 5;
 
-/** "☀️ 61° · H 59° L 33°" beside the date: the temperature now, then today's high and low. */
+/**
+ * "☀️ 61° · H 59° L 33°" beside the date: the temperature now, then today's high and low. The forecast's low is
+ * tonight's, which can be warmer than this morning (a warm front): the high and low never leave out the
+ * temperature right now, so it never reads 47° with a low of 55°.
+ */
 function WeatherLine({ weather: w }: { weather: Weather }) {
   const theme = useTheme();
-  const range = [w.high_f !== null ? `H ${Math.max(w.high_f, w.temp_f)}°` : null, w.low_f !== null ? `L ${w.low_f}°` : null]
+  const high = w.high_f !== null ? Math.max(w.high_f, w.temp_f) : null;
+  const low = w.low_f !== null ? Math.min(w.low_f, w.temp_f) : null;
+  const range = [high !== null ? `H ${high}°` : null, low !== null ? `L ${low}°` : null]
     .filter(Boolean)
     .join(' · ');
   return (
@@ -67,8 +73,8 @@ function WeatherLine({ weather: w }: { weather: Weather }) {
       style={styles.weather}
       accessible
       accessibilityLabel={`${w.temp_f} degrees${w.conditions ? `, ${w.conditions.toLowerCase()}` : ''}${
-        w.high_f !== null ? `. High ${Math.max(w.high_f, w.temp_f)}` : ''
-      }${w.low_f !== null ? `, low ${w.low_f}` : ''}`}>
+        high !== null ? `. High ${high}` : ''
+      }${low !== null ? `, low ${low}` : ''}`}>
       {/* The icon sits tight against the temperature; the high and low get a little more room. */}
       <View style={styles.weatherNow}>
         <T style={{ fontSize: 13, lineHeight: 19 }}>{w.icon}</T>

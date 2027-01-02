@@ -22,7 +22,11 @@
   header { padding: calc(env(safe-area-inset-top) + 10px) 16px 8px; background: var(--orange);
     border-bottom: 2px solid var(--navy); }
   .brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .brand h1 { margin: 0; font: 700 20px/1.2 Poppins, sans-serif; }
+  .brand h1 { margin: 0; font: 700 20px/1.2 Poppins, sans-serif; flex: 1; }
+  /* Opened on its own (a shared link): a way into the rest of the app. */
+  .home { flex: none; border: 2px solid var(--navy); background: #fff; color: var(--navy); border-radius: 999px;
+    padding: 6px 10px; font: 600 14px/1.2 Poppins, sans-serif; text-decoration: none; }
+  .home[hidden] { display: none; }
   .share { flex: none; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--navy); background: #fff;
     color: var(--navy); border-radius: 999px; padding: 6px 12px; font: 600 14px/1 'Open Sans', sans-serif; cursor: pointer; }
   .share[hidden] { display: none; }
@@ -129,6 +133,7 @@
 <div id="app">
   <header>
     <div class="brand">
+      <a class="home" id="home" href="/" hidden>‹ Wichita Life</a>
       <h1>What’s near me</h1>
       <!-- On the website; inside the app, the app's own top bar has Share. -->
       <button class="share" id="share" type="button" aria-label="Share this map">
@@ -762,6 +767,8 @@ function shareText() { return SHARE_TEXT[mode] || 'What’s near me in Wichita, 
 function shareUrl() { return `${APP}/map/?show=${encodeURIComponent(mode)}&from=share`; }
 const shareBtn = document.getElementById('share');
 if (QUERY.get('inapp') === '1') shareBtn.hidden = true;
+// On its own page (not inside the app or the web app's map screen), show the way back to the app.
+if (QUERY.get('inapp') !== '1' && window.top === window.self) document.getElementById('home').hidden = false;
 shareBtn.addEventListener('click', async () => {
   const label = shareBtn.querySelector('span');
   try {
