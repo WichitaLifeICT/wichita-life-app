@@ -90,6 +90,7 @@ type DirBusiness = {
   name: string;
   kind: string;
   food: boolean;
+  menu_url?: string | null;
   category: string | null;
   category_slug: string | null;
   neighborhood: string | null;
@@ -693,6 +694,7 @@ export function businessPage(b: DirBusiness): Page {
     b.phone ? `<li>Phone: ${esc(b.phone)}</li>` : '',
     b.opening_hours ? `<li>Hours: ${esc(b.opening_hours)}</li>` : '',
     b.website ? `<li><a href="${esc(b.website)}" rel="noopener">Website</a></li>` : '',
+    b.menu_url ? `<li><a href="${esc(b.menu_url)}" rel="noopener">Menu</a></li>` : '',
     rated ? `<li>Rating: ${esc(rated)}</li>` : '',
   ].join('');
   return {
@@ -703,7 +705,7 @@ export function businessPage(b: DirBusiness): Page {
         locs.length > 1 ? `${locs.length} locations in Wichita.` : b.address ? `${b.address}.` : '',
         b.phone ? `${b.phone}.` : '',
         rated ? `Rated ${rated}.` : '',
-        'Hours, phone, website and directions.',
+        b.menu_url ? 'Menu, hours, phone, website and directions.' : 'Hours, phone, website and directions.',
       ]
         .filter(Boolean)
         .join(' '),
@@ -736,6 +738,7 @@ export function businessPage(b: DirBusiness): Page {
         address: b.address ? postalAddress(b.address) : undefined,
         geo: b.lat && b.lng ? { '@type': 'GeoCoordinates', latitude: b.lat, longitude: b.lng } : undefined,
         telephone: b.phone ?? undefined,
+        hasMenu: b.food && b.menu_url ? b.menu_url : undefined,
         openingHours: openingHoursSpec(b.opening_hours),
         sameAs: sameAs.length ? sameAs : undefined,
         aggregateRating: b.rating && b.reviews ? { '@type': 'AggregateRating', ratingValue: Number(b.rating).toFixed(1), reviewCount: b.reviews, bestRating: 5, worstRating: 1 } : undefined,
