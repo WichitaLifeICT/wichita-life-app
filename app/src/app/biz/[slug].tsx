@@ -7,13 +7,23 @@ import { BetaNote, BusinessRow, DirectoryClosed, GetFeatured, ShareButton } from
 import { DirectoryMap } from '@/components/directory-map';
 import { ReviewForm, ReviewsSection } from '@/components/reviews';
 import { SaveSpotButton } from '@/components/saved-spots';
-import { BackBar, Button, Card, Chip, LoadState, Screen, T, Tag } from '@/components/ui';
+import { BackBar, Button, Card, Chip, Field, LoadState, Screen, T, Tag } from '@/components/ui';
 import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
 import { useTrack } from '@/lib/analytics';
 import { useAuth } from '@/lib/auth';
-import { bizUrl, type DirBusiness, type DirLocation, type DirPin, getBusiness, getDirectoryStatus, openedText, PRICES } from '@/lib/directory';
+import {
+  bizUrl,
+  type DirBusiness,
+  type DirLocation,
+  type DirPin,
+  getBusiness,
+  getDirectoryStatus,
+  openedText,
+  PRICES,
+  setListingMenu,
+} from '@/lib/directory';
 import { runMapAction } from '@/lib/directory-map';
 import { openDirectionsTo } from '@/lib/event-actions';
 import { openLink } from '@/lib/links';
@@ -120,6 +130,7 @@ export default function BusinessScreen() {
                 ) : null}
               </View>
               <View style={styles.tags}>
+                {b.truck ? <Tag label="🚚 Food truck" tone="blue" /> : null}
                 {b.featured ? <Tag label="Featured" /> : null}
                 {b.chain ? null : <Tag label="Locally owned" tone="green" />}
                 {b.local_pick ? <Tag label="Wichita Life pick" tone="blue" /> : null}
@@ -148,18 +159,27 @@ export default function BusinessScreen() {
                   onPress={act('directions', () => openDirectionsTo(b.name, b.address, b.lat, b.lng))}
                 />
               ) : null}
+              {/* A food truck with no fixed address: its page or socials say where it is today. */}
+              {b.truck && !b.address && b.website ? (
+                <Button small tone="red" label="Find them" onPress={act('website', () => openLink(b.website!))} />
+              ) : null}
+              {b.menu_url ? <Button small tone="ghost" label="Menu" onPress={act('menu', () => openLink(b.menu_url!))} /> : null}
               {b.phone ? <Button small tone="ghost" label="Call" onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
-              {b.website ? <Button small tone="ghost" label="Website" onPress={act('website', () => openLink(b.website!))} /> : null}
+              {b.website && !(b.truck && !b.address) ? (
+                <Button small tone="ghost" label="Website" onPress={act('website', () => openLink(b.website!))} />
+              ) : null}
               <SaveSpotButton kind="place" id={b.id} name={b.name} from="business_page" list={b.food ? 'to_try' : 'saved'} />
             </View>
 
             <Card style={{ gap: Spacing.two }}>
+              {b.usual_spot ? <Info label="Usually at" value={b.usual_spot} /> : null}
               {b.address && !locations ? <Info label="Address" value={b.address} onPress={act('directions', () => openDirectionsTo(b.name, b.address, b.lat, b.lng))} /> : null}
               {b.phone ? <Info label="Phone" value={b.phone} onPress={act('call', () => Linking.openURL(`tel:${b.phone!.replace(/[^\d+]/g, '')}`))} /> : null}
               {b.website ? <Info label="Website" value={shortUrl(b.website)} onPress={act('website', () => openLink(b.website!))} /> : null}
+              {b.menu_url ? <Info label="Menu" value={shortUrl(b.menu_url)} onPress={act('menu', () => openLink(b.menu_url!))} /> : null}
               {b.opening_hours && !locations ? <Info label="Hours" value={b.opening_hours.replace(/;\s*/g, '\n')} /> : null}
               {opened ? <Info label="Opened" value={`${opened.label}${opened.years ? ` · ${opened.years} year${opened.years === 1 ? '' : 's'}` : ''}`} /> : null}
-              {!locations && !b.address && !b.phone && !b.website && !b.opening_hours && !opened ? (
+              {!locations && !b.address && !b.phone && !b.website && !b.opening_hours && !opened && !b.usual_spot && !b.menu_url ? (
                 <T variant="small">We don’t have contact details for this business yet.</T>
               ) : null}
             </Card>
@@ -235,6 +255,7 @@ export default function BusinessScreen() {
         ) : null}
         {b && !b.claimed ? <GetFeatured from={`business:${b.slug}`} name={b.name} slug={b.slug} /> : null}
         {b?.claimed && session ? <OwnerNumbers slug={b.slug} key={session.user.id} /> : null}
+        {b?.can_edit && b.food && session ? <MenuEditor b={b} onSaved={q.refresh} key={`${b.slug}:${b.menu_url ?? ''}`} /> : null}
       </Screen>
     </SafeAreaView>
   );
@@ -363,6 +384,55 @@ const styles = StyleSheet.create({
   rating: { borderWidth: 2, borderRadius: 14, paddingVertical: Spacing.two, paddingHorizontal: Spacing.three, alignItems: 'center', justifyContent: 'center', minWidth: 120 },
   facts: { flex: 1, borderWidth: 1.5, borderRadius: 14, padding: Spacing.three - 2, gap: Spacing.one, justifyContent: 'center' },
 });
+
+/** Only the owner of a claimed listing (or staff) sees this: add, change or remove the menu link. */
+function MenuEditor({ b, onSaved }: { b: DirBusiness; onSaved: () => void }) {
+  const track = useTrack();
+  const [url, setUrl] = useState(b.menu_url ?? '');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const changed = url.trim() !== (b.menu_url ?? '');
+  const save = async (value: string) => {
+    setBusy(true);
+    setNote(null);
+    try {
+      const saved = await setListingMenu(b.slug, value);
+      track('directory_business_action', { slug: b.slug, action: saved ? 'menu_saved' : 'menu_removed' });
+      setNote(saved ? 'Saved. Your Menu button is live.' : 'Removed.');
+      onSaved();
+    } catch (e) {
+      setNote(e instanceof Error && /link|owner/i.test(e.message) ? e.message : 'That didn’t save. Try again in a moment.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card style={{ gap: Spacing.two }}>
+      <T variant="label">{b.claimed ? 'Only you see this' : 'Staff only'}</T>
+      <T variant="title">{b.claimed ? 'Your menu link' : 'Menu link'}</T>
+      <T variant="small">
+        {b.menu_url
+          ? 'People see a Menu button on your page. Paste a new link to change it, or remove it.'
+          : 'Add a link to your menu (on your website, Toast, a PDF…) and people get a Menu button on your page.'}
+      </T>
+      <Field
+        label="Menu link"
+        value={url}
+        onChangeText={setUrl}
+        placeholder="https://"
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        inputMode="url"
+      />
+      <View style={styles.actions}>
+        <Button small tone="navy" label={busy ? 'Saving…' : 'Save'} disabled={busy || !changed || !url.trim()} onPress={() => save(url)} />
+        {b.menu_url ? <Button small tone="ghost" label="Remove" disabled={busy} onPress={() => save('')} /> : null}
+      </View>
+      {note ? <T variant="small">{note}</T> : null}
+    </Card>
+  );
+}
 
 /** Only the owner (or staff) sees this: last month's report for their claimed listing. */
 function OwnerNumbers({ slug }: { slug: string }) {

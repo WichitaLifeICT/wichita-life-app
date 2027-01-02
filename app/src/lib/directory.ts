@@ -54,6 +54,13 @@ export type DirBusiness = DirCard & {
   opened_precision: 'day' | 'month' | 'year' | null;
   /** A place to eat or drink, so members can review it and add it to their To try list. */
   food: boolean;
+  /** A link to the menu (places to eat). */
+  menu_url?: string | null;
+  /** A food truck, and where it usually parks (no fixed address). */
+  truck?: boolean;
+  usual_spot?: string | null;
+  /** The owner of this claimed listing, or staff: can change the menu link. */
+  can_edit?: boolean;
   /** How many reviewers picked a price. */
   price_votes: number;
   /** Members' most-recommended dishes, most first. */
@@ -197,6 +204,13 @@ export async function getBusiness(slug: string): Promise<DirBusiness | { redirec
   const { data, error } = await db().rpc('directory_business', { p_slug: slug });
   if (error) throw error;
   return (data as DirBusiness | { redirect: string }) ?? null;
+}
+
+/** The owner of a claimed listing (or staff) sets or clears its menu link. Returns the saved link. */
+export async function setListingMenu(slug: string, menu: string): Promise<string | null> {
+  const { data, error } = await db().rpc('set_listing_menu', { listing_slug: slug, menu });
+  if (error) throw error;
+  return (data as string | null) ?? null;
 }
 
 /** Leave or change your review of a place (one each). Stars are required; the words and the dish aren't. */

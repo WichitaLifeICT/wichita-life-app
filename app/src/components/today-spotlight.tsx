@@ -1,6 +1,6 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, PixelRatio } from 'react-native';
 
 import { Button, T } from '@/components/ui';
 import { Brand, Radius, Spacing } from '@/constants/theme';
@@ -31,8 +31,8 @@ async function randomSpot(skip: string[]): Promise<Spot | null> {
 
 /**
  * The top card on Today: the business directory, "Where should I eat?", "What should we do?" and today's happy hours
- * and deals, taking turns in one spot. Every slide is held to the tallest one's height, so the card never changes size
- * as it turns. It turns by itself until they swipe or tap something, and the pickers work
+ * and deals, taking turns in one spot. Every slide stretches to the tallest one showing now (no measuring, so it
+ * shrinks back too), so the card never changes size as it turns. It turns by itself until they swipe or tap something, and the pickers work
  * right on the card.
  */
 export function TodaySpotlight({
@@ -52,8 +52,6 @@ export function TodaySpotlight({
   const [index, setIndex] = useState(0);
   // Once they swipe or tap, the card stays put.
   const [held, setHeld] = useState(false);
-  // The tallest slide's height: every slide is held to it, so the card is the same size on every turn.
-  const [tallest, setTallest] = useState(0);
 
   const slides: SlideId[] = [...(directoryTotal != null ? (['directory'] as const) : []), 'eat', 'do', 'deals'];
   const count = slides.length;
@@ -151,17 +149,19 @@ export function TodaySpotlight({
         return (
           <Slide color={Brand.blue} shadow={Brand.orange} ink={theme.ink}>
             <T variant="label" color="#EAF0FA">
-              New · Wichita Business Directory
+              Wichita Business Directory
             </T>
-            <T variant="title" color={Brand.white}>
+            <T variant="title" color={Brand.white} numberOfLines={1}>
               🏪 Find any Wichita business
             </T>
-            <T variant="small" color="#EAF0FA" numberOfLines={3}>
-              {directoryTotal!.toLocaleString('en-US')} local businesses, from taco shops to plumbers, with hours, reviews
-              and a map.
-            </T>
+            <Body>
+              <T variant="small" color="#EAF0FA" numberOfLines={2}>
+                {directoryTotal!.toLocaleString('en-US')} local businesses, from taco shops to plumbers, with hours, reviews
+                and a map.
+              </T>
+            </Body>
             <Buttons>
-              <Button
+              <Button small
                 tone="orange"
                 label="Browse businesses"
                 onPress={() => {
@@ -169,7 +169,7 @@ export function TodaySpotlight({
                   open('directory', 'open', '/directory');
                 }}
               />
-              <Button
+              <Button small
                 tone="ghost"
                 label="Claim yours"
                 onPress={() => {
@@ -186,30 +186,32 @@ export function TodaySpotlight({
             <T variant="label" color="#FFE3DC">
               Can’t decide?
             </T>
-            <T variant="title" color={Brand.white}>
+            <T variant="title" color={Brand.white} numberOfLines={1}>
               Where should I eat? 🎲
             </T>
-            {spot ? (
-              <View>
-                <T variant="heading" color={Brand.white} numberOfLines={1}>
-                  {spot.name}
-                </T>
-                <T variant="small" color="#FFE3DC" numberOfLines={2}>
-                  {[cuisineLabel(spot), spot.address?.replace(/, (Wichita, )?KS.*$/i, '')].filter(Boolean).join(' · ')}
-                </T>
-              </View>
-            ) : (
-              <T variant="small" color="#FFE3DC" numberOfLines={3}>
-                {eatError ??
-                  (spot === null
-                    ? 'Nothing came up. Try again in a moment.'
-                    : 'One tap picks a local restaurant for you. No chains, just Wichita spots.')}
-              </T>
-            )}
-            <Buttons>
-              <Button tone="orange" label={busy ? 'Picking…' : spot ? 'Pick again' : 'Pick for me'} disabled={busy} onPress={pickSpot} />
+            <Body>
               {spot ? (
-                <Button
+                <>
+                  <T variant="cardTitle" color={Brand.white} numberOfLines={1}>
+                    {spot.name}
+                  </T>
+                  <T variant="small" color="#FFE3DC" numberOfLines={1}>
+                    {[cuisineLabel(spot), spot.address?.replace(/, (Wichita, )?KS.*$/i, '')].filter(Boolean).join(' · ')}
+                  </T>
+                </>
+              ) : (
+                <T variant="small" color="#FFE3DC" numberOfLines={2}>
+                  {eatError ??
+                    (spot === null
+                      ? 'Nothing came up. Try again in a moment.'
+                      : 'One tap picks a local restaurant for you. No chains, just Wichita spots.')}
+                </T>
+              )}
+            </Body>
+            <Buttons>
+              <Button small tone="orange" label={busy ? 'Picking…' : spot ? 'Pick again' : 'Pick for me'} disabled={busy} onPress={pickSpot} />
+              {spot ? (
+                <Button small
                   tone="ghost"
                   label={spot.slug ? 'See it' : 'Directions'}
                   onPress={() =>
@@ -220,7 +222,7 @@ export function TodaySpotlight({
                   }
                 />
               ) : (
-                <Button tone="ghost" label="Filter by food" onPress={() => open('eat', 'more', '/eat')} />
+                <Button small tone="ghost" label="Filter by food" onPress={() => open('eat', 'more', '/eat')} />
               )}
             </Buttons>
           </Slide>
@@ -231,34 +233,36 @@ export function TodaySpotlight({
             <T variant="label" color="#FCC172">
               Bored?
             </T>
-            <T variant="title" color={Brand.white}>
+            <T variant="title" color={Brand.white} numberOfLines={1}>
               What should we do? 🎳
             </T>
-            {activity ? (
-              <View>
-                <T variant="heading" color={Brand.white} numberOfLines={1}>
-                  {activity.name}
-                </T>
+            <Body>
+              {activity ? (
+                <>
+                  <T variant="cardTitle" color={Brand.white} numberOfLines={1}>
+                    {activity.name}
+                  </T>
+                  <T variant="small" color="#EAF0FA" numberOfLines={1}>
+                    {activity.blurb}
+                  </T>
+                </>
+              ) : (
                 <T variant="small" color="#EAF0FA" numberOfLines={2}>
-                  {activity.blurb}
+                  {activity === null
+                    ? 'Nothing came up. Try again.'
+                    : 'Golf, bowling, arcades, museums, the zoo and more around town. We’ll pick one.'}
                 </T>
-              </View>
-            ) : (
-              <T variant="small" color="#EAF0FA" numberOfLines={3}>
-                {activity === null
-                  ? 'Nothing came up. Try again.'
-                  : 'Golf, bowling, arcades, museums, classes, the zoo and more around town. We’ll pick one.'}
-              </T>
-            )}
+              )}
+            </Body>
             <Buttons>
-              <Button
+              <Button small
                 tone="orange"
                 label={activity ? 'Pick again' : 'Pick for me'}
                 disabled={!activities.data?.length}
                 onPress={pickActivity}
               />
               {activity ? (
-                <Button
+                <Button small
                   tone="ghost"
                   label="Directions"
                   onPress={() => {
@@ -269,7 +273,7 @@ export function TodaySpotlight({
                   }}
                 />
               ) : (
-                <Button tone="ghost" label="Filter by type" onPress={() => open('do', 'more', '/things-to-do')} />
+                <Button small tone="ghost" label="Filter by type" onPress={() => open('do', 'more', '/things-to-do')} />
               )}
             </Buttons>
           </Slide>
@@ -280,16 +284,16 @@ export function TodaySpotlight({
             <T variant="label" color="#E0F1E5">
               Happy hours & daily deals
             </T>
-            <T variant="title" color={Brand.white}>
+            <T variant="title" color={Brand.white} numberOfLines={1}>
               🍻 Where’s the deal today?
             </T>
-            <T variant="small" color="#E0F1E5" numberOfLines={3}>
-              {dealsLine
-                ? `Still to come today: ${dealsLine}. Every happy hour and daily special in town, in one list.`
-                : 'Every happy hour and daily special in town, in one list, sorted by day.'}
-            </T>
+            <Body>
+              <T variant="small" color="#E0F1E5" numberOfLines={2}>
+                {dealsLine ? `Still to come today: ${dealsLine}.` : 'Every happy hour and daily special in town, in one list.'}
+              </T>
+            </Body>
             <Buttons>
-              <Button
+              <Button small
                 tone="orange"
                 label="See today’s deals"
                 onPress={() =>
@@ -319,15 +323,9 @@ export function TodaySpotlight({
             if (!held) track('today_carousel', { slide: slides[index], action: 'swipe' });
             hold();
           }}
-          contentContainerStyle={{ alignItems: 'flex-start' }}>
+          contentContainerStyle={{ alignItems: 'stretch' }}>
           {slides.map((id) => (
-            <View
-              key={id}
-              style={{ width, minHeight: tallest || undefined }}
-              onLayout={(e) => {
-                const h = Math.ceil(e.nativeEvent.layout.height);
-                if (h > tallest) setTallest(h);
-              }}>
+            <View key={id} style={{ width }}>
               {render(id)}
             </View>
           ))}
@@ -365,7 +363,12 @@ function Slide({ color, shadow, ink, children }: { color: string; shadow: string
   );
 }
 
-/** The slide's buttons, kept at the bottom so every slide lines up. */
+/** The slide's text: always two lines tall, so every slide is the same compact size. */
+function Body({ children }: { children: ReactNode }) {
+  return <View style={{ minHeight: Math.ceil(36 * PixelRatio.getFontScale()), justifyContent: 'center' }}>{children}</View>;
+}
+
+/** The slide's buttons: one row of small buttons, kept at the bottom so every slide lines up. */
 function Buttons({ children }: { children: ReactNode }) {
   return <View style={styles.buttons}>{children}</View>;
 }
@@ -373,8 +376,8 @@ function Buttons({ children }: { children: ReactNode }) {
 const styles = StyleSheet.create({
   wrap: { flex: 1, marginRight: 6, marginBottom: 6 },
   shadow: { position: 'absolute', top: 6, left: 6, right: -6, bottom: -6, borderRadius: Radius.sticker },
-  body: { flex: 1, borderWidth: 2, borderRadius: Radius.sticker, padding: Spacing.three + 2, gap: Spacing.two },
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: 'auto', paddingTop: Spacing.one },
+  body: { flex: 1, borderWidth: 2, borderRadius: Radius.sticker, paddingVertical: Spacing.three, paddingHorizontal: Spacing.three + 2, gap: Spacing.one + 2 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two, marginTop: 'auto', paddingTop: Spacing.one + 2 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.two },
   dot: { width: 8, height: 8, borderRadius: 4 },
   dotOn: { width: 20 },
