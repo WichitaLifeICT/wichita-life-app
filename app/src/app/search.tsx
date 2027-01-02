@@ -12,8 +12,9 @@ import { shortDay, timeLabel } from '@/lib/format';
 import { openLink, openStory } from '@/lib/links';
 import { KIND_HEADINGS, searchAll, type SearchHit, type SearchKind } from '@/lib/search';
 
-const ORDER: SearchKind[] = ['event', 'place', 'weekly', 'story', 'guide', 'job'];
-const IDEAS = ['live music', 'trivia', 'tacos', 'coffee', 'free', 'halloween', 'brunch'];
+const IDEAS = ['live music', 'trivia', 'tacos', 'coffee', 'pizza', 'brunch', 'free', 'dentist'];
+/** Short names for the filter chips. */
+const FILTER_LABELS: Record<SearchKind, string> = { event: 'Events', place: 'Places', weekly: 'Deals', story: 'Stories', guide: 'Guides', job: 'Jobs' };
 const STORY_KIND: Record<string, string> = { daily: 'Daily', deep: 'Deep dive', weekend: 'Weekend guide', guide: 'Guide' };
 
 /** Search the whole app as you type. */
@@ -23,6 +24,8 @@ export default function Search() {
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<SearchHit[]>();
   const [error, setError] = useState<string>();
+  // Only one kind of result (a filter chip), or all of them.
+  const [only, setOnly] = useState<SearchKind | null>(null);
 
   // Wait for a pause in typing before searching.
   useEffect(() => {
@@ -46,10 +49,13 @@ export default function Search() {
     };
   }, [q, track]);
 
+  // Groups in the order their best match came back (the database returns the best matches first).
   const groups = useMemo(() => {
     if (q.trim().length < 2 || !hits) return [];
-    return ORDER.map((kind) => ({ kind, items: hits.filter((h) => h.kind === kind) })).filter((g) => g.items.length);
+    const kinds = [...new Set(hits.map((h) => h.kind))];
+    return kinds.map((kind) => ({ kind, items: hits.filter((h) => h.kind === kind) }));
   }, [hits, q]);
+  const shown = only && groups.some((g) => g.kind === only) ? groups.filter((g) => g.kind === only) : groups;
 
   const open = (h: SearchHit) => {
     track('search_opened', { kind: h.kind });
@@ -59,7 +65,11 @@ export default function Search() {
     }
     // A happy hour or trivia night opens its own page (which links back to Daily deals or Weekly).
     if (h.kind === 'weekly') return router.push({ pathname: '/special/[id]', params: { id: h.id } });
-    if (h.kind === 'place') return h.url ? openLink(h.url) : openDirections({ title: h.title, venue: h.title, address: h.detail || null });
+    // A business opens its directory page.
+    if (h.kind === 'place') {
+      if (/^https:\/\/app\.wichitalifeict\.com\/biz\//.test(h.url ?? '')) return router.push({ pathname: '/biz/[slug]', params: { slug: h.id } });
+      return h.url ? openLink(h.url) : openDirections({ title: h.title, venue: h.title, address: h.detail || null });
+    }
     if (h.kind === 'story') return openStory({ id: h.id });
     // The app's own guides open on their screen in the app.
     const guide = h.kind === 'guide' ? /^https:\/\/app\.wichitalifeict\.com\/guide\/([a-z0-9-]+)/.exec(h.url ?? '') : null;
@@ -82,7 +92,7 @@ export default function Search() {
             label="Search Wichita Life"
             value={q}
             onChangeText={setQ}
-            placeholder="Events, restaurants, trivia, stories…"
+            placeholder="Events, restaurants, plumbers, trivia…"
             autoFocus
             autoCorrect={false}
             returnKeyType="search"
@@ -108,7 +118,16 @@ export default function Search() {
             </Card>
           ) : null}
 
-          {groups.map((g) => (
+          {groups.length > 1 ? (
+            <ChipRow>
+              <Chip label="All" active={!only || !groups.some((g) => g.kind === only)} onPress={() => setOnly(null)} />
+              {groups.map((g) => (
+                <Chip key={g.kind} label={FILTER_LABELS[g.kind]} active={only === g.kind} onPress={() => setOnly(g.kind)} />
+              ))}
+            </ChipRow>
+          ) : null}
+
+          {shown.map((g) => (
             <View key={g.kind} style={{ gap: Spacing.two }}>
               <T variant="cardTitle" style={{ fontSize: 16 }}>
                 {KIND_HEADINGS[g.kind]}

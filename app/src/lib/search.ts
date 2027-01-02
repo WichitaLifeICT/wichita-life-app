@@ -1,4 +1,7 @@
-/** One search across events, places to eat, weekly specials, stories, guides and jobs (search_all in the database). */
+/**
+ * One search across events, directory businesses, weekly specials, stories, guides and jobs (search_all in the
+ * database). Results come back best match first; a place's id is its directory slug.
+ */
 import { supabase } from '@/lib/supabase';
 
 export type SearchKind = 'event' | 'place' | 'weekly' | 'story' | 'guide' | 'job';
@@ -14,7 +17,7 @@ export type SearchHit = {
 
 export const KIND_HEADINGS: Record<SearchKind, string> = {
   event: 'Events',
-  place: 'Places to eat',
+  place: 'Places & businesses',
   weekly: 'Weekly specials',
   story: 'Stories',
   guide: 'Guides',

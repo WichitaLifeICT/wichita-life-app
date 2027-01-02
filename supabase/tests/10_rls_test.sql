@@ -656,6 +656,8 @@ do $$ begin
   if exists (select 1 from public.search_all('t')) then raise exception 'one-letter search returned results'; end if;
   if exists (select 1 from public.search_all('local taco zzzz')) then raise exception 'search ignored a word'; end if;
   if not exists (select 1 from public.search_all('half-price mon') where kind = 'weekly') then raise exception 'search missed a weekly special by day'; end if;
+  if not exists (select 1 from public.search_all('local tacos') where kind = 'place') then raise exception 'search missed a place by its plural'; end if;
+  if not exists (select 1 from public.search_all('local tacoo') where kind = 'place') then raise exception 'search missed a place with a typo'; end if;
 end $$;
 reset role;
 
