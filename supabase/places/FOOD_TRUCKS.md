@@ -24,23 +24,40 @@ Each was seen in fall 2026 at the WSU Food Truck Plaza, Exploration Place concer
 - **Taters n Toppings**: Exploration Place concert Oct 22, 2026
 - **Big Granny's**: Exploration Place concerts Oct 8 and 29, 2026
 
+## Added Jan 2, 2027 (21 more, after checking each against a second source)
+
+Bongo Fruit Smoothies, Cheezepanzee, Dirty Dogz, Funky Monkey Munchies, Happy Herman's Lemonade Truck, Holy Smokes It's
+Melton BBQ, Hot-2-Trot Gourmet Hotdogs (off the road this winter), Ken N Barbie'z Rollin Diner, Kona Ice of Greater
+Wichita (chain), La Campesina Mexican Food, La Chonchis, Los Habaneros Mexican Food Truck (parked daily at 6401 E Kellogg),
+Mook's, Nancy Ice Cream (La Michoacana), Rockin Rico's Gourmet Sno Balls (seasonal, Derby), Shawarma UR's, Smokin' Diner,
+Susang's Momo (parked daily at 6222 E 21st St N), Taqueria El Vago (usually 2547 N Arkansas), The Burnt End by Chef &
+Smoker (often near 13th and Ridge), Tickled Pink Drinks.
+
+Also on Jan 2:
+- The first 16 trucks got better links (their own site or most active page), phone numbers, and where they usually
+  park (the note field, shown as "Usually at" on truck pages; trucks never show the note as a quote).
+- Hidden (status hidden, reason in the note): MOAB BBQ (mostly catering now, no public truck schedule) and Desi Fusion
+  (its only 2026 sign is the WSU plaza, no page of its own).
+- Closed, not added: Honey & Rue's, Kind Kravings, Taqueria Los Coralles, Sweet P's Love Machine, Devour Food Truck,
+  Delifresas (paused).
+- Argentina's Empanadas moved from Mexican & Latin to International. Southeast Carryout (1520 S Oliver) added as a
+  burger restaurant; its truck is mentioned in its description.
+- Truck pages show a Food truck tag, "Usually at", and a red "Find them" button (their page) when there's no address.
+
 ## Not added yet
 
 Active per a Wichita Eagle health-inspection list only (the list dates were unclear): check for 2026/2027 activity.
 
 - Planet Mofongo: Exploration Place concert Oct 8, 2026
-- Funky Monkey Munchies: State health inspection passed as mobile food unit, Oct 4-10 2026 (Wichita Eagle weekly list)
 - Kusina Ni Cheska: 2026 year-end roundup: restaurant closed Sep, food truck continues
 - LiL Garvey's BBQ: State health inspection passed as mobile food unit, Oct 25-31 2026 (Wichita Eagle weekly list)
 - Tacos Teocaltiche: State health inspection passed as mobile food unit, Oct 18-24 2026 (Wichita Eagle weekly list)
-- Cheezepanzee: State health inspection passed as mobile food unit, Sep 20-26 2026 (Wichita Eagle weekly list)
 - Shurley Concessions: State health inspection passed as mobile food unit, Sep 2026 (Wichita Eagle weekly list)
 - The Chunky Poodle Cookie Co.: State health inspection passed as mobile food unit, Oct 4-10 2026 (Wichita Eagle weekly list)
 
 Unsure (no clear sign of activity in late 2026). Check again in spring, when truck season starts:
 
 - El Latino Dogos Y Hamburguesas: Only source found is Exploration Place (Sep and Oct 2026); no own page found
-- Happy Herman's: Only source found is Exploration Place (Oct 2026); no own page found
 - Il Forno Perfetto: Only source found is Exploration Place (Oct 22, 2026); no own page found
 - Lefse Coffee: Only source found is Exploration Place (Oct 29, 2026); no own page found
 - Burger Depot: Only source found is Exploration Place (Oct 1, 2026); no own page found
@@ -49,7 +66,6 @@ Unsure (no clear sign of activity in late 2026). Check again in spring, when tru
 - The Popcorner: Only source found is Exploration Place (Sep 2026); no own page found
 - Bubl Works: Only WSU plaza schedules (latest Aug 2026)
 - Coffee Time: Only WSU schedule, Nov 2026
-- Shawarma UR's: No dated 2026 sign found
 - Happy Medium Coffee: Only a state inspection listing (Sep 13-19 2026); public stops not confirmed
 - Chubbs & Spudds: Only a state inspection listing (Sep 13-19 2026); public stops not confirmed
 - Muse Cafe: Only a state inspection listing (Sep 13-19 2026); public stops not confirmed
@@ -63,9 +79,7 @@ Unsure (no clear sign of activity in late 2026). Check again in spring, when tru
 - Tacos Frontera: Only a state inspection listing (Nov 1-7 2026); public stops not confirmed
 - Tacos y Burritos La Guera: Inspected Sep and Oct 2026; addresses conflict, no own page found
 - Itzcali Food Truck: Inspected Nov 8-14, 2026; public truck stops not confirmed
-- Dirty Dogz: Inspected Sep 2026 (Haysville); own page not confirmed
 - Perico Loco: Inspected Sep 2026; may be catering only
-- Los Habaneros Mexican Food Truck: Only an auto-dated directory page as a late-2026 sign; 6401 E Kellogg
 - Wheat Street Dogs: Only an auto-dated directory page as a late-2026 sign (Yelp Nov 2026)
 - The Brown Box Bakery: Only an auto-dated directory page as a late-2026 sign
 - LoLo's Crêpes: Only an auto-dated directory page as a late-2026 sign
@@ -76,16 +90,13 @@ Unsure (no clear sign of activity in late 2026). Check again in spring, when tru
 - Face Stuffers Food Wagon: No dated late-2026 sign
 - Leo's Taqueria: No dated late-2026 sign found
 - Sweet P's Love Machine: Directory ratings only; 603 W 13th St N
-- Smokin' Diner: Rally listings only, no dated late-2026 sign
 - Jive Turkey BBQ: Only in a general 2026 rally lineup
-- Bongo Fruit Smoothies: Only in a general 2026 rally lineup
 - Willie's Wings: Visit Wichita calls it a Truck Stop regular; undated
 - Noble House Hawaiian: No dated late-2026 sign for the truck
 - WichPress: No dated post seen
 - Country Boy Taste: No dated post seen
 - El Sonorense Mexican Food Truck: Yelp shows it closed; latest review seen 2024
 - The 'Berg Shave Ice Bus: No dated late-2026 sign
-- Tickled Pink Drinks: No dated late-2026 sign
 - Taqueria El Fogon truck: Relaunch planned mid-2026 at 13th and Ridge; nothing since
 - Night Owl truck: Planned for Aug 2026; launch not confirmed
 - Hacienda Rosa truck: Oct 2026: restaurant open, truck likely back next summer
